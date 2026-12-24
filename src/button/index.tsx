@@ -3,6 +3,7 @@ import { type Renderable, Show, splitProps } from '@brishstack/js';
 import type { PartProps } from '@brishstack/primitives';
 import { Polymorphic } from '@brishstack/primitives/internal';
 import type { Part } from '../internal/part.js';
+import { Spinner } from '../spinner/index.js';
 
 const looks = {
   variant: {
@@ -54,11 +55,7 @@ function ButtonBase(props: ButtonProps): Renderable {
       onClick={onClick}
     >
       <Show when={own.loading}>
-        <span
-          data-part="spinner"
-          aria-hidden="true"
-          class="size-4 shrink-0 animate-spin rounded-full rounded-ee-corner border-2 border-current border-b-transparent border-l-transparent"
-        />
+        <Spinner size="sm" label="" data-part="spinner" />
       </Show>
       {own.children}
     </Polymorphic>

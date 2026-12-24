@@ -3,6 +3,7 @@ import { CheckIcon, ChevronsUpDownIcon } from '@brishstack/icons/jsx';
 import { mergeProps, type Renderable, splitProps } from '@brishstack/js';
 import type { PartProps } from '@brishstack/primitives';
 import { Select as Primitive, type SelectRootProps } from '@brishstack/primitives/select';
+import { box, off } from '../internal/control.js';
 import { panel } from '../internal/pointing.js';
 import { useThemeScope } from '../theme-scope/index.js';
 
@@ -17,7 +18,7 @@ function Trigger(props: PartProps<'button'> & { placeholder?: string | undefined
     <Primitive.Trigger
       {...rest}
       class={bx(
-        'flex min-h-(--ui-control) w-full items-center gap-2 rounded-control rounded-ee-corner border border-edge bg-surface px-3 py-1 text-start text-sm text-ink outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-danger data-placeholder:text-quiet',
+        `${box} ${off} flex items-center gap-2 px-3 py-1 text-start text-sm data-placeholder:text-quiet`,
         own.class,
       )}
     >

@@ -4,6 +4,7 @@ import { Button } from '../../src/button/index.js';
 import { Dialog } from '../../src/dialog/index.js';
 import { Select } from '../../src/select/index.js';
 import { ThemeScope } from '../../src/theme-scope/index.js';
+import { Basics } from './basics.js';
 import './app.css';
 
 const variants = ['primary', 'outline', 'soft', 'ghost', 'danger'] as const;
@@ -75,6 +76,7 @@ const Page = () => (
       <h2 class="font-heading text-lg font-semibold">Select</h2>
       <Roast />
     </section>
+    <Basics />
   </div>
 );
 
