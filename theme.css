@@ -115,3 +115,5 @@
 @keyframes ui-fade-out { to { opacity: 0; } }
 @keyframes ui-rise-in { from { opacity: 0; transform: translateY(6px); } }
 @keyframes ui-rise-out { to { opacity: 0; transform: translateY(6px); } }
+@keyframes ui-slide-in { from { translate: var(--ui-from); } }
+@keyframes ui-slide-out { to { translate: var(--ui-from); } }

@@ -13,3 +13,10 @@ export const pointing = [
 
 /** A panel that floats over the page: menus, lists, popovers. */
 export const panel = `${pointing} border border-line bg-surface text-ink text-sm shadow-xl outline-none`;
+
+/** How a panel comes and goes. */
+export const fade =
+  'data-[state=closed]:pointer-events-none data-[state=closed]:animate-[ui-fade-out_80ms_ease-in] data-[state=open]:animate-[ui-fade-in_120ms_ease-out] motion-reduce:animate-none!';
+
+/** A panel of rows: at least as wide as its control, never wider than the screen, and it scrolls. */
+export const list = `${panel} z-50 min-w-[max(8rem,var(--anchor-width,0px))] max-w-[calc(100vw-1rem)] overflow-y-auto p-1.5`;

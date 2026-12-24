@@ -4,7 +4,8 @@ import { mergeProps, type Renderable, splitProps } from '@brishstack/js';
 import type { PartProps } from '@brishstack/primitives';
 import { Select as Primitive, type SelectRootProps } from '@brishstack/primitives/select';
 import { box, off } from '../internal/control.js';
-import { panel } from '../internal/pointing.js';
+import { list } from '../internal/pointing.js';
+import { check, chosen, focused, row } from '../internal/row.js';
 import { useThemeScope } from '../theme-scope/index.js';
 
 function Root(props: SelectRootProps): Renderable {
@@ -35,8 +36,8 @@ function Content(props: PartProps<'div'>): Renderable {
     <Primitive.Content
       {...rest}
       class={bx(
-        panel,
-        'z-50 max-h-80 min-w-[max(8rem,var(--anchor-width,0px))] max-w-[calc(100vw-1rem)] overflow-y-auto p-1.5 data-[state=open]:animate-[ui-fade-in_120ms_ease-out] motion-reduce:animate-none!',
+        list,
+        'max-h-80 data-[state=open]:animate-[ui-fade-in_120ms_ease-out] motion-reduce:animate-none!',
         scope(),
         own.class,
       )}
@@ -47,15 +48,9 @@ function Content(props: PartProps<'div'>): Renderable {
 function Item(props: PartProps<'div'> & { value: string; disabled?: boolean | undefined }): Renderable {
   const [own, rest] = splitProps(props, ['class', 'children']);
   return (
-    <Primitive.Item
-      {...rest}
-      class={bx(
-        'group flex min-h-9 cursor-default items-center gap-2.5 rounded-row px-2.5 py-1 outline-none select-none hover:bg-soft focus:bg-soft focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring aria-disabled:opacity-50 data-[state=checked]:rounded-ee-corner data-[state=checked]:font-semibold',
-        own.class,
-      )}
-    >
+    <Primitive.Item {...rest} class={bx(row, focused, chosen, 'hover:bg-soft', own.class)}>
       <span class="min-w-0 flex-1">{own.children}</span>
-      <CheckIcon class="invisible size-4.5 shrink-0 text-primary-text group-data-[state=checked]:visible" />
+      <CheckIcon class={check} />
     </Primitive.Item>
   );
 }
