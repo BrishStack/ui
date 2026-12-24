@@ -1,0 +1,38 @@
+import { ChevronLeftIcon, ChevronRightIcon } from '@brishstack/icons/jsx';
+import type { Renderable } from '@brishstack/js';
+import { Calendar as Primitive } from '@brishstack/primitives/calendar';
+import { buttonClass } from '../button/index.js';
+
+export type MonthLabels = { previous?: string | undefined; next?: string | undefined } | undefined;
+
+export const monthClass = 'grid w-full min-w-0 grid-cols-1 gap-2 text-sm text-ink';
+
+const days = [
+  'w-full table-fixed border-collapse text-center tabular-nums [&_td]:p-0 [&_td]:py-px [&_th]:h-7 [&_th]:truncate [&_th]:p-0 [&_th]:text-[0.8125rem] [&_th]:font-normal [&_th]:text-quiet',
+  '[&_button]:h-8.5 [&_button]:w-full [&_button]:cursor-pointer [&_button]:rounded-control [&_button:not([data-selected]):hover]:bg-soft [&_button:focus-visible]:outline-2 [&_button:focus-visible]:-outline-offset-2 [&_button:focus-visible]:outline-ring',
+  '[&_button[data-outside]]:text-quiet [&_button[data-today]]:font-bold [&_button[data-today]]:underline [&_button[data-today]]:underline-offset-4 [&_button[aria-disabled=true]]:cursor-not-allowed [&_button[aria-disabled=true]]:line-through [&_button[aria-disabled=true]]:opacity-40',
+  '[&_button[data-selected]:not([data-range=middle])]:rounded-ee-corner [&_button[data-selected]:not([data-range=middle])]:bg-primary [&_button[data-selected]:not([data-range=middle])]:font-semibold [&_button[data-selected]:not([data-range=middle])]:text-on-primary [&_button[data-selected]:not([data-range=middle]):focus-visible]:outline-offset-1',
+  // A range is one bar: round at its two ends, straight in between. A day runs 1px into the next: side by
+  // side, browsers leave a hairline.
+  '[&_button:is([data-range=start],[data-range=middle])]:-me-px [&_button:is([data-range=start],[data-range=middle])]:w-[calc(100%+1px)] [&_button[data-range=middle]]:rounded-none [&_button[data-range=middle]]:bg-soft [&_button[data-range=start]]:rounded-e-none [&_button[data-range=end]]:rounded-s-none',
+].join(' ');
+
+const arrow = buttonClass({ variant: 'ghost', size: 'sm', class: 'size-8 min-h-0 p-0 rtl:[&>svg]:-scale-x-100' });
+
+/** The month with its arrows, inside the `Root` or the `Range` of a primitive calendar. */
+export function Month(props: { labels?: MonthLabels }): Renderable {
+  return (
+    <>
+      <div class="flex items-center justify-between gap-2">
+        <Primitive.Previous aria-label={props.labels?.previous ?? 'Previous month'} class={arrow}>
+          <ChevronLeftIcon />
+        </Primitive.Previous>
+        <Primitive.Heading class="font-semibold" />
+        <Primitive.Next aria-label={props.labels?.next ?? 'Next month'} class={arrow}>
+          <ChevronRightIcon />
+        </Primitive.Next>
+      </div>
+      <Primitive.Grid class={days} />
+    </>
+  );
+}

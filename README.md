@@ -6,7 +6,7 @@ The behaviour (focus, keyboard, screen readers, positioning) comes from [`@brish
 
 ## Status
 
-Under construction, and **not released**. Of the 84 planned components, 69 are ready, and ThemeScope:
+Under construction, and **not released**. All 84 planned components are ready, and ThemeScope:
 
 | Component | Entry | Guide |
 | --- | --- | --- |
@@ -20,18 +20,28 @@ Under construction, and **not released**. Of the 84 planned components, 69 are r
 | Breadcrumb | `@brishstack/ui/breadcrumb` | [docs/breadcrumb.md](docs/breadcrumb.md) |
 | Button | `@brishstack/ui/button` | [docs/button.md](docs/button.md) |
 | ButtonGroup | `@brishstack/ui/button-group` | [docs/button-group.md](docs/button-group.md) |
+| Calendar | `@brishstack/ui/calendar` | [docs/calendar.md](docs/calendar.md) |
 | Card | `@brishstack/ui/card` | [docs/card.md](docs/card.md) |
+| Carousel | `@brishstack/ui/carousel` | [docs/carousel.md](docs/carousel.md) |
 | Checkbox | `@brishstack/ui/checkbox` | [docs/checkbox.md](docs/checkbox.md) |
 | Collapsible | `@brishstack/ui/collapsible` | [docs/collapsible.md](docs/collapsible.md) |
+| ColorPicker | `@brishstack/ui/color-picker` | [docs/color-picker.md](docs/color-picker.md) |
 | Combobox | `@brishstack/ui/combobox` | [docs/combobox.md](docs/combobox.md) |
+| Command | `@brishstack/ui/command` | [docs/command.md](docs/command.md) |
+| CommandDialog | `@brishstack/ui/command-dialog` | [docs/command-dialog.md](docs/command-dialog.md) |
 | ConfirmDialog | `@brishstack/ui/confirm-dialog` | [docs/confirm-dialog.md](docs/confirm-dialog.md) |
 | ContextMenu | `@brishstack/ui/context-menu` | [docs/context-menu.md](docs/context-menu.md) |
+| DateField | `@brishstack/ui/date-field` | [docs/date-field.md](docs/date-field.md) |
+| DatePicker | `@brishstack/ui/date-picker` | [docs/date-picker.md](docs/date-picker.md) |
+| DateRangePicker | `@brishstack/ui/date-range-picker` | [docs/date-range-picker.md](docs/date-range-picker.md) |
+| DateTimePicker | `@brishstack/ui/date-time-picker` | [docs/date-time-picker.md](docs/date-time-picker.md) |
 | DescriptionList | `@brishstack/ui/description-list` | [docs/description-list.md](docs/description-list.md) |
 | Dialog | `@brishstack/ui/dialog` | [docs/dialog.md](docs/dialog.md) |
 | Drawer | `@brishstack/ui/drawer` | [docs/drawer.md](docs/drawer.md) |
 | DropdownMenu | `@brishstack/ui/dropdown-menu` | [docs/dropdown-menu.md](docs/dropdown-menu.md) |
 | EmptyState | `@brishstack/ui/empty-state` | [docs/empty-state.md](docs/empty-state.md) |
 | Field | `@brishstack/ui/field` | [docs/field.md](docs/field.md) |
+| FileUpload | `@brishstack/ui/file-upload` | [docs/file-upload.md](docs/file-upload.md) |
 | Form | `@brishstack/ui/form` | [docs/form.md](docs/form.md) |
 | FormField | `@brishstack/ui/form-field` | [docs/form-field.md](docs/form-field.md) |
 | Heading | `@brishstack/ui/heading` | [docs/heading.md](docs/heading.md) |
@@ -48,8 +58,10 @@ Under construction, and **not released**. Of the 84 planned components, 69 are r
 | MultiSelect | `@brishstack/ui/multi-select` | [docs/multi-select.md](docs/multi-select.md) |
 | NativeSelect | `@brishstack/ui/native-select` | [docs/native-select.md](docs/native-select.md) |
 | NavigationMenu | `@brishstack/ui/navigation-menu` | [docs/navigation-menu.md](docs/navigation-menu.md) |
+| NumberInput | `@brishstack/ui/number-input` | [docs/number-input.md](docs/number-input.md) |
 | Pagination | `@brishstack/ui/pagination` | [docs/pagination.md](docs/pagination.md) |
 | PasswordInput | `@brishstack/ui/password-input` | [docs/password-input.md](docs/password-input.md) |
+| PinInput | `@brishstack/ui/pin-input` | [docs/pin-input.md](docs/pin-input.md) |
 | Popover | `@brishstack/ui/popover` | [docs/popover.md](docs/popover.md) |
 | Progress | `@brishstack/ui/progress` | [docs/progress.md](docs/progress.md) |
 | RadioGroup | `@brishstack/ui/radio-group` | [docs/radio-group.md](docs/radio-group.md) |
@@ -70,8 +82,10 @@ Under construction, and **not released**. Of the 84 planned components, 69 are r
 | Switch | `@brishstack/ui/switch` | [docs/switch.md](docs/switch.md) |
 | Table | `@brishstack/ui/table` | [docs/table.md](docs/table.md) |
 | Tabs | `@brishstack/ui/tabs` | [docs/tabs.md](docs/tabs.md) |
+| TagsInput | `@brishstack/ui/tags-input` | [docs/tags-input.md](docs/tags-input.md) |
 | Text | `@brishstack/ui/text` | [docs/text.md](docs/text.md) |
 | Textarea | `@brishstack/ui/textarea` | [docs/textarea.md](docs/textarea.md) |
+| TimeField | `@brishstack/ui/time-field` | [docs/time-field.md](docs/time-field.md) |
 | Timeline | `@brishstack/ui/timeline` | [docs/timeline.md](docs/timeline.md) |
 | Toast | `@brishstack/ui/toast` | [docs/toast.md](docs/toast.md) |
 | Toggle | `@brishstack/ui/toggle` | [docs/toggle.md](docs/toggle.md) |
@@ -79,6 +93,7 @@ Under construction, and **not released**. Of the 84 planned components, 69 are r
 | Toolbar | `@brishstack/ui/toolbar` | [docs/toolbar.md](docs/toolbar.md) |
 | Tooltip | `@brishstack/ui/tooltip` | [docs/tooltip.md](docs/tooltip.md) |
 | TreeView | `@brishstack/ui/tree-view` | [docs/tree-view.md](docs/tree-view.md) |
+| VirtualList | `@brishstack/ui/virtual-list` | [docs/virtual-list.md](docs/virtual-list.md) |
 | ThemeScope | `@brishstack/ui/theme-scope` | [docs/theming.md](docs/theming.md#one-part-of-the-page) |
 
 `createTheme()` is in `@brishstack/ui/theme`: see [docs/theming.md](docs/theming.md).

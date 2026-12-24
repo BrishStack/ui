@@ -7,6 +7,7 @@ import { Popover as Primitive } from '@brishstack/primitives/popover';
 import { VisuallyHidden } from '@brishstack/primitives/visually-hidden';
 import { box } from '../internal/control.js';
 import { fade, list } from '../internal/pointing.js';
+import { tag, tagRemove } from '../internal/tag.js';
 import { Listbox } from '../listbox/index.js';
 import { useThemeScope } from '../theme-scope/index.js';
 
@@ -68,7 +69,7 @@ export function MultiSelect(props: MultiSelectProps): Renderable {
       >
         <For each={values()}>
           {(value) => (
-            <span class="inline-flex min-h-7 max-w-full items-center gap-1 rounded-[min(7px,var(--radius-control))] bg-soft ps-2.5 pe-1">
+            <span class={tag}>
               <span class="min-w-0 truncate">{label(value)}</span>
               <button
                 type="button"
@@ -76,7 +77,7 @@ export function MultiSelect(props: MultiSelectProps): Renderable {
                 disabled={off()}
                 onClick={() => remove(value)}
                 // Above the button that fills the box.
-                class="relative z-1 grid size-6 shrink-0 cursor-pointer place-items-center rounded-[min(6px,var(--radius-control))] hover:bg-line focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+                class={`relative z-1 ${tagRemove}`}
               >
                 <CloseIcon class="size-3.5" />
               </button>

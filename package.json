@@ -73,9 +73,17 @@
       "types": "./dist/button-group/index.d.ts",
       "default": "./dist/button-group/index.js"
     },
+    "./calendar": {
+      "types": "./dist/calendar/index.d.ts",
+      "default": "./dist/calendar/index.js"
+    },
     "./card": {
       "types": "./dist/card/index.d.ts",
       "default": "./dist/card/index.js"
+    },
+    "./carousel": {
+      "types": "./dist/carousel/index.d.ts",
+      "default": "./dist/carousel/index.js"
     },
     "./checkbox": {
       "types": "./dist/checkbox/index.d.ts",
@@ -85,9 +93,21 @@
       "types": "./dist/collapsible/index.d.ts",
       "default": "./dist/collapsible/index.js"
     },
+    "./color-picker": {
+      "types": "./dist/color-picker/index.d.ts",
+      "default": "./dist/color-picker/index.js"
+    },
     "./combobox": {
       "types": "./dist/combobox/index.d.ts",
       "default": "./dist/combobox/index.js"
+    },
+    "./command": {
+      "types": "./dist/command/index.d.ts",
+      "default": "./dist/command/index.js"
+    },
+    "./command-dialog": {
+      "types": "./dist/command-dialog/index.d.ts",
+      "default": "./dist/command-dialog/index.js"
     },
     "./confirm-dialog": {
       "types": "./dist/confirm-dialog/index.d.ts",
@@ -96,6 +116,22 @@
     "./context-menu": {
       "types": "./dist/context-menu/index.d.ts",
       "default": "./dist/context-menu/index.js"
+    },
+    "./date-field": {
+      "types": "./dist/date-field/index.d.ts",
+      "default": "./dist/date-field/index.js"
+    },
+    "./date-picker": {
+      "types": "./dist/date-picker/index.d.ts",
+      "default": "./dist/date-picker/index.js"
+    },
+    "./date-range-picker": {
+      "types": "./dist/date-range-picker/index.d.ts",
+      "default": "./dist/date-range-picker/index.js"
+    },
+    "./date-time-picker": {
+      "types": "./dist/date-time-picker/index.d.ts",
+      "default": "./dist/date-time-picker/index.js"
     },
     "./description-list": {
       "types": "./dist/description-list/index.d.ts",
@@ -120,6 +156,10 @@
     "./field": {
       "types": "./dist/field/index.d.ts",
       "default": "./dist/field/index.js"
+    },
+    "./file-upload": {
+      "types": "./dist/file-upload/index.d.ts",
+      "default": "./dist/file-upload/index.js"
     },
     "./form": {
       "types": "./dist/form/index.d.ts",
@@ -185,6 +225,10 @@
       "types": "./dist/navigation-menu/index.d.ts",
       "default": "./dist/navigation-menu/index.js"
     },
+    "./number-input": {
+      "types": "./dist/number-input/index.d.ts",
+      "default": "./dist/number-input/index.js"
+    },
     "./pagination": {
       "types": "./dist/pagination/index.d.ts",
       "default": "./dist/pagination/index.js"
@@ -192,6 +236,10 @@
     "./password-input": {
       "types": "./dist/password-input/index.d.ts",
       "default": "./dist/password-input/index.js"
+    },
+    "./pin-input": {
+      "types": "./dist/pin-input/index.d.ts",
+      "default": "./dist/pin-input/index.js"
     },
     "./popover": {
       "types": "./dist/popover/index.d.ts",
@@ -273,6 +321,10 @@
       "types": "./dist/tabs/index.d.ts",
       "default": "./dist/tabs/index.js"
     },
+    "./tags-input": {
+      "types": "./dist/tags-input/index.d.ts",
+      "default": "./dist/tags-input/index.js"
+    },
     "./text": {
       "types": "./dist/text/index.d.ts",
       "default": "./dist/text/index.js"
@@ -284,6 +336,10 @@
     "./theme-scope": {
       "types": "./dist/theme-scope/index.d.ts",
       "default": "./dist/theme-scope/index.js"
+    },
+    "./time-field": {
+      "types": "./dist/time-field/index.d.ts",
+      "default": "./dist/time-field/index.js"
     },
     "./timeline": {
       "types": "./dist/timeline/index.d.ts",
@@ -312,6 +368,10 @@
     "./tree-view": {
       "types": "./dist/tree-view/index.d.ts",
       "default": "./dist/tree-view/index.js"
+    },
+    "./virtual-list": {
+      "types": "./dist/virtual-list/index.d.ts",
+      "default": "./dist/virtual-list/index.js"
     },
     "./theme.css": "./theme.css",
     "./package.json": "./package.json"

@@ -1,7 +1,7 @@
 import { bx } from '@brishstack/css/merge';
 import { type Renderable, splitProps } from '@brishstack/js';
 import type { PartProps } from '@brishstack/primitives';
-import { box, typed } from '../internal/control.js';
+import { around, box, typed } from '../internal/control.js';
 import { styled } from '../internal/styled.js';
 
 function Root(props: PartProps<'div'>): Renderable {
@@ -18,11 +18,7 @@ function Root(props: PartProps<'div'>): Renderable {
     <div
       {...rest}
       onMouseDown={onMouseDown}
-      class={bx(
-        box,
-        'flex cursor-text items-center gap-2 px-3 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-ring has-[input:disabled]:opacity-50 has-[input[aria-invalid=true]]:border-danger has-[input[aria-invalid=true]]:inset-ring has-[input[aria-invalid=true]]:inset-ring-danger',
-        own.class,
-      )}
+      class={bx(box, around, 'flex cursor-text items-center gap-2 px-3', own.class)}
     />
   );
 }

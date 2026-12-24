@@ -1,0 +1,142 @@
+import { expect, test, vi } from 'vitest';
+import { page, userEvent } from 'vitest/browser';
+import { Advanced } from '../../docs/sample/advanced.js';
+import { Carousel, ColorPicker, FileUpload, NumberInput, PinInput } from '../../src/index.js';
+import { $, accessible, mount, noSidewaysScroll, settled, style } from './setup.js';
+
+const box = (el: Element) => el.getBoundingClientRect();
+const calendarOf = (label: string) => {
+  const field = [...document.querySelectorAll('label')].find((el) => el.textContent === label)?.htmlFor as string;
+  return document.getElementById(field)?.querySelector('button') as HTMLElement;
+};
+const inside = (el: Element) => {
+  expect(box(el).left).toBeGreaterThanOrEqual(0);
+  expect(Math.floor(box(el).right)).toBeLessThanOrEqual(innerWidth);
+};
+
+test.each([
+  ['light', 1200, 'en-GB'],
+  ['dark', 1200, 'en-US'],
+  ['light', 320, 'en-GB'],
+  ['light', 320, 'bn-BD-u-nu-beng'],
+  ['dark', 320, 'ar-EG'],
+] as const)('in %s at %i px, %s: accessible, and nothing sticks out', async (theme, width, locale) => {
+  await page.viewport(width, 700);
+  if (locale === 'ar-EG') document.documentElement.dir = 'rtl';
+  mount(() => <Advanced locale={locale} />, theme);
+  await accessible();
+  noSidewaysScroll();
+});
+
+test.each([
+  ['Delivery day', 'light', 1000],
+  ['Stay', 'dark', 1000],
+  ['Stay', 'light', 320],
+  ['Pickup', 'light', 320],
+] as const)('the calendar of %s, open in %s at %i px', async (label, theme, width) => {
+  await page.viewport(width, 800);
+  mount(() => <Advanced />, theme);
+  await userEvent.click(calendarOf(label));
+  await expect.poll(() => $('[role=dialog]')).not.toBeNull();
+  await settled();
+  inside($('[role=dialog]'));
+  // The focus is on a day, so the arrows work at once.
+  await expect.poll(() => (document.activeElement as HTMLElement).dataset.date).toBeDefined();
+  await accessible();
+  await userEvent.keyboard('{Escape}');
+  await expect.poll(() => $('[role=dialog]')).toBeNull();
+  expect(document.activeElement).toBe(calendarOf(label));
+});
+
+test('a range is one bar: round at its ends, straight in between', async () => {
+  mount(() => <Advanced />);
+  await userEvent.click(calendarOf('Stay'));
+  await settled();
+  const day = (n: number) => $(`[role=dialog] [data-date="2026-12-${n}"]`);
+  expect(style(day(14)).borderTopLeftRadius).toBe('10px');
+  expect(style(day(14)).borderTopRightRadius).toBe('0px');
+  expect(style(day(16)).borderTopLeftRadius).toBe('0px');
+  expect(style(day(18)).borderBottomRightRadius).toBe('2px');
+  expect(style(day(18)).borderTopLeftRadius).toBe('0px');
+  expect(style(day(16)).backgroundColor).not.toBe(style(day(18)).backgroundColor);
+  // No gap between two days.
+  expect(box(day(14)).right).toBeGreaterThan(box(day(15)).left);
+  expect(box(day(17)).right).toBeGreaterThan(box(day(18)).left);
+});
+
+test('CommandDialog: open by its keys, narrowed by typing, run with Enter', async () => {
+  await page.viewport(320, 600);
+  mount(() => <Advanced />);
+  await userEvent.keyboard('{Control>}k{/Control}');
+  await expect.poll(() => $('[role=dialog]')).not.toBeNull();
+  await settled();
+  inside($('[role=dialog]'));
+  expect((document.activeElement as HTMLElement).getAttribute('role')).toBe('combobox');
+  const top = box($('[role=dialog]')).top;
+  await userEvent.keyboard('cre');
+  const seen = () =>
+    [...document.querySelectorAll<HTMLElement>('[role=dialog] [role=option]')].filter((el) => el.offsetParent);
+  await expect.poll(() => seen().map((el) => el.textContent?.trim())).toEqual(['New order']);
+  expect(box($('[role=dialog]')).top).toBe(top);
+  await accessible();
+  await userEvent.keyboard('{Enter}');
+  await expect.poll(() => $('[role=dialog]')).toBeNull();
+});
+
+test('FileUpload: the whole place is the input, and a form gets only the files that fit', async () => {
+  const onFiles = vi.fn();
+  mount(() => (
+    <form>
+      <FileUpload.Root label="Photos" name="photos" accept="image/*" multiple onFiles={onFiles} />
+    </form>
+  ));
+  const input = $('input') as HTMLInputElement;
+  expect(box(input).width).toBeGreaterThan(box(input.parentElement as Element).width - 6);
+  const data = new DataTransfer();
+  data.items.add(new File(['a'], 'a.png', { type: 'image/png' }));
+  data.items.add(new File(['b'], 'b.txt', { type: 'text/plain' }));
+  input.files = data.files;
+  input.dispatchEvent(new Event('change', { bubbles: true }));
+  expect(onFiles.mock.calls[0]?.[1][0].reason).toBe('type');
+  expect(new FormData($('form') as HTMLFormElement).getAll('photos').map((f) => (f as File).name)).toEqual(['a.png']);
+});
+
+test('ColorPicker: the mark sits where the colour is, and a drag moves it', async () => {
+  const onValueChange = vi.fn();
+  mount(() => <ColorPicker defaultValue="#ff0000" onValueChange={onValueChange} />);
+  const area = $('[role=slider]');
+  expect(style(area, '::after').left).toBe(`${box(area).width}px`);
+  await userEvent.click(area, { position: { x: box(area).width / 2, y: 1 } });
+  expect(onValueChange).toHaveBeenCalled();
+  expect(Number.parseFloat(style(area, '::after').left)).toBeCloseTo(box(area).width / 2, -1);
+});
+
+test('NumberInput and PinInput have the approved sizes, and typing walks on', async () => {
+  mount(() => (
+    <>
+      <NumberInput aria-label="Packs" />
+      <PinInput aria-label="Code" length={4} />
+    </>
+  ));
+  expect(box($('[aria-label=Increase]')).width).toBe(38);
+  const first = $('[aria-label="Digit 1"]');
+  expect([box(first).width, box(first).height]).toEqual([36, 42]);
+  await userEvent.click(first);
+  await userEvent.keyboard('40');
+  expect((document.activeElement as HTMLElement).getAttribute('aria-label')).toBe('Digit 3');
+});
+
+test('Carousel centres each slide, the last one too', async () => {
+  await page.viewport(600, 500);
+  mount(() => (
+    <Carousel.Root aria-label="Teas">
+      <Carousel.Slide>1</Carousel.Slide>
+      <Carousel.Slide>2</Carousel.Slide>
+    </Carousel.Root>
+  ));
+  const strip = $('[aria-label=Slides]');
+  const middle = (el: Element) => (box(el).left + box(el).right) / 2;
+  await userEvent.click($('[aria-label=Next]'));
+  await expect.poll(() => Math.abs(middle(strip.children[1] as Element) - middle(strip))).toBeLessThan(2);
+  expect(box(strip.children[0] as Element).right).toBeGreaterThan(box(strip).left);
+});

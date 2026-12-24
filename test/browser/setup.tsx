@@ -19,7 +19,7 @@ export function mount(view: () => unknown, theme: 'light' | 'dark' = 'light'): v
   dispose = render(view as never, document.body.appendChild(document.createElement('main')));
 }
 export const $ = (selector: string) => document.querySelector(selector) as HTMLElement;
-export const style = (el: Element) => getComputedStyle(el);
+export const style = (el: Element, pseudo?: string) => getComputedStyle(el, pseudo);
 
 /** After opening animations, so that colours and positions are the final ones. */
 export async function settled(): Promise<void> {
