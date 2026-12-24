@@ -1,0 +1,68 @@
+name: Release
+
+# Publishes to npm after CI has passed on main, when the package carries a version that is not on
+# npm yet. Versions are bumped by a maintainer running `npm run version-packages` and committing
+# the result, so every commit stays authored and signed off by a person. See docs/releasing.md.
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+concurrency: ${{ github.workflow }}
+
+permissions:
+  contents: write # push the release tag
+  id-token: write # npm Trusted Publishing (OIDC) and provenance; no npm token is stored
+
+jobs:
+  publish:
+    # Only for a push that passed every check, and only once the repository is public: npm refuses
+    # provenance from a private one.
+    if: >-
+      github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+      && !github.event.repository.private
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          registry-url: https://registry.npmjs.org
+      - name: Use an npm version that supports Trusted Publishing
+        run: npm install --global npm@latest
+      - name: Check out and build the BrishStack packages beside this repository
+        run: |
+          for repo in js css icons primitives; do
+            git clone --depth 1 --branch main "https://github.com/BrishStack/$repo.git" "../$repo"
+            (cd "../$repo" && npm ci && npm run build)
+          done
+      - run: npm ci
+      - run: npm run build
+      - run: npm run check:packed
+      - name: Publish the version if it is not on npm yet
+        run: |
+          if ls .changeset/*.md 2>/dev/null | grep -qv '/README.md$'; then
+            echo "Unreleased changesets are pending; run 'npm run version-packages' first."
+            exit 0
+          fi
+          name="$(node -p "require('./package.json').name")"
+          version="$(node -p "require('./package.json').version")"
+          if npm view "$name@$version" version >/dev/null 2>&1; then
+            echo "$name@$version is already published."
+            exit 0
+          fi
+          if ! npm view "$name" name >/dev/null 2>&1; then
+            echo "::warning::$name is not on npm: publish its first version by hand (docs/releasing.md)."
+            exit 0
+          fi
+          npm publish --provenance --access public
+          if ! git ls-remote --exit-code --tags origin "v$version" >/dev/null; then
+            git tag "v$version"
+            git push origin "v$version"
+          fi

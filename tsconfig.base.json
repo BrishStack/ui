@@ -1,0 +1,3 @@
+{
+  "extends": "@brishstack/tsconfig/library"
+}

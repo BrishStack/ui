@@ -1,0 +1,189 @@
+name: CI
+# GitHub's own machines run every job. While this repository is private, they count against the
+# organisation's free Actions minutes; once it is public they are free.
+#
+# BrishStack's own packages are not on npm yet, so each job checks them out beside this repository and
+# builds them (the `file:` dependencies in package.json point at ../js, ../css, ../icons and
+# ../primitives). Delete that step of every job when they are published.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Node ${{ matrix.node }} / TypeScript ${{ matrix.typescript }}
+    # Every Node and TypeScript version on main; a pull request runs the latest toolchain below.
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24, 26]
+        typescript: [5, 7]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - name: Check out and build the BrishStack packages beside this repository
+        run: |
+          for repo in js css icons primitives; do
+            git clone --depth 1 --branch main "https://github.com/BrishStack/$repo.git" "../$repo"
+            (cd "../$repo" && npm ci && npm run build)
+          done
+      - run: npm ci
+      - name: Install TypeScript ${{ matrix.typescript }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/ts"
+          npm install --prefix "$RUNNER_TEMP/ts" --no-audit --no-fund "typescript@${{ matrix.typescript }}"
+      - run: npm run typecheck
+        env:
+          TSC: ${{ runner.temp }}/ts/node_modules/.bin/tsc
+      - run: npm test
+      - run: npm run build
+        env:
+          TSC: ${{ runner.temp }}/ts/node_modules/.bin/tsc
+      - run: npm run check:packed
+
+  latest-toolchain:
+    name: Latest npm (release toolchain)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm install --global npm@latest
+      - name: Check out and build the BrishStack packages beside this repository
+        run: |
+          for repo in js css icons primitives; do
+            git clone --depth 1 --branch main "https://github.com/BrishStack/$repo.git" "../$repo"
+            (cd "../$repo" && npm ci && npm run build)
+          done
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npm run check:packed
+      - run: npm pack --dry-run
+
+  browser:
+    # One runner per browser: real keyboard, pointer and layout tests in Chromium, Firefox and WebKit.
+    name: Browser (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - name: Check out and build the BrishStack packages beside this repository
+        run: |
+          for repo in js css icons primitives; do
+            git clone --depth 1 --branch main "https://github.com/BrishStack/$repo.git" "../$repo"
+            (cd "../$repo" && npm ci && npm run build)
+          done
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npx vitest run --project "browser (${{ matrix.browser }})"
+
+  check:
+    name: Lint and format (Biome)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - name: Check out and build the BrishStack packages beside this repository
+        run: |
+          for repo in js css icons primitives; do
+            git clone --depth 1 --branch main "https://github.com/BrishStack/$repo.git" "../$repo"
+            (cd "../$repo" && npm ci && npm run build)
+          done
+      - run: npm ci
+      - run: npm run check
+
+  coverage:
+    name: Coverage thresholds
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - name: Check out and build the BrishStack packages beside this repository
+        run: |
+          for repo in js css icons primitives; do
+            git clone --depth 1 --branch main "https://github.com/BrishStack/$repo.git" "../$repo"
+            (cd "../$repo" && npm ci && npm run build)
+          done
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run coverage
+
+  size:
+    name: Size budgets
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - name: Check out and build the BrishStack packages beside this repository
+        run: |
+          for repo in js css icons primitives; do
+            git clone --depth 1 --branch main "https://github.com/BrishStack/$repo.git" "../$repo"
+            (cd "../$repo" && npm ci && npm run build)
+          done
+      - run: npm ci
+      - run: npm run build
+      - run: npm run size
+
+  dco:
+    name: DCO sign-off
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Every commit is signed off by its author
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          missing=0
+          for sha in $(git rev-list --no-merges "$BASE..$HEAD"); do
+            author="$(git log -1 --format='%an <%ae>' "$sha")"
+            # Bots cannot sign off.
+            case "$author" in *"[bot]"*) continue ;; esac
+            if ! git log -1 --format='%B' "$sha" | grep -qF "Signed-off-by: $author"; then
+              echo "::error::Commit $sha is missing 'Signed-off-by: $author'"
+              missing=1
+            fi
+          done
+          if [ "$missing" -ne 0 ]; then
+            echo "Sign off with 'git commit -s'. To fix existing commits: git rebase --signoff $BASE && git push --force-with-lease"
+            exit 1
+          fi

@@ -1,0 +1,117 @@
+/* @brishstack/ui: the default theme. Import it after "@brishstack/css"; your own @theme goes after it. */
+
+/* theme: start (npm run theme) */
+@theme {
+  --color-canvas: #fff;
+  --color-surface: #fff;
+  --color-soft: oklch(95% 0 0);
+  --color-ink: oklch(14% 0 0);
+  --color-quiet: oklch(53% 0 0);
+  --color-line: oklch(90% 0 0);
+  --color-edge: oklch(62% 0 0);
+  --color-primary: oklch(14% 0 0);
+  --color-on-primary: #fff;
+  --color-primary-text: oklch(14% 0 0);
+  --color-ring: oklch(14% 0 0);
+  --color-danger: oklch(53% 0.195 25);
+  --color-on-danger: #fff;
+  --color-danger-text: oklch(45% 0.164 25);
+  --color-danger-soft: oklch(95% 0.024 25);
+  --color-success: oklch(53% 0.167 145);
+  --color-on-success: #fff;
+  --color-success-text: oklch(45% 0.142 145);
+  --color-success-soft: oklch(95% 0.03 145);
+  --color-warning: oklch(53% 0.122 62);
+  --color-on-warning: #fff;
+  --color-warning-text: oklch(45% 0.104 62);
+  --color-warning-soft: oklch(95% 0.028 62);
+  --color-info: oklch(53% 0.189 257);
+  --color-on-info: #fff;
+  --color-info-text: oklch(45% 0.16 257);
+  --color-info-soft: oklch(95% 0.024 257);
+  --radius-control: 10px;
+  --radius-corner: 2px;
+  --radius-panel: 14px;
+  --radius-row: 8px;
+  --ui-control: 38px;
+  --ui-control-sm: 32px;
+  --ui-control-lg: 44px;
+  --font-heading: var(--font-sans);
+}
+@theme dark {
+  --color-canvas: oklch(14% 0 0);
+  --color-surface: oklch(19% 0 0);
+  --color-soft: oklch(27% 0 0);
+  --color-ink: oklch(97% 0 0);
+  --color-quiet: oklch(72% 0 0);
+  --color-line: oklch(30% 0 0);
+  --color-edge: oklch(62% 0 0);
+  --color-primary: oklch(97% 0 0);
+  --color-on-primary: oklch(14% 0 0);
+  --color-primary-text: oklch(97% 0 0);
+  --color-ring: oklch(97% 0 0);
+  --color-danger: oklch(72% 0.153 25);
+  --color-on-danger: oklch(14% 0 0);
+  --color-danger-text: oklch(72% 0.153 25);
+  --color-danger-soft: oklch(22% 0.04 25);
+  --color-success: oklch(72% 0.138 145);
+  --color-on-success: oklch(14% 0 0);
+  --color-success-text: oklch(72% 0.138 145);
+  --color-success-soft: oklch(22% 0.036 145);
+  --color-warning: oklch(72% 0.13 62);
+  --color-on-warning: oklch(14% 0 0);
+  --color-warning-text: oklch(72% 0.13 62);
+  --color-warning-soft: oklch(22% 0.034 62);
+  --color-info: oklch(72% 0.147 257);
+  --color-on-info: oklch(14% 0 0);
+  --color-info-text: oklch(72% 0.147 257);
+  --color-info-soft: oklch(22% 0.042 257);
+}
+@theme (prefers-color-scheme: dark) {
+  --color-canvas: oklch(14% 0 0);
+  --color-surface: oklch(19% 0 0);
+  --color-soft: oklch(27% 0 0);
+  --color-ink: oklch(97% 0 0);
+  --color-quiet: oklch(72% 0 0);
+  --color-line: oklch(30% 0 0);
+  --color-edge: oklch(62% 0 0);
+  --color-primary: oklch(97% 0 0);
+  --color-on-primary: oklch(14% 0 0);
+  --color-primary-text: oklch(97% 0 0);
+  --color-ring: oklch(97% 0 0);
+  --color-danger: oklch(72% 0.153 25);
+  --color-on-danger: oklch(14% 0 0);
+  --color-danger-text: oklch(72% 0.153 25);
+  --color-danger-soft: oklch(22% 0.04 25);
+  --color-success: oklch(72% 0.138 145);
+  --color-on-success: oklch(14% 0 0);
+  --color-success-text: oklch(72% 0.138 145);
+  --color-success-soft: oklch(22% 0.036 145);
+  --color-warning: oklch(72% 0.13 62);
+  --color-on-warning: oklch(14% 0 0);
+  --color-warning-text: oklch(72% 0.13 62);
+  --color-warning-soft: oklch(22% 0.034 62);
+  --color-info: oklch(72% 0.147 257);
+  --color-on-info: oklch(14% 0 0);
+  --color-info-text: oklch(72% 0.147 257);
+  --color-info-soft: oklch(22% 0.042 257);
+}
+/* theme: end */
+
+/* The classes the components use. */
+@source "./dist";
+
+@base {
+  :root { color-scheme: light; }
+  .dark { color-scheme: dark; }
+  .light { color-scheme: light; }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not(.light, .dark)) { color-scheme: dark; }
+  }
+  body { background-color: var(--color-canvas); color: var(--color-ink); font-family: var(--font-sans); }
+}
+
+@keyframes ui-fade-in { from { opacity: 0; } }
+@keyframes ui-fade-out { to { opacity: 0; } }
+@keyframes ui-rise-in { from { opacity: 0; transform: translateY(6px); } }
+@keyframes ui-rise-out { to { opacity: 0; transform: translateY(6px); } }

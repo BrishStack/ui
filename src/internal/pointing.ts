@@ -1,0 +1,15 @@
+/**
+ * A panel's pointed corner: the one nearest the control that opened it. It follows `data-placement`,
+ * so it moves when the panel flips. A centred panel has no nearest corner and stays round.
+ */
+export const pointing = [
+  'rounded-panel',
+  'data-[placement=bottom-start]:rounded-ss-corner data-[placement=bottom-end]:rounded-se-corner',
+  'data-[placement=top-start]:rounded-es-corner data-[placement=top-end]:rounded-ee-corner',
+  // `left` and `right` are sides of the screen, whichever way the text runs.
+  'data-[placement=right-start]:rounded-tl-corner data-[placement=right-end]:rounded-bl-corner',
+  'data-[placement=left-start]:rounded-tr-corner data-[placement=left-end]:rounded-br-corner',
+].join(' ');
+
+/** A panel that floats over the page: menus, lists, popovers. */
+export const panel = `${pointing} border border-line bg-surface text-ink text-sm shadow-xl outline-none`;
