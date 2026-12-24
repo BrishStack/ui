@@ -5,6 +5,7 @@ import { Dialog } from '../../src/dialog/index.js';
 import { Select } from '../../src/select/index.js';
 import { ThemeScope } from '../../src/theme-scope/index.js';
 import { Basics } from './basics.js';
+import { Display } from './display.js';
 import { Panels } from './panels.js';
 import './app.css';
 
@@ -78,6 +79,7 @@ const Page = () => (
       <Roast />
     </section>
     <Panels />
+    <Display />
     <Basics />
   </div>
 );

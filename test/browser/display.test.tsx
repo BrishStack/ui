@@ -1,0 +1,161 @@
+import { expect, test } from 'vitest';
+import { page, userEvent } from 'vitest/browser';
+import { Display } from '../../docs/sample/display.js';
+import { Accordion, Avatar, NavigationMenu, Pagination, Splitter, Table, TreeView } from '../../src/index.js';
+import { $, accessible, mount, noSidewaysScroll, settled, style } from './setup.js';
+
+const box = (el: Element) => el.getBoundingClientRect();
+const button = (name: string) =>
+  [...document.querySelectorAll<HTMLElement>('button')].find((el) => el.textContent?.trim() === name) as HTMLElement;
+
+test.each([
+  ['light', 1200, 'ltr'],
+  ['dark', 1200, 'ltr'],
+  ['light', 320, 'ltr'],
+  ['light', 320, 'rtl'],
+] as const)('in %s at %i px, %s: accessible, and nothing sticks out', async (theme, width, dir) => {
+  await page.viewport(width, 700);
+  document.documentElement.dir = dir;
+  mount(() => <Display />, theme);
+  await accessible();
+  noSidewaysScroll();
+});
+
+test('Accordion unfolds by height, and folds the other', async () => {
+  mount(() => (
+    <Accordion.Root defaultValue="a">
+      <Accordion.Item value="a">
+        <Accordion.Trigger>First</Accordion.Trigger>
+        <Accordion.Content>one</Accordion.Content>
+      </Accordion.Item>
+      <Accordion.Item value="b">
+        <Accordion.Trigger>Second</Accordion.Trigger>
+        <Accordion.Content>two</Accordion.Content>
+      </Accordion.Item>
+    </Accordion.Root>
+  ));
+  await userEvent.click(button('Second'));
+  const names = document.getAnimations().map((a) => (a as CSSAnimation).animationName);
+  expect(names).toContain('ui-unfold');
+  await settled();
+  await expect.poll(() => document.querySelectorAll('[role=region]').length).toBe(1);
+  expect(box($('[role=region]')).height).toBeGreaterThan(20);
+});
+
+const Menu = (props: { class?: string }) => (
+  <div class={props.class}>
+    <NavigationMenu.Root aria-label="Main" class="flex justify-end">
+      <NavigationMenu.List>
+        <NavigationMenu.Item value="shop">
+          <NavigationMenu.Trigger>Shop</NavigationMenu.Trigger>
+          <NavigationMenu.Content class="sm:grid-cols-[15rem_15rem]">
+            <NavigationMenu.Card href="#a" title="Black tea" description="Assam" />
+            <NavigationMenu.Card href="#b" title="Green tea" description="Sencha" />
+          </NavigationMenu.Content>
+        </NavigationMenu.Item>
+      </NavigationMenu.List>
+    </NavigationMenu.Root>
+  </div>
+);
+test.each([
+  ['light', 1000, 'ltr'],
+  ['dark', 1000, 'rtl'],
+  ['light', 320, 'ltr'],
+  ['light', 660, 'ltr'],
+] as const)(
+  'a NavigationMenu panel in %s at %i px, %s, stays on the screen, also in a blurred header',
+  async (theme, width, dir) => {
+    await page.viewport(width, 700);
+    document.documentElement.dir = dir;
+    mount(() => <Menu class="p-4 backdrop-blur-md" />, theme);
+    await userEvent.click(button('Shop'));
+    const panel = () => $('a[href="#a"]').parentElement as HTMLElement;
+    await expect.poll(() => $('a[href="#a"]')).not.toBeNull();
+    await settled();
+    expect(box(panel()).left).toBeGreaterThanOrEqual(0);
+    expect(box(panel()).right).toBeLessThanOrEqual(width);
+    expect(box(panel()).top).toBeGreaterThan(box(button('Shop')).bottom);
+    noSidewaysScroll();
+    await accessible();
+  },
+);
+
+test('a wide Table scrolls in its frame, by keyboard too, and a narrow one is no tab stop', async () => {
+  await page.viewport(320, 700);
+  const Wide = (props: { words: string }) => (
+    <Table.Root aria-label="Orders">
+      <Table.Body>
+        <Table.Row>
+          <Table.Cell class="whitespace-nowrap">{props.words}</Table.Cell>
+        </Table.Row>
+      </Table.Body>
+    </Table.Root>
+  );
+  mount(() => (
+    <>
+      <Wide words={'a long line that does not fit '.repeat(4)} />
+      <Wide words="short" />
+    </>
+  ));
+  const [wide, narrow] = [...document.querySelectorAll('table')].map((t) => t.parentElement as HTMLElement);
+  await expect.poll(() => wide?.tabIndex).toBe(0);
+  expect(narrow?.hasAttribute('tabindex')).toBe(false);
+  noSidewaysScroll();
+});
+
+test('TreeView: the focus and the choice are drawn on the row, not around its children', async () => {
+  mount(() => (
+    <TreeView.Root aria-label="Files" defaultExpanded={['a']}>
+      <TreeView.Item value="a" label="A">
+        <TreeView.Item value="b" label="B" />
+      </TreeView.Item>
+    </TreeView.Root>
+  ));
+  await userEvent.keyboard('{Tab}{Enter}');
+  const row = $('[data-tree-row]');
+  expect(style(row).outlineStyle).toBe('solid');
+  expect(style($('[role=treeitem]')).outlineStyle).toBe('none');
+  await expect.poll(() => style(row).borderBottomRightRadius).toBe('2px');
+  expect(style(document.querySelectorAll('[data-tree-row]')[1] as Element).borderBottomRightRadius).toBe('10px');
+});
+
+test('Splitter moves by keyboard, and its bar fits both directions', async () => {
+  mount(() => (
+    <>
+      <Splitter.Root class="h-40" defaultSize={30}>
+        <Splitter.Panel>a</Splitter.Panel>
+        <Splitter.Handle aria-label="Width" />
+        <Splitter.Panel>b</Splitter.Panel>
+      </Splitter.Root>
+      <Splitter.Root class="h-40" orientation="vertical">
+        <Splitter.Panel>a</Splitter.Panel>
+        <Splitter.Handle aria-label="Height" />
+        <Splitter.Panel>b</Splitter.Panel>
+      </Splitter.Root>
+    </>
+  ));
+  const [across, down] = [...document.querySelectorAll('[role=separator]')] as [HTMLElement, HTMLElement];
+  expect(box(across).width).toBe(14);
+  expect(box(across).height).toBeGreaterThan(100);
+  expect(box(down).height).toBe(14);
+  expect(box(down).width).toBeGreaterThan(100);
+  const before = box(across).left;
+  across.focus();
+  await userEvent.keyboard('{ArrowRight}{ArrowRight}');
+  await expect.poll(() => box(across).left).toBeGreaterThan(before);
+});
+
+test('the status dot and the pointed corner of the current page sit where they mean something', async () => {
+  mount(() => (
+    <>
+      <Avatar name="Nadia" status="Online" size="lg" />
+      <Pagination count={3} href={(n) => `#${n}`} />
+    </>
+  ));
+  const avatar = box($('[data-part=avatar]'));
+  const dot = box($('[data-part=avatar] > span:last-child'));
+  expect(Math.round(dot.right)).toBe(Math.round(avatar.right));
+  expect(Math.round(dot.bottom)).toBe(Math.round(avatar.bottom));
+  expect(style($('[aria-current=page]')).borderBottomRightRadius).toBe('2px');
+  await accessible();
+});

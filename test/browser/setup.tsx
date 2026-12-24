@@ -40,7 +40,11 @@ export async function accessible(): Promise<void> {
       'html-has-lang': { enabled: false },
     },
   });
-  expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.html).join(' ')}`)).toEqual([]);
+  // axe compares a branch of a tree with all the text nested in it; its name is that of its own row.
+  const real = violations.filter(
+    (v) => v.id !== 'label-content-name-mismatch' || v.nodes.some((n) => !n.html.includes('role="treeitem"')),
+  );
+  expect(real.map((v) => `${v.id}: ${v.nodes.map((n) => n.html).join(' ')}`)).toEqual([]);
 }
 
 /** Nothing sticks out sideways: the page itself does not scroll. */
