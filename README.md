@@ -96,7 +96,7 @@ Under construction, and **not released**. All 84 planned components are ready, a
 | VirtualList | `@brishstack/ui/virtual-list` | [docs/virtual-list.md](docs/virtual-list.md) |
 | ThemeScope | `@brishstack/ui/theme-scope` | [docs/theming.md](docs/theming.md#one-part-of-the-page) |
 
-`createTheme()` is in `@brishstack/ui/theme`: see [docs/theming.md](docs/theming.md).
+`createTheme()` is in `@brishstack/ui/theme`: see [docs/theming.md](docs/theming.md). The `bsui` command sets up a project, changes its theme and copies components: see [docs/commands.md](docs/commands.md).
 
 ## Install
 
@@ -117,6 +117,8 @@ import { Button } from '@brishstack/ui/button';
 <Button variant="primary" onClick={save}>Save changes</Button>;
 ```
 
+Or let `npx bsui init` write those lines, after installing.
+
 ## How it looks
 
 One corner is pointed where it means something: a control you can press, the option that is chosen, and the corner of a panel nearest to what opened it. Everything else is round. Black and white by default, light and dark.
@@ -125,6 +127,7 @@ One corner is pointed where it means something: a control you can press, the opt
 
 - **The theme:** set a value in your own `@theme`, or make a whole theme with `createTheme()`.
 - **One component:** every part takes `class`, and your class wins over ours: `<Button class="px-9">`.
+- **All of it:** `npx bsui add button` copies the source into your project.
 - **The element:** `as` renders another tag or component, with its own props: `<Dialog.Trigger as={Button} variant="danger">`.
 
 ## Licence

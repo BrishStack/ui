@@ -2,4 +2,4 @@
 '@brishstack/ui': minor
 ---
 
-First release: styled, accessible components on top of `@brishstack/primitives`, and `createTheme()`, which turns a main colour, a grey and a radius into a readable light and dark theme. Button, Dialog, Select, ThemeScope, 29 basics and form components, 15 panels, menus and lists, 22 components for navigation and display, and 15 for numbers, dates, files, colours, commands and long lists.
+First release: styled, accessible components on top of `@brishstack/primitives`, and `createTheme()`, which turns a main colour, a grey and a radius into a readable light and dark theme. Button, Dialog, Select, ThemeScope, 29 basics and form components, 15 panels, menus and lists, 22 components for navigation and display, and 15 for numbers, dates, files, colours, commands and long lists. The `bsui` command sets up a project, changes its theme by a short code, brings a shadcn theme, and copies components to change them.

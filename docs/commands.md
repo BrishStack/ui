@@ -1,0 +1,57 @@
+# Commands
+
+`bsui` comes with `@brishstack/ui`. [Install the packages](../README.md#install) first, then run it in the folder of your project.
+
+| Command | Does |
+| --- | --- |
+| `npx bsui init` | adds the theme to your project |
+| `npx bsui apply <code>` | changes the theme |
+| `npx bsui import <file>` | uses a shadcn theme |
+| `npx bsui add <names>` | copies components into your project |
+
+## Start
+
+```sh
+npx bsui init
+npx bsui init --preset 1eyJjIjoiamFkZSJ9
+```
+
+It finds the stylesheet that imports `@brishstack/css`, or makes one, and adds the imports that are missing. The theme goes into `ui-theme.css` beside it. With more than one such stylesheet, say which: `--css src/app.css`. It does not install anything; it tells you what is missing.
+
+## Change the theme
+
+```sh
+npx bsui apply 1eyJjIjoiamFkZSJ9
+```
+
+A code holds a whole theme: colours, shape, sizes and fonts. Nothing is stored anywhere, so it always works. `apply` replaces what is between the two marks in `ui-theme.css` and keeps the rest of the file, so write your own values outside the marks, or in your own stylesheet. It also names colours that are hard to read.
+
+Make a code yourself:
+
+```js
+import { encodeTheme } from '@brishstack/ui/theme';
+
+encodeTheme({ color: 'jade' }); // '1eyJjIjoiamFkZSJ9'
+```
+
+`decodeTheme()` gives the choices back, for `createTheme()`. It throws on a code that is not right, so it is safe with one from a link.
+
+## Bring a shadcn theme
+
+```sh
+npx bsui import globals.css
+```
+
+Run `init` first. It reads the colours, `--radius` and `--font-sans` from `:root` and `.dark`, in the newer `oklch()` or the older `221 83% 53%` form. What shadcn has no name for is worked out from its colours: coloured text, and a field border that is strong enough to see. What has no place here, such as the chart colours, is listed.
+
+## Own a component
+
+```sh
+npx bsui add button date-picker
+```
+
+The source goes to `src/components/ui`, or to `components/ui` without a `src` folder; `--to` names another. Import it from there and change what you like.
+
+- A copy no longer gets our fixes. For another look, `class` or the theme is often enough.
+- Helpers it needs come along, in `internal`. Other components are still imported from `@brishstack/ui`, unless you copy them too.
+- It asks before it replaces a file that is different, and `--yes` answers for you.

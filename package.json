@@ -24,6 +24,9 @@
   "engines": {
     "node": ">=22"
   },
+  "bin": {
+    "bsui": "./dist/cli/index.js"
+  },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",

@@ -1,6 +1,7 @@
 import { colors } from '@brishstack/css/colors';
 import { contrast, nearest, parseColor } from './color.js';
 
+export { decodeTheme, encodeTheme } from './code.js';
 export { contrast } from './color.js';
 
 export const mainNames = [

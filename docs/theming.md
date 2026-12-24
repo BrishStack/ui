@@ -39,6 +39,8 @@ The colour names: `chili`, `clay`, `mango`, `turmeric`, `moss`, `leaf`, `jade`, 
 
 Text always stays readable. Your own `color` is moved to the nearest shade that is, and `theme.changes` says so. Colours in `values` are never changed; `theme.warnings` lists those that are hard to read, each with a fix.
 
+A theme also fits in a short code, to share or to use with [`bsui`](commands.md#change-the-theme).
+
 ## The colours
 
 | Name | For |

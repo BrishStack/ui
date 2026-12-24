@@ -56,6 +56,43 @@ try {
     "the app's own colour comes last",
     css.lastIndexOf('--color-primary: #7c2d92') > css.indexOf('--color-surface:'),
   );
+
+  // The installed `bsui`, in a project of its own: a theme, then every component as a copy.
+  const own = join(app, 'own');
+  mkdirSync(join(own, 'src'), { recursive: true });
+  writeFileSync(join(own, 'package.json'), '{ "type": "module" }');
+  const bsui = (...args) => spawnSync(join(app, 'node_modules/.bin/bsui'), args, { cwd: own, encoding: 'utf8' });
+  const init = bsui('init');
+  report('bsui init', init.status === 0, init.stdout + init.stderr);
+  writeFileSync(join(own, 'theirs.css'), ':root { --background: #fff; --primary: #7c2d92; }');
+  const imported = bsui('import', 'theirs.css');
+  report('bsui import', imported.status === 0, imported.stdout + imported.stderr);
+  const built = spawnSync(bscss, ['build', 'src/app.css', '--content', 'src'], { cwd: own, encoding: 'utf8' });
+  report('its theme reaches the styles', built.stdout.includes('--color-primary: #7c2d92'), built.stderr);
+  const folders = Object.keys(exports).map((key) => key.slice(2));
+  const names = folders.filter((key) => key && !/^(theme|theme-scope)$|\./.test(key));
+  const added = bsui('add', ...names);
+  report(`bsui add, all ${names.length} components`, added.status === 0, added.stdout + added.stderr);
+  const compilerOptions = {
+    strict: true,
+    noEmit: true,
+    skipLibCheck: true,
+    target: 'ES2022',
+    module: 'ESNext',
+    moduleResolution: 'bundler',
+    lib: ['ES2023', 'DOM', 'DOM.Iterable'],
+    jsx: 'preserve',
+    jsxImportSource: '@brishstack/js',
+    types: [],
+  };
+  writeFileSync(join(own, 'tsconfig.json'), JSON.stringify({ compilerOptions, include: ['src'] }));
+  const bin = (name) => join(root, 'node_modules/.bin', name);
+  const types = spawnSync(bin('tsc'), ['-p', '.'], { cwd: own, encoding: 'utf8' });
+  report('the copies pass the type check', types.status === 0, types.stdout.slice(0, 3000));
+  const compiled = spawnSync(bin('bsc'), ['src', '--out-dir', 'out'], { cwd: own, encoding: 'utf8' });
+  const load = names.map((n) => `await import('./out/components/ui/${n}/index.js');`).join('');
+  const loaded = spawnSync(process.execPath, ['--input-type=module', '-e', load], { cwd: own, encoding: 'utf8' });
+  report('the copies compile and load', compiled.status === 0 && loaded.status === 0, compiled.stderr + loaded.stderr);
 } finally {
   rmSync(temp, { recursive: true, force: true });
 }
