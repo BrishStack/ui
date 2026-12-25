@@ -1,14 +1,20 @@
 # Splitter
 
-```tsx
+Two panels with a bar between them, to drag when one needs more room.
+
+```tsx live
 import { Splitter } from '@brishstack/ui/splitter';
 
-<Splitter.Root class="h-80" defaultSize={30} min={20}>
-  <Splitter.Panel>Folders</Splitter.Panel>
-  <Splitter.Handle aria-label="Width of folders" />
-  <Splitter.Panel>Messages</Splitter.Panel>
-</Splitter.Root>
+export default () => (
+  <Splitter.Root class="h-36" defaultSize={30} min={20} max={80}>
+    <Splitter.Panel class="p-3">Folders</Splitter.Panel>
+    <Splitter.Handle aria-label="Width of folders" />
+    <Splitter.Panel class="p-3">Messages</Splitter.Panel>
+  </Splitter.Root>
+);
 ```
+
+## Good to know
 
 - Sizes are the first panel's share, in percent.
 - The arrow keys move the bar too.

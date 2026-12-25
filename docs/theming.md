@@ -1,5 +1,7 @@
 # Theming
 
+How to change the colours, shape, sizes and fonts of all components at once, or of one part of a page.
+
 `@brishstack/ui/theme.css` is the default theme: black and white, light and dark. The page follows the visitor's device. Put `class="light"` or `class="dark"` on `<html>` to decide yourself.
 
 ## Change a value
@@ -56,10 +58,30 @@ Use them in your own markup, and it follows the theme: `<p class="bg-surface tex
 
 ## One part of the page
 
-```tsx
+```tsx live height=240
+import { Select } from '@brishstack/ui/select';
 import { ThemeScope } from '@brishstack/ui/theme-scope';
 
-<ThemeScope class="dark">…</ThemeScope>
+const Roast = () => (
+  <Select.Root defaultValue="medium">
+    <Select.Trigger aria-label="Roast" class="w-40" />
+    <Select.Content>
+      <Select.Item value="light">Light</Select.Item>
+      <Select.Item value="medium">Medium</Select.Item>
+    </Select.Content>
+  </Select.Root>
+);
+
+export default () => (
+  <>
+    <ThemeScope class="light rounded-panel p-6">
+      <Roast />
+    </ThemeScope>
+    <ThemeScope class="dark rounded-panel p-6">
+      <Roast />
+    </ThemeScope>
+  </>
+);
 ```
 
 Give it `dark`, `light`, or the class of a theme made with `selector`. Dialogs and lists opened inside keep that theme, although the browser draws them at the end of the page. A plain `<div class="dark">` cannot do that.

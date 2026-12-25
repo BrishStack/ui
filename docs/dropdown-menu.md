@@ -1,24 +1,65 @@
 # DropdownMenu
 
-```tsx
+A button that opens a list of actions, such as edit, copy and delete.
+
+```tsx live
+import { ArchiveIcon, EditIcon, TrashIcon } from '@brishstack/icons/jsx';
+import { signal } from '@brishstack/js';
+import { Button } from '@brishstack/ui/button';
 import { DropdownMenu } from '@brishstack/ui/dropdown-menu';
 
-<DropdownMenu.Root>
-  <DropdownMenu.Trigger as={Button}>Order</DropdownMenu.Trigger>
-  <DropdownMenu.Content>
-    <DropdownMenu.Item onSelect={edit}><EditIcon /> Edit <DropdownMenu.Shortcut>E</DropdownMenu.Shortcut></DropdownMenu.Item>
-    <DropdownMenu.CheckboxItem checked={wrap()} onCheckedChange={setWrap}>Gift wrap</DropdownMenu.CheckboxItem>
-    <DropdownMenu.Sub>
-      <DropdownMenu.SubTrigger>Move to</DropdownMenu.SubTrigger>
-      <DropdownMenu.SubContent>
-        <DropdownMenu.Item>Archive</DropdownMenu.Item>
-      </DropdownMenu.SubContent>
-    </DropdownMenu.Sub>
-    <DropdownMenu.Separator />
-    <DropdownMenu.Item variant="danger">Delete</DropdownMenu.Item>
-  </DropdownMenu.Content>
-</DropdownMenu.Root>
+export default () => {
+  const [wrap, setWrap] = signal(true);
+
+  return (
+    <DropdownMenu.Root>
+      <DropdownMenu.Trigger as={Button}>Order</DropdownMenu.Trigger>
+      <DropdownMenu.Content>
+        <DropdownMenu.Item>
+          <EditIcon /> Edit <DropdownMenu.Shortcut>E</DropdownMenu.Shortcut>
+        </DropdownMenu.Item>
+        <DropdownMenu.CheckboxItem checked={wrap()} onCheckedChange={setWrap}>
+          Gift wrap
+        </DropdownMenu.CheckboxItem>
+        <DropdownMenu.Item>
+          <ArchiveIcon /> Archive
+        </DropdownMenu.Item>
+        <DropdownMenu.Separator />
+        <DropdownMenu.Item variant="danger">
+          <TrashIcon /> Delete
+        </DropdownMenu.Item>
+      </DropdownMenu.Content>
+    </DropdownMenu.Root>
+  );
+};
 ```
+
+## A menu in a menu
+
+```tsx
+import { Button } from '@brishstack/ui/button';
+import { DropdownMenu } from '@brishstack/ui/dropdown-menu';
+
+export const MoveOrder = () => (
+  <DropdownMenu.Root>
+    <DropdownMenu.Trigger as={Button}>Order</DropdownMenu.Trigger>
+    <DropdownMenu.Content>
+      <DropdownMenu.Item>Edit</DropdownMenu.Item>
+      <DropdownMenu.Sub>
+        <DropdownMenu.SubTrigger>Move to</DropdownMenu.SubTrigger>
+        <DropdownMenu.SubContent>
+          <DropdownMenu.Item>Next week</DropdownMenu.Item>
+          <DropdownMenu.Item>Archive</DropdownMenu.Item>
+        </DropdownMenu.SubContent>
+      </DropdownMenu.Sub>
+    </DropdownMenu.Content>
+  </DropdownMenu.Root>
+);
+```
+
+It opens beside its menu, where a phone has little room. Keep it for wide screens.
+
+## Good to know
 
 - Also `RadioGroup` with `RadioItem`, `Group` and `Label`.
 - `onSelect` runs by click and by keyboard, and then the menu closes. Call `event.preventDefault()` to keep it open.

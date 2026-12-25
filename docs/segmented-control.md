@@ -1,12 +1,20 @@
 # SegmentedControl
 
-```tsx
+Two to five short choices in one bar, such as Day, Week and Month.
+
+```tsx live
 import { SegmentedControl } from '@brishstack/ui/segmented-control';
 
-<SegmentedControl.Root aria-label="Range" defaultValue="week" onValueChange={setRange}>
-  <SegmentedControl.Item value="day">Day</SegmentedControl.Item>
-  <SegmentedControl.Item value="week">Week</SegmentedControl.Item>
-</SegmentedControl.Root>
+export default () => (
+  <SegmentedControl.Root aria-label="Range" defaultValue="week">
+    <SegmentedControl.Item value="day">Day</SegmentedControl.Item>
+    <SegmentedControl.Item value="week">Week</SegmentedControl.Item>
+    <SegmentedControl.Item value="month">Month</SegmentedControl.Item>
+  </SegmentedControl.Root>
+);
 ```
 
-- One of two to five short choices, and one is always chosen. It is a radio group, and takes the same props.
+## Good to know
+
+- One of two to five short choices, and one is always chosen. It is a [RadioGroup](radio-group.md) in another shape, and takes the same props.
+- To hold the choice yourself, give `value` and `onValueChange`. Otherwise `defaultValue` says where it starts.

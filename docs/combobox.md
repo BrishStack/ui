@@ -1,17 +1,30 @@
 # Combobox
 
-```tsx
+A text field that finds one option of many while people type. For a short list, a [Select](select.md) is enough.
+
+```tsx live
 import { Combobox } from '@brishstack/ui/combobox';
 
-<Combobox.Root value={tea()} onValueChange={setTea}>
-  <Combobox.Input aria-label="Tea" placeholder="Type to find one" />
-  <Combobox.Content empty="No such tea">
-    <Combobox.Item value="dj">Darjeeling</Combobox.Item>
-    <Combobox.Item value="cs">Cedar smoked</Combobox.Item>
-  </Combobox.Content>
-</Combobox.Root>
+export default () => (
+  <Combobox.Root>
+    <Combobox.Input
+      aria-label="Tea"
+      placeholder="Type to find one"
+      class="max-w-xs"
+    />
+    <Combobox.Content empty="No such tea">
+      <Combobox.Item value="assam">Assam</Combobox.Item>
+      <Combobox.Item value="darjeeling">Darjeeling</Combobox.Item>
+      <Combobox.Item value="cedar">Cedar smoked</Combobox.Item>
+      <Combobox.Item value="mint">Mint</Combobox.Item>
+    </Combobox.Content>
+  </Combobox.Root>
+);
 ```
 
+## Good to know
+
+- To hold the choice yourself, give `value` and `onValueChange`. Otherwise `defaultValue` says where it starts.
 - The items filter themselves, and what was typed is marked in them.
 - `filter={(text, query) => …}` on `Root` compares your own way. With `filter={false}` all items stay: load them yourself from `onInputValueChange`. Then also give `defaultInputValue`, the text of a value whose item is not loaded.
 - An item with more than text needs `textValue`, the words to search in.

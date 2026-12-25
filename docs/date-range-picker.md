@@ -1,16 +1,23 @@
 # DateRangePicker
 
-```tsx
-import { DateRangePicker } from '@brishstack/ui/date-range-picker';
+The first and the last day of something, such as a stay, in one field.
 
-<FormField
-  as={DateRangePicker}
-  label="Stay"
-  startName="from"
-  endName="to"
-  onValueChange={(stay) => stay && book(stay.start, stay.end)}
-/>
+```tsx live
+import { DateRangePicker } from '@brishstack/ui/date-range-picker';
+import { FormField } from '@brishstack/ui/form-field';
+
+export default () => (
+  <FormField
+    as={DateRangePicker}
+    label="Stay"
+    startName="from"
+    endName="to"
+    class="max-w-sm"
+  />
+);
 ```
+
+## Good to know
 
 - The value is `{ start, end }`, or `null` while a date is missing or the end is before the start.
 - In the calendar, press the first and the last day, in either order. The same day twice is a stay of one day.

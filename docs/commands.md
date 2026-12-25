@@ -1,6 +1,8 @@
 # Commands
 
-`bsui` comes with `@brishstack/ui`. [Install the packages](../README.md#install) first, then run it in the folder of your project.
+The `bsui` command adds the theme to a project, changes it, and copies components into it.
+
+It comes with `@brishstack/ui`. [Install the packages](../README.md#install) first, then run it in the folder of your project.
 
 | Command | Does |
 | --- | --- |
