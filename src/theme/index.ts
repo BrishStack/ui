@@ -54,15 +54,23 @@ export interface ThemeOptions {
   status?: { [name in Status]?: MainName | (string & {}) | undefined } | undefined;
   /** Roundness of controls, in pixels. Default: 10. */
   radius?: number | undefined;
+  /** Roundness of dialogs, menus and cards, in pixels. Not set, it follows `radius`. */
+  panelRadius?: number | undefined;
+  /** Roundness of the rows in a menu or list, in pixels. Not set, it follows `radius`. */
+  rowRadius?: number | undefined;
   /** The pointed corner, in pixels. Equal to `radius`, nothing points. Default: 2. */
   corner?: number | undefined;
   /** Height of buttons and inputs, in pixels. Default: 38. */
   size?: number | undefined;
+  /** Height of small and large buttons, in pixels. Not set, they follow `size`. */
+  smallSize?: number | undefined;
+  largeSize?: number | undefined;
   /**
    * What the stylesheet measures in. With `'rem'`, the default, all grows with the text size a person has set;
-   * the numbers above are pixels at the usual size, 16. `'px'` stays the same.
+   * the numbers above are pixels at the usual size, 16. `'px'` stays the same. `'em'` grows with the text of the
+   * part itself too, such as a button with a larger text.
    */
-  unit?: 'rem' | 'px' | undefined;
+  unit?: 'rem' | 'px' | 'em' | undefined;
   /** A CSS font list. Default: the device's own font. */
   font?: string | undefined;
   headingFont?: string | undefined;
@@ -246,21 +254,25 @@ function safe(value: string, name: string): string {
   return value.trim();
 }
 
-function pixels(value: number, name: string, max: number): number {
-  if (!Number.isFinite(value) || value < 0 || value > max) fail(`${name} must be a number from 0 to ${max}.`);
-  return value;
-}
-
 const list = (entries: [string, string][], indent = '  ') => entries.map(([k, v]) => `${indent}${k}: ${v};\n`).join('');
 
 /** A whole theme, light and dark, from a few choices. Plain data in and out: it works anywhere. */
 export function createTheme(options: ThemeOptions = {}): Theme {
   const { color = 'black', grey = 'ash', unit = 'rem', selector } = options;
   if (!greyNames.includes(grey)) fail(`"${grey}" is not a grey. Use one of: ${greyNames.join(', ')}.`);
-  const radius = pixels(options.radius ?? 10, 'radius', 100);
-  const corner = Math.min(radius, pixels(options.corner ?? 2, 'corner', 100));
-  const size = pixels(options.size ?? 38, 'size', 100);
-  if (unit !== 'rem' && unit !== 'px') fail("unit must be 'rem' or 'px'.");
+  const pixels = (
+    name: 'radius' | 'panelRadius' | 'rowRadius' | 'corner' | 'size' | 'smallSize' | 'largeSize',
+    standard: number,
+  ): number => {
+    const value = options[name];
+    if (value === undefined) return standard;
+    if (!Number.isFinite(value) || value < 0 || value > 100) fail(`${name} must be a number from 0 to 100.`);
+    return value;
+  };
+  const radius = pixels('radius', 10);
+  const corner = Math.min(radius, pixels('corner', 2));
+  const size = pixels('size', 38);
+  if (!['rem', 'px', 'em'].includes(unit)) fail('unit must be rem, px or em.');
   const status: Record<Status, string> = { ...STATUS };
   for (const [name, value] of Object.entries(options.status ?? {})) {
     if (!Object.hasOwn(STATUS, name)) fail(`there is no status called "${name}".`);
@@ -277,18 +289,22 @@ export function createTheme(options: ThemeOptions = {}): Theme {
     ...Object.entries(values).map(([role, value]): [string, string] => [`--color-${role}`, value]),
     ...hovers(values),
   ];
-  const measure = (n: number) => (unit === 'px' ? `${n}px` : `${Number((n / 16).toFixed(4))}rem`);
+  /** `text` is the text size, in pixels, of the parts it is for: that is what `em` counts from. */
+  const measure = (n: number, text: number) => Number((n / { px: 1, rem: 16, em: text }[unit]).toFixed(4)) + unit;
   // A small text size must not make a target smaller than 24px.
-  const height = (n: number) => (unit === 'px' ? measure(n) : `max(${Math.min(24, n)}px, ${measure(n)})`);
+  const height = (n: number, text: number) =>
+    unit === 'px' ? measure(n, text) : `max(${Math.min(24, n)}px, ${measure(n, text)})`;
+  // Corners are on parts with 14px and with 16px text: from 15, both are within 1px.
+  const round = (n: number) => measure(n, 15);
   const panel = Math.round(radius * 1.4);
   const shape: [string, string][] = [
-    ['--radius-control', measure(radius)],
-    ['--radius-corner', measure(corner)],
-    ['--radius-panel', measure(panel)],
-    ['--radius-row', measure(Math.max(0, panel - 6))],
-    ['--ui-control', height(size)],
-    ['--ui-control-sm', height(Math.max(24, size - 6))],
-    ['--ui-control-lg', height(size + 6)],
+    ['--radius-control', round(radius)],
+    ['--radius-corner', round(corner)],
+    ['--radius-panel', round(pixels('panelRadius', panel))],
+    ['--radius-row', round(pixels('rowRadius', Math.max(0, panel - 6)))],
+    ['--ui-control', height(size, 14)],
+    ['--ui-control-sm', height(pixels('smallSize', Math.max(24, size - 6)), 14)],
+    ['--ui-control-lg', height(pixels('largeSize', size + 6), 16)],
   ];
   if (options.font) shape.push(['--font-sans', safe(options.font, 'font')]);
   shape.push(['--font-heading', options.headingFont ? safe(options.headingFont, 'headingFont') : 'var(--font-sans)']);

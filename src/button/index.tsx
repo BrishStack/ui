@@ -22,14 +22,15 @@ const looks = {
 
 /** The classes of a button, for an element that is not one. */
 export const buttonClass = variants({
-  // One line, until the text is wider than the space there is.
-  base: 'btn max-w-full shrink-0 py-1 whitespace-normal font-[550] aria-disabled:cursor-not-allowed aria-disabled:opacity-60 [&_svg]:size-4.5 [&_svg]:shrink-0',
+  // One line, until the text is wider than the space there is. Busy, it keeps its size and its name, and only its
+  // spinner shows: the fill of the text is clear, not its colour, which the spinner is drawn in.
+  base: 'btn relative max-w-full shrink-0 py-1 whitespace-normal font-[550] aria-disabled:cursor-not-allowed aria-disabled:opacity-60 [&_svg]:size-4.5 [&_svg]:shrink-0 aria-busy:[-webkit-text-fill-color:transparent] [&[aria-busy=true]>:not([data-part=spinner])]:opacity-0',
   variants: looks,
   defaultVariants: { variant: 'outline', size: 'md' },
 });
 
 export type ButtonOwnProps = Omit<VariantProps<typeof looks>, 'class' | 'className'> & {
-  /** Work is under way: shows a spinner and ignores presses, and stays focusable. */
+  /** Work is under way: a spinner takes the place of the text. Ignores presses, and stays focusable. */
   loading?: boolean | undefined;
 };
 export type ButtonProps = PartProps<'button'> & ButtonOwnProps;
@@ -55,7 +56,7 @@ function ButtonBase(props: ButtonProps): Renderable {
       onClick={onClick}
     >
       <Show when={own.loading}>
-        <Spinner size="sm" label="" data-part="spinner" />
+        <Spinner size="sm" label="" data-part="spinner" class="absolute inset-0 m-auto" />
       </Show>
       {own.children}
     </Polymorphic>

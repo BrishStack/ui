@@ -32,14 +32,17 @@ theme.css; // save it, and import it after ours
 | `grey` | `ash`, `steel`, `heather`, `sage`, `sand` | `'ash'` |
 | `status` | `{ danger, success, warning, info }`, each a colour name or your own | `chili`, `leaf`, `mango`, `cobalt` |
 | `radius` | pixels | `10` |
+| `panelRadius` | roundness of dialogs, menus and cards, in pixels | follows `radius` |
+| `rowRadius` | roundness of the rows in a menu or list, in pixels | follows `radius` |
 | `corner` | pixels; the same as `radius` makes every corner round | `2` |
 | `size` | height of a control, in pixels | `38` |
-| `unit` | `'rem'` grows with the text size a person has set, `'px'` does not | `'rem'` |
+| `smallSize`, `largeSize` | height of small and large buttons, in pixels | follow `size` |
+| `unit` | `'rem'`, `'px'` or `'em'`, see [below](#units) | `'rem'` |
 | `font`, `headingFont` | a CSS font list | the device's font |
 | `values` | `{ light: { … }, dark: { … } }`, colours set by hand | |
 | `selector` | theme only what it matches, such as `.brand` | the whole page |
 
-`radius`, `corner` and `size` are always numbers in pixels, as they are at the usual text size of 16. In the stylesheet they become `rem`: `38` is `2.375rem`. With a small text size, a control stays at least 24 pixels high, so it is still easy to hit.
+The pointed corner is never rounder than the part it is on.
 
 The colour names: `chili`, `clay`, `mango`, `turmeric`, `moss`, `leaf`, `jade`, `lagoon`, `river`, `cobalt`, `dusk`, `iris`, `plum`, `orchid`, `lotus`.
 
@@ -67,6 +70,20 @@ warnings[0].message; // 'light: quiet on canvas is 1.9:1 and needs 4.5:1. Try �
 A warning has no `ratio` and no `fix` when a colour could not be checked, because it is not hex or `oklch()`.
 
 A theme also fits in a short code, to share or to use with [`bsui`](commands.md#change-the-theme).
+
+## Units
+
+Sizes and corners are always numbers in pixels, as they are at the usual text size of 16. `unit` says what they become in the stylesheet:
+
+| `unit` | `38` becomes | Grows with |
+| --- | --- | --- |
+| `'rem'` | `2.375rem` | the text size a person has set |
+| `'px'` | `38px` | nothing |
+| `'em'` | `2.7143em` | the text of the part itself, and so also with the text size a person has set |
+
+With `em`, `<Button class="text-xl">` gets higher and rounder with its text. The numbers fit the usual text of each part, so nothing else changes much: corners differ by about a pixel, or by 2 in PinInput, which has large text. On a phone the text in a field is larger, so there a field is about 5 pixels higher than a button.
+
+With `rem` and `em`, a control stays at least 24 pixels high when the text is small, so it is still easy to hit.
 
 ## The colours
 

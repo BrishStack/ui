@@ -19,7 +19,7 @@ const step =
 export function NumberInput(props: NumberInputProps): Renderable {
   const [number, own, rest] = splitProps(props, options, ['labels', 'class']);
   return (
-    <Primitive.Root {...number} class={bx(box, around, 'flex w-40 max-w-full overflow-hidden', own.class)}>
+    <Primitive.Root {...number} class={bx(box, around, 'flex w-40 max-w-full overflow-hidden text-sm', own.class)}>
       <Primitive.Decrement aria-label={own.labels?.decrease ?? 'Decrease'} class={step}>
         <MinusIcon />
       </Primitive.Decrement>

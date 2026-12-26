@@ -4,11 +4,11 @@
  */
 export const pointing = [
   'rounded-panel',
-  'data-[placement=bottom-start]:rounded-ss-corner data-[placement=bottom-end]:rounded-se-corner',
-  'data-[placement=top-start]:rounded-es-corner data-[placement=top-end]:rounded-ee-corner',
+  'data-[placement=bottom-start]:rounded-ss-[min(var(--radius-panel),var(--radius-corner))] data-[placement=bottom-end]:rounded-se-[min(var(--radius-panel),var(--radius-corner))]',
+  'data-[placement=top-start]:rounded-es-[min(var(--radius-panel),var(--radius-corner))] data-[placement=top-end]:rounded-ee-[min(var(--radius-panel),var(--radius-corner))]',
   // `left` and `right` are sides of the screen, whichever way the text runs.
-  'data-[placement=right-start]:rounded-tl-corner data-[placement=right-end]:rounded-bl-corner',
-  'data-[placement=left-start]:rounded-tr-corner data-[placement=left-end]:rounded-br-corner',
+  'data-[placement=right-start]:rounded-tl-[min(var(--radius-panel),var(--radius-corner))] data-[placement=right-end]:rounded-bl-[min(var(--radius-panel),var(--radius-corner))]',
+  'data-[placement=left-start]:rounded-tr-[min(var(--radius-panel),var(--radius-corner))] data-[placement=left-end]:rounded-br-[min(var(--radius-panel),var(--radius-corner))]',
 ].join(' ');
 
 /** A panel that floats over the page: menus, lists, popovers. */

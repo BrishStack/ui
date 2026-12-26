@@ -180,11 +180,12 @@ describe('createTheme()', () => {
     expect(createTheme({ radius: 12, corner: 12 }).css).toContain('--radius-corner: 0.75rem');
   });
 
-  it('measures in rem, or in pixels, and never writes a long number', () => {
-    const measures = (options: ThemeOptions) =>
-      Object.fromEntries(
-        [...createTheme(options).css.matchAll(/--(radius-\w+|ui-[\w-]+): (.*);/g)].map((m) => [m[1], m[2]]),
-      );
+  const measures = (options: ThemeOptions) =>
+    Object.fromEntries(
+      [...createTheme(options).css.matchAll(/--(radius-\w+|ui-[\w-]+): (.*);/g)].map((m) => [m[1], m[2]]),
+    );
+
+  it('measures in rem, pixels or em, and never writes a long number', () => {
     expect(measures({})).toEqual({
       'radius-control': '0.625rem',
       'radius-corner': '0.125rem',
@@ -204,12 +205,41 @@ describe('createTheme()', () => {
       'ui-control-sm': '32px',
       'ui-control-lg': '44px',
     });
+    // Divided by the text size of the parts they are on: 14px, but 16px in a large button. Corners are on both.
+    expect(measures({ unit: 'em' })).toEqual({
+      'radius-control': '0.6667em',
+      'radius-corner': '0.1333em',
+      'radius-panel': '0.9333em',
+      'radius-row': '0.5333em',
+      'ui-control': 'max(24px, 2.7143em)',
+      'ui-control-sm': 'max(24px, 2.2857em)',
+      'ui-control-lg': 'max(24px, 2.75em)',
+    });
     expect(createTheme({ unit: 'rem' }).css).toBe(createTheme().css);
     const odd = measures({ radius: 10 / 3, size: 100 / 3 });
     expect(odd['radius-control']).toBe('0.2083rem');
     expect(Object.values(odd).join(' ')).not.toMatch(/\.\d{5}/);
     // Who asks for less than 24px gets it, as before.
     expect(measures({ size: 20 })['ui-control']).toBe('max(20px, 1.25rem)');
+  });
+
+  it('sets each part on its own; one that is not set follows `radius` and `size`', () => {
+    const usual = { unit: 'px', radius: 20, size: 50 } as const;
+    const all = measures(usual);
+    expect(all).toMatchObject({ 'radius-panel': '28px', 'radius-row': '22px' });
+    expect(all).toMatchObject({ 'ui-control-sm': '44px', 'ui-control-lg': '56px' });
+    for (const [option, name] of [
+      ['panelRadius', 'radius-panel'],
+      ['rowRadius', 'radius-row'],
+      ['smallSize', 'ui-control-sm'],
+      ['largeSize', 'ui-control-lg'],
+    ] as const) {
+      for (const value of [0, 7, 100])
+        expect(measures({ ...usual, [option]: value })).toEqual({ ...all, [name]: `${value}px` });
+      expect(measures({ ...usual, [option]: undefined })).toEqual(all);
+    }
+    expect(measures({ smallSize: 20 })['ui-control-sm']).toBe('max(20px, 1.25rem)');
+    expect(measures({ smallSize: 28 })['ui-control-sm']).toBe('max(24px, 1.75rem)');
   });
 
   it('themes one part of a page through a selector', () => {
@@ -234,7 +264,11 @@ describe('createTheme()', () => {
     [{ selector: '.a { } .b' }],
     [{ radius: Number.NaN }],
     [{ size: -1 }],
-    [{ unit: 'em' }],
+    [{ unit: 'pt' }],
+    [{ panelRadius: -1 }],
+    [{ rowRadius: 101 }],
+    [{ smallSize: Number.NaN }],
+    [{ largeSize: '44' }],
   ])('refuses %j', (options) => {
     expect(() => createTheme(options as never)).toThrow(/@brishstack\/ui: /);
   });

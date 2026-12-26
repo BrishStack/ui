@@ -15,7 +15,7 @@ It comes with `@brishstack/ui`. [Install the packages](../README.md#install) fir
 
 ```sh
 npx bsui init
-npx bsui init --preset LCTWjM_6qP2FplWL
+npx bsui init --preset Wtl6h3w3ZESGYE3q
 ```
 
 It finds the stylesheet that imports `@brishstack/css`, or makes one, and adds the imports that are missing. The theme goes into `ui-theme.css` beside it. With more than one such stylesheet, say which: `--css src/app.css`. It does not install anything; it tells you what is missing.
@@ -23,7 +23,7 @@ It finds the stylesheet that imports `@brishstack/css`, or makes one, and adds t
 ## Change the theme
 
 ```sh
-npx bsui apply LCTWjM_6qP2FplWL
+npx bsui apply Wtl6h3w3ZESGYE3q
 ```
 
 A code looks random, but holds a whole theme: colours, shape, sizes and fonts. Nothing is stored anywhere, so it always works. Anyone with a code can read the theme in it. `apply` replaces what is between the two marks in `ui-theme.css` and keeps the rest of the file, so write your own values outside the marks, or in your own stylesheet. It also says which colours it moved, and which are hard to read.
@@ -33,10 +33,10 @@ Make a code yourself:
 ```js
 import { encodeTheme } from '@brishstack/ui/theme';
 
-encodeTheme({ color: 'jade' }); // 'LCTWjM_6qP2FplWL'
+encodeTheme({ color: 'jade' }); // 'Wtl6h3w3ZESGYE3q'
 ```
 
-The same choices always give the same code, of 16 characters, also with a well known font. Your own colours, other fonts and `values` make it longer.
+The same choices always give the same code, of 16 characters, also with a well known font. It has up to 6 more when `panelRadius`, `rowRadius`, `smallSize` or `largeSize` is set. Your own colours, other fonts and `values` make it longer.
 
 `decodeTheme()` gives the choices back, for `createTheme()`. It throws on a code that is mistyped, cut or not a theme, so it is safe with one from a link.
 

@@ -3,28 +3,36 @@ import { fontLists } from './fonts.js';
 import { createTheme, greyNames, mainNames, type ThemeOptions } from './index.js';
 
 // A code is base64url of: 4 bytes of checksum, then, mixed with it: 6 bytes with the version and all choices that come
-// from a list, 2 bytes for the fonts, and the rest as JSON. Any change here, also a new colour in a list, needs a new
-// version, except a font added at the end of `fontLists`.
+// from a list, 2 bytes for the fonts, 4 for the parts when one of them is set, and the rest as JSON. Any change here,
+// also a new colour in a list, needs a new version, except a font added at the end of `fontLists`.
 const VERSION = 1;
 /** The version is in the first 3 of 48 bits; the choices need just under 45. */
 const ROOM = 2 ** 45;
-/** The place of a font that is not listed: it is in the JSON. 0 is no font. */
+/** The place, in a byte, of a value that is not listed: it is in the JSON. 0 is not set. */
 const OTHER = 255;
+
+const pixels = Array.from({ length: 101 }, (_, i) => i);
+/** What has a byte of its own: the fonts, then the parts. */
+const single: [key: string, choices: readonly unknown[]][] = [
+  ['font', fontLists],
+  ['headingFont', fontLists],
+  ['panelRadius', pixels],
+  ['rowRadius', pixels],
+  ['smallSize', pixels],
+  ['largeSize', pixels],
+];
 
 type Field = [key: string, choices: readonly unknown[], standard: unknown];
 /** What comes from a list. A function, because the names are made after this file is read. */
-const fields = (): Field[] => {
-  const pixels = Array.from({ length: 101 }, (_, i) => i);
-  return [
-    ['color', ['black', ...mainNames], 'black'],
-    ['grey', greyNames, 'ash'],
-    ['unit', ['rem', 'px'], 'rem'],
-    ['radius', pixels, 10],
-    ['corner', pixels, 2],
-    ['size', pixels, 38],
-    ...Object.entries(STATUS).map(([key, standard]): Field => [key, mainNames, standard]),
-  ];
-};
+const fields = (): Field[] => [
+  ['color', ['black', ...mainNames], 'black'],
+  ['grey', greyNames, 'ash'],
+  ['unit', ['rem', 'px', 'em'], 'rem'],
+  ['radius', pixels, 10],
+  ['corner', pixels, 2],
+  ['size', pixels, 38],
+  ...Object.entries(STATUS).map(([key, standard]): Field => [key, mainNames, standard]),
+];
 
 type Bytes = Uint8Array<ArrayBuffer>;
 const scramble = (h: number) => Math.imul(h ^ (h >>> 15), 0x2c1b3c6d) + 0x9e3779b9;
@@ -75,12 +83,14 @@ export function encodeTheme(options: ThemeOptions): string {
   }
   number += VERSION * ROOM;
   const head = [5, 4, 3, 2, 1, 0].map((i) => Math.floor(number / 256 ** i) % 256);
-  for (const key of ['font', 'headingFont']) {
-    const font = all[key] as string | undefined;
-    const place = font ? fontLists.indexOf(font) + 1 || OTHER : 0;
+  for (const [key, choices] of single) {
+    const value = all[key];
+    const place = value === undefined || value === '' ? 0 : choices.indexOf(value) + 1 || OTHER;
     head.push(place);
-    if (place === OTHER) rest[key] = font;
+    if (place === OTHER) rest[key] = value;
   }
+  // The four parts take no room when none is set.
+  if (!head.slice(8).some(Boolean)) head.length = 8;
   const json = Object.keys(rest).length ? JSON.stringify(rest) : '';
   return seal(Uint8Array.from([...head, ...new TextEncoder().encode(json)]));
 }
@@ -88,11 +98,11 @@ export function encodeTheme(options: ThemeOptions): string {
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
-/** The JSON after the head. `undefined` when it is not what we write. */
+/** The JSON at the end. `undefined` when it is not what we write. */
 function restOf(bytes: Bytes): Record<string, unknown> | undefined {
-  if (bytes.length === 8) return {};
+  if (!bytes.length) return {};
   try {
-    const data: unknown = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes.slice(8)));
+    const data: unknown = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
     return isRecord(data) ? data : undefined;
   } catch {
     return undefined;
@@ -105,10 +115,12 @@ export function decodeTheme(code: string): ThemeOptions {
   const bytes = open(code);
   if (!bytes) throw bad();
   let number = bytes.slice(0, 6).reduce((n, byte) => n * 256 + byte, 0);
-  const fonts = [...bytes.slice(6, 8)];
-  if ((bytes[0] ?? 0) >> 5 !== VERSION || fonts.some((at) => at > fontLists.length && at !== OTHER))
+  // JSON begins with a `{`, 123, and no part is 123.
+  const end = bytes[8] === 123 ? 8 : 12;
+  const places = [...bytes.slice(6, end)];
+  if ((bytes[0] ?? 0) >> 5 !== VERSION || places.slice(0, 2).some((at) => at > fontLists.length && at !== OTHER))
     throw new Error('@brishstack/ui: this theme code needs a newer version.');
-  const rest = restOf(bytes);
+  const rest = restOf(bytes.slice(end));
   if (!rest) throw bad();
 
   const options: Record<string, unknown> = {};
@@ -120,17 +132,16 @@ export function decodeTheme(code: string): ThemeOptions {
     number = Math.floor(number / (choices.length + 1));
     if (value !== undefined && value !== standard) (Object.hasOwn(STATUS, key) ? status : options)[key] = value;
   }
-  for (const [i, key] of ['font', 'headingFont'].entries()) {
-    const font = fontLists[(fonts[i] ?? 0) - 1];
-    if (font) options[key] = font;
+  for (const [i, [key, choices]] of single.entries()) {
+    const value = choices[(places[i] ?? 0) - 1];
+    if (value !== undefined) options[key] = value;
   }
   for (const [key, value] of Object.entries(rest)) {
-    const field = fields().find(([name]) => name === key);
+    const choices = [...fields(), ...single].find(([name]) => name === key)?.[1];
     if (key === 'light' || key === 'dark') {
       if (!isRecord(value) || Object.values(value).some((color) => typeof color !== 'string')) throw bad();
       values[key] = value;
-    } else if (typeof value !== (field ? typeof field[2] : key === 'font' || key === 'headingFont' ? 'string' : ''))
-      throw bad();
+    } else if (typeof value !== typeof choices?.[0]) throw bad();
     else (Object.hasOwn(STATUS, key) ? status : options)[key] = value;
   }
   if (Object.keys(status).length) options.status = status;

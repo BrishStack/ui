@@ -18,7 +18,7 @@ function Root(props: PartProps<'div'>): Renderable {
     <div
       {...rest}
       onMouseDown={onMouseDown}
-      class={bx(box, around, 'flex cursor-text items-center gap-2 px-3', own.class)}
+      class={bx(box, around, 'flex cursor-text items-center gap-2 px-3 text-sm', own.class)}
     />
   );
 }

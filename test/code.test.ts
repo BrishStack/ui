@@ -6,6 +6,8 @@ import { createTheme, decodeTheme, encodeTheme, greyNames, mainNames, type Theme
 
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 
+const PARTS = ['panelRadius', 'rowRadius', 'smallSize', 'largeSize'] as const;
+
 /** The same numbers in every run. */
 function dice(seed = 7) {
   const next = () => {
@@ -25,12 +27,13 @@ function anyTheme({ next, one }: ReturnType<typeof dice>, own = false): ThemeOpt
   return {
     color: next() < 0.1 ? 'black' : color(),
     grey: one(greyNames),
-    unit: one(['rem', 'px'] as const),
+    unit: one(['rem', 'px', 'em'] as const),
     radius: own && next() < 0.2 ? next() * 40 : Math.floor(next() * 41),
     corner: Math.floor(next() * 41),
     size: 24 + Math.floor(next() * 40),
     font: next() < 0.3 ? '' : one(fontLists),
     headingFont: next() < 0.3 ? '' : one(fontLists),
+    ...(own && next() < 0.5 && Object.fromEntries(PARTS.map((part) => [part, one([undefined, 0, 7, 100, 7.5])]))),
     status: { danger: color(), success: color(), warning: color(), info: color() },
     ...(own && next() < 0.3 && { font: one(['Georgia, serif', 'হিন্দ শিলিগুড়ি', "'A b', x"]) }),
     ...(own && next() < 0.3 && { values: { dark: { edge: '#777', ink: color() } } }),
@@ -45,7 +48,7 @@ function headOf(color: 'black' | 'elsewhere', fonts = [0, 0], version = 1) {
   for (const [place, length] of [
     [color === 'black' ? 1 : 0, 16],
     [1, 5],
-    [1, 2],
+    [1, 3],
     [11, 101],
     [3, 101],
     [39, 101],
@@ -65,6 +68,10 @@ it.each<ThemeOptions>([
   { color: '#7c2d92', font: '"Noto Sans Bengali", sans-serif', headingFont: 'হেডিং' },
   { color: 'jade', status: { danger: 'lotus', warning: '#c98a00' } },
   { radius: 10.5, size: 100, corner: 0.25 },
+  { unit: 'em', panelRadius: 0 },
+  { panelRadius: 100, rowRadius: 7, smallSize: 28, largeSize: 52 },
+  { rowRadius: 7.5, color: '#7c2d92' },
+  { largeSize: 48, font: 'Georgia, serif' },
   { values: { light: { edge: '#777' }, dark: { 'on-primary': 'oklch(14% 0 0)' } } },
 ])('a theme survives the trip through its code: %j', (options) => {
   const text = encodeTheme(options);
@@ -78,6 +85,18 @@ it('is short and looks like a hash, for the default theme too', () => {
   expect(new Set(encodeTheme({})).size).toBeGreaterThan(8);
   const roll = dice();
   for (let i = 0; i < 200; i++) expect(encodeTheme(anyTheme(roll))).toHaveLength(16);
+});
+
+it('grows by at most 6 when a part has a measure of its own', () => {
+  const roll = dice(5);
+  for (const part of PARTS)
+    for (const value of [0, 1, 50, 100]) {
+      const options = { ...anyTheme(roll), [part]: value };
+      expect(encodeTheme(options).length, `${part} ${value}`).toBeLessThanOrEqual(22);
+      expect(encodeTheme({ ...options, [part]: undefined })).toHaveLength(16);
+    }
+  const all = { panelRadius: 100, rowRadius: 100, smallSize: 100, largeSize: 100 };
+  expect(encodeTheme(all).length).toBeLessThanOrEqual(22);
 });
 
 it('keeps a well known font short, and any other as text', () => {
@@ -100,9 +119,10 @@ it('never moves, changes or removes a font, and never changes what a code means'
   );
   expect(new Set(fontLists).size).toBe(fontLists.length);
   expect(fontLists.length).toBeLessThanOrEqual(254);
-  expect(['AxL-UaJ6q6nOPWQ5', 'DqS0mTJTfK0WhJqg'].map(decodeTheme)).toEqual([
+  expect(['fcrVm_JkVs35Bwu-', 'SEjzaarNyq1OCFpG', 'AaK_8Ft2chAaYIjkUoicNQ'].map(decodeTheme)).toEqual([
     {},
     { color: 'jade', grey: 'sage', radius: 12, status: { danger: 'lotus' }, font: "'Hind Siliguri', sans-serif" },
+    { color: 'jade', unit: 'em', panelRadius: 4, largeSize: 52 },
   ]);
 });
 
@@ -180,9 +200,15 @@ it.each([
   ['a listed font as text', crafted({ font: "'Inter', sans-serif" }, headOf('black', [255, 0])), /not a theme code/],
   ['a head that is cut', crafted('', [32, 0, 0]), /not a theme code/],
   ['numbers out of their lists', crafted('', [63, 255, 255, 255, 255, 255, 0, 0]), /not a theme code/],
+  ['parts that say nothing', crafted('\0\0\0\0'), /not a theme code/],
+  ['parts that are cut', crafted('\x01\x01'), /not a theme code/],
+  ['a part out of its list', crafted('\x01\x01\x01\x7f'), /not a theme code/],
+  ['a part that belongs in its byte', crafted({ panelRadius: 5 }), /not a theme code/],
+  ['a text as a part', crafted({ panelRadius: '5' }), /not a theme code/],
+  ['a part out of range', crafted({ largeSize: 1e9 }), /largeSize/],
   ['no JSON', crafted('{'), /not a theme code/],
-  ['null', crafted('null'), /not a theme code/],
-  ['a list', crafted([1]), /not a theme code/],
+  ['null', crafted('\x01\x01\x01\x01null'), /not a theme code/],
+  ['a list', crafted('\x01\x01\x01\x01[1]'), /not a theme code/],
   ['an unknown key', crafted({ z: '1' }), /not a theme code/],
   ['a prototype', crafted('{"__proto__":{"color":"jade"}}'), /not a theme code/],
   ['an own colour that is missing', crafted('', own), /not a theme code/],
@@ -195,7 +221,7 @@ it.each([
   ['a number as a value', crafted({ light: { ink: 5 } }), /not a theme code/],
   ['a colour that is none', crafted({ color: 'nope' }, own), /not a colour name/],
   ['a number out of range', crafted({ radius: 1e9 }), /radius/],
-  ['another unit', crafted({ unit: 'em' }), /unit must be/],
+  ['another unit', crafted({ unit: 'pt' }), /unit must be/],
   ['another grey', crafted({ grey: 'constructor' }), /not a grey/],
   ['a status that is none', crafted({ danger: 'nope' }), /not a colour name/],
   ['a value that is none', crafted({ light: { constructor: '#fff' } }), /no theme value/],

@@ -1,6 +1,8 @@
+import { signal } from '@brishstack/js';
 import { expect, test } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { Button } from '../../src/button/index.js';
+import { IconButton } from '../../src/icon-button/index.js';
 import { $, accessible, mount, noSidewaysScroll, style } from './setup.js';
 
 const variants = ['primary', 'outline', 'soft', 'ghost', 'danger'] as const;
@@ -69,4 +71,41 @@ test('the keyboard shows a focus outline', async () => {
   if (document.activeElement !== $('button')) $('button').focus({ focusVisible: true } as FocusOptions);
   expect(style($('button')).outlineStyle).toBe('solid');
   expect(Number.parseFloat(style($('button')).outlineWidth)).toBeGreaterThanOrEqual(2);
+});
+
+test('loading: the spinner is in the middle, in place of what the button shows, and nothing changes size', async () => {
+  const [loading, setLoading] = signal(false);
+  mount(() => (
+    <div class="flex gap-3">
+      <Button loading={loading()}>Save</Button>
+      <Button variant="primary" size="lg" loading={loading()}>
+        <svg viewBox="0 0 24 24" aria-hidden="true" /> Save <b>all</b>
+      </Button>
+      <IconButton label="Save" size="sm" loading={loading()}>
+        <svg viewBox="0 0 24 24" />
+      </IconButton>
+    </div>
+  ));
+  const buttons = [...document.querySelectorAll('button')];
+  const boxes = () => buttons.map((b) => JSON.stringify(b.getBoundingClientRect()));
+  const before = boxes();
+  setLoading(true);
+  await new Promise((r) => requestAnimationFrame(r));
+  expect(boxes()).toEqual(before);
+  for (const button of buttons) {
+    const spinner = button.querySelector('[data-part=spinner]') as HTMLElement;
+    const [a, b] = [button.getBoundingClientRect(), spinner.getBoundingClientRect()];
+    expect(Math.abs(a.x + a.width / 2 - (b.x + b.width / 2))).toBeLessThanOrEqual(0.5);
+    expect(Math.abs(a.y + a.height / 2 - (b.y + b.height / 2))).toBeLessThanOrEqual(0.5);
+    expect(style(spinner).opacity).toBe('1');
+    expect(style(button).webkitTextFillColor).toBe('rgba(0, 0, 0, 0)');
+    // The spinner is drawn in the colour of the text.
+    expect(style(spinner).color).toBe(style(button).color);
+    expect(style(button).color).not.toBe('rgba(0, 0, 0, 0)');
+    for (const other of button.querySelectorAll(':scope > :not([data-part=spinner])'))
+      expect(style(other).opacity).toBe('0');
+  }
+  // Still its name.
+  await expect.element(page.getByRole('button', { name: 'Save', exact: true }).first()).toBeInTheDocument();
+  await accessible();
 });

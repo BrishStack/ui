@@ -18,8 +18,9 @@ export const parts: [mode: 'light' | 'dark', role: keyof ThemeValues, text: stri
   ...changes.map((c): [typeof c.mode, typeof c.role, string] => [c.mode, c.role, c.from + c.to + c.message]),
   ...warnings.map((w): [typeof w.mode, typeof w.on, string] => [w.mode, w.on, w.message]),
 ];
+createTheme({ unit: 'em', panelRadius: 4, rowRadius: 2, smallSize: 28, largeSize: 52 });
 // @ts-expect-error not a unit
-createTheme({ unit: 'em' });
+createTheme({ unit: 'pt' });
 // @ts-expect-error not a status
 createTheme({ status: { error: 'chili' } });
 // @ts-expect-error a value that could not be checked has no fix

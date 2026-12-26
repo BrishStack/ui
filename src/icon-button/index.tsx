@@ -17,7 +17,7 @@ function IconButtonBase(props: IconButtonProps): Renderable {
     <Button
       {...(rest as ButtonOwnProps)}
       aria-label={own.label}
-      class={bx(width[props.size ?? 'md'], 'px-0 [&[aria-busy]>svg]:hidden', own.class)}
+      class={bx(width[props.size ?? 'md'], 'px-0', own.class)}
     />
   );
 }

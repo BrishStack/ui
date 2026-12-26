@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { run } from '../src/cli/index.js';
 import { fromShadcn } from '../src/cli/shadcn.js';
-import { contrast, createTheme, encodeTheme } from '../src/theme/index.js';
+import { contrast, createTheme, decodeTheme, encodeTheme } from '../src/theme/index.js';
 
 let cwd: string;
 const write = (path: string, text: string) => {
@@ -119,6 +119,18 @@ describe('apply', () => {
     await bsui('init');
     await bsui(`apply ${encodeTheme({ unit: 'px' })}`);
     expect(read('ui-theme.css')).toContain('--ui-control: 38px;');
+  });
+  it('keeps the unit and the measures of each part, in the theme and in its code', async () => {
+    const options = { unit: 'em', panelRadius: 4, rowRadius: 0, smallSize: 28, largeSize: 52.5 } as const;
+    await bsui(`init --preset ${encodeTheme(options)}`);
+    const made = read('ui-theme.css');
+    expect(made).toContain(createTheme(options).css);
+    const code = /bsui theme ([\w-]+): start/.exec(made)?.[1] as string;
+    expect(decodeTheme(code)).toEqual(options);
+    await bsui(`apply ${encodeTheme({})}`);
+    expect(read('ui-theme.css')).toContain(createTheme().css);
+    await bsui(`apply ${code}`);
+    expect(read('ui-theme.css')).toBe(made);
   });
   it('needs a theme file and a good code', async () => {
     expect((await bsui(`apply ${encodeTheme({})}`)).out).toContain('bsui init');
