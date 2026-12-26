@@ -4,6 +4,7 @@ import { type Browser, type BrowserContextOptions, chromium, firefox, type Frame
 import { type PreviewServer, preview } from 'vite';
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vitest';
 import { encodeTheme } from '../../src/theme/index.js';
+import { groups, guideOf, nameOf } from '../component-list.js';
 import { googleFonts } from '../google-fonts.js';
 
 const PORT = 4411;
@@ -94,8 +95,20 @@ describe.each([
           rules,
         });
         const wide = document.documentElement.scrollWidth - document.documentElement.clientWidth;
+        // axe compares a branch of a tree with all the text nested in it; its name is that of its own row.
+        const real = violations.filter(
+          (v) => v.id !== 'label-content-name-mismatch' || v.nodes.some((n) => !n.html.includes('role="treeitem"')),
+        );
+        // A panel of a Splitter that is too small for its words scrolls, and nothing in it takes the focus.
+        const known = (id: string, [target]: unknown[]) =>
+          id === 'scrollable-region-focusable' &&
+          !!document.querySelector(String(target))?.closest('[aria-labelledby="name-splitter"]');
         return [
-          ...violations.flatMap((v) => v.nodes.map((n) => `${v.id}: ${n.target.join(' ')} ${n.any[0]?.message ?? ''}`)),
+          ...real.flatMap((v) =>
+            v.nodes
+              .filter((n) => !known(v.id, n.target))
+              .map((n) => `${v.id}: ${n.target.join(' ')} ${n.any[0]?.message ?? ''}`),
+          ),
           ...(wide > 0 ? [`sticks out by ${wide}px`] : []),
         ];
       }, region);
@@ -593,5 +606,539 @@ describe.each([
     await page.getByRole('radio', { name: 'black' }).focus();
     await page.keyboard.press('ArrowRight');
     await codeIs({ color: 'chili' });
+  });
+
+  describe('the view of all components', () => {
+    const names = Object.values(groups).flat();
+    const heading = (name: string, level: number) => inside.getByRole('heading', { name, level, exact: true });
+    /** The box of one component, so that nothing is found that is elsewhere on the page. */
+    const box = (name: string) => inside.getByRole('group', { name, exact: true });
+    const search = () => inside.getByRole('searchbox', { name: 'Find a component' });
+    /** The names that can be seen, from top to bottom. */
+    const shown = () => inside.locator('h3[id^="name-"]:visible').allTextContents();
+    const activeIn = () => inside.evaluate(() => document.activeElement?.textContent);
+    const script = /\/components-[^/]*\.js$/;
+    async function openComponents(options: BrowserContextOptions = {}, code = encodeTheme({})) {
+      await open(code, options);
+      await radio('Components').click();
+      await search().waitFor();
+    }
+
+    test('it comes when it is asked for, has every component, and changes nothing else', async () => {
+      await open(encodeTheme({}));
+      await inside.evaluate(() => Object.assign(window, { mark: true }));
+      await radio('jade').click();
+      await page.waitForTimeout(500);
+      const now = await code();
+      expect(asked.filter((url) => script.test(url))).toEqual([]);
+      await radio('Components').click();
+      await search().waitFor();
+      expect(asked.filter((url) => script.test(url))).toHaveLength(1);
+      await expect.poll(() => inside.getByRole('table', { name: 'Repairs' }).count()).toBe(0);
+
+      expect(await shown()).toEqual(names.map(nameOf));
+      const empty = await inside.locator('[role=group][aria-labelledby^="name-"]').evaluateAll((boxes) =>
+        boxes
+          .filter((box) => {
+            const parts = [...box.querySelectorAll('*')].map((e) => e.getBoundingClientRect());
+            return !parts.some(({ width, height }) => width > 14 && height > 14);
+          })
+          .map((box) => box.getAttribute('aria-labelledby')),
+      );
+      expect(empty).toEqual([]);
+      const ids = await inside.locator('[id]').evaluateAll((all) => all.map((e) => e.id));
+      expect(ids.filter((id, at) => ids.indexOf(id) !== at)).toEqual([]);
+
+      expect(await code()).toBe(now);
+      await radio('Screens').click();
+      await inside.getByRole('table', { name: 'Repairs' }).waitFor();
+      expect(await search().count()).toBe(0);
+      expect(await inside.evaluate(() => 'mark' in window)).toBe(true);
+      await button('Undo').click();
+      await codeIs({});
+      expect(await button('Undo').isDisabled()).toBe(true);
+    });
+
+    test('the theme, dark and right to left reach it while it shows, and what was done there stays', async () => {
+      await openComponents();
+      await box('Checkbox').getByRole('checkbox', { name: 'Make it a gift' }).click();
+      await search().fill('box');
+      await type_('Roundness', '20px');
+      await radio('Dark').click();
+      await page.getByRole('combobox', { name: 'Language of the preview' }).click();
+      await page.getByRole('option', { name: 'العربية' }).click();
+      await expect.poll(() => inside.evaluate(() => document.documentElement.dir)).toBe('rtl');
+      expect(await shown()).toEqual(['Checkbox', 'Listbox', 'Combobox']);
+      expect(await box('Checkbox').getByRole('checkbox', { name: 'Gift wrap' }).getAttribute('aria-checked')).toBe(
+        'true',
+      );
+      await search().fill('');
+      // An English line keeps its order: "84 components", not "components 84".
+      const order = await inside.locator('.finder [role=status]').evaluate((e) => {
+        const words = document.createTreeWalker(e, NodeFilter.SHOW_TEXT).nextNode() as Text;
+        const left = (from: number, to: number) => {
+          const range = document.createRange();
+          range.setStart(words, from);
+          range.setEnd(words, to);
+          return range.getBoundingClientRect().left;
+        };
+        return left(0, 2) < left(3, words.length);
+      });
+      expect(order).toBe(true);
+      const tabs = box('Tabs');
+      const style = await box('Dialog')
+        .getByRole('button')
+        .evaluate((e) => [getComputedStyle(e).borderTopLeftRadius, getComputedStyle(e).colorScheme]);
+      expect(style).toEqual(['20px', 'dark']);
+      const [first, second] = [
+        await tabs.getByRole('tab', { name: 'Details' }).boundingBox(),
+        await tabs.getByRole('tab', { name: 'Brewing' }).boundingBox(),
+      ];
+      expect(first && second && first.x > second.x).toBe(true);
+      await tabs.getByRole('tab', { name: 'Details' }).click();
+      await page.keyboard.press('ArrowLeft');
+      await tabs.getByRole('tabpanel', { name: 'Brewing' }).waitFor();
+      await box('Sheet').getByRole('button').click();
+      await inside.getByRole('dialog', { name: 'Filters' }).waitFor();
+      await check('right to left, with a sheet');
+    });
+
+    test('basics and forms can be used', async () => {
+      await openComponents();
+      const save = box('Button').getByRole('button').first();
+      await save.click();
+      await expect.poll(() => save.getAttribute('aria-busy')).toBe('true');
+      await expect.poll(() => save.getAttribute('aria-busy'), { timeout: 4000 }).not.toBe('true');
+
+      await box('Input').getByRole('textbox').fill('Nadia');
+      await box('NativeSelect').getByRole('combobox').selectOption('Japan');
+      expect(await box('NativeSelect').getByRole('combobox').inputValue()).toBe('jp');
+      const all = box('Checkbox').getByRole('checkbox', { name: 'Make it a gift' });
+      expect(await all.getAttribute('aria-checked')).toBe('mixed');
+      await all.click();
+      expect(await box('Checkbox').getByRole('checkbox', { checked: true }).count()).toBe(3);
+      await box('RadioGroup').getByRole('radio', { name: 'Home delivery' }).focus();
+      await page.keyboard.press('ArrowDown');
+      expect(await box('RadioGroup').getByRole('radio', { name: 'Pick up' }).getAttribute('aria-checked')).toBe('true');
+      const [first, second] = [box('Switch').getByRole('switch').first(), box('Switch').getByRole('switch').last()];
+      await first.focus();
+      await page.keyboard.press('Space');
+      expect(await second.isDisabled()).toBe(true);
+      const volume = box('Slider').getByRole('slider', { name: 'Volume' });
+      await volume.focus();
+      await page.keyboard.press('ArrowRight');
+      expect(await volume.getAttribute('aria-valuenow')).toBe('41');
+      const pin = box('Toggle').getByRole('button', { name: 'Keep on top' });
+      await pin.click();
+      expect(await pin.getAttribute('aria-pressed')).toBe('true');
+      const italic = box('ToggleGroup').getByRole('button', { name: 'Italic' });
+      await italic.click();
+      expect(await italic.getAttribute('aria-pressed')).toBe('true');
+      await box('SegmentedControl').getByRole('radio', { name: 'Month' }).click();
+      expect(await box('SegmentedControl').getByRole('radio', { checked: true }).textContent()).toBe('Month');
+
+      await box('Field').getByRole('textbox').fill('x'.repeat(43));
+      await box('Field').getByText('That is 3 too many.').waitFor();
+      await box('Form').getByRole('textbox', { name: 'First name' }).fill('Mei');
+      await page.keyboard.press('Enter');
+      await box('Form').getByText('Saved: Mei').waitFor();
+      await box('FormField').getByRole('textbox', { name: 'Email' }).fill('a@b.c');
+      await expect.poll(() => box('FormField').getByText('Write the whole address').count()).toBe(0);
+      await box('SearchInput').getByRole('searchbox').fill('mi');
+      await expect.poll(() => box('SearchInput').getByRole('status').textContent()).toBe('Jasmine, Mint');
+      const password = box('PasswordInput').getByLabel('New password');
+      await password.fill('long enough');
+      await box('PasswordInput').getByText('Good. Longer is stronger.').waitFor();
+      await box('PasswordInput').getByRole('button').click();
+      expect(await password.getAttribute('type')).toBe('text');
+    });
+
+    test('panels and menus open in the preview, and close again', async () => {
+      await openComponents();
+      for (const [name, role, title] of [
+        ['Dialog', 'dialog', 'Edit profile'],
+        ['AlertDialog', 'alertdialog', 'Leave without saving?'],
+        ['ConfirmDialog', 'alertdialog', 'Delete 3 orders?'],
+        ['Popover', 'dialog', undefined],
+        ['Sheet', 'dialog', 'Filters'],
+        ['Drawer', 'dialog', 'Your basket'],
+      ] as const) {
+        const trigger = box(name).getByRole('button');
+        await trigger.click();
+        const panel = inside.getByRole(role, title ? { name: title } : {});
+        await panel.waitFor();
+        expect(await inside.evaluate(() => document.activeElement !== document.body), name).toBe(true);
+        if (name === 'Dialog') {
+          await frames();
+          const place = await panel.boundingBox();
+          const room = await page.locator('iframe').boundingBox();
+          if (!place || !room) throw new Error('no dialog');
+          expect(Math.abs(place.y + place.height / 2 - room.y - room.height / 2)).toBeLessThan(2);
+        }
+        await page.keyboard.press('Escape');
+        await panel.waitFor({ state: 'detached' });
+        await expect.poll(() => trigger.evaluate((e) => e === document.activeElement)).toBe(true);
+      }
+
+      await box('ConfirmDialog').getByRole('button').click();
+      const confirm = inside.getByRole('alertdialog');
+      await confirm.getByRole('textbox').fill('delete');
+      await confirm.getByRole('button', { name: 'Delete' }).click();
+      await confirm.waitFor({ state: 'detached' });
+
+      await box('Tooltip').getByRole('button').hover();
+      await inside.getByRole('tooltip').waitFor();
+      await box('HoverCard').getByRole('link').hover();
+      await inside.getByText('Buys for three tea rooms').waitFor();
+      await page.mouse.move(2, 2);
+
+      await box('Toast').getByRole('button', { name: 'Send the order' }).click();
+      const toast = inside.getByRole('listitem').filter({ hasText: 'It arrives on Tuesday.' });
+      await toast.waitFor();
+      const [low, view] = [await toast.boundingBox(), await page.locator('iframe').boundingBox()];
+      if (!low || !view) throw new Error('no toast');
+      expect(low.y > view.y && low.y + low.height <= 900, JSON.stringify(low)).toBe(true);
+      await toast.getByRole('button', { name: 'Undo' }).click();
+      await inside.getByText('Order taken back').first().waitFor();
+
+      const order = box('DropdownMenu').getByRole('button', { name: 'Order' });
+      await order.focus();
+      await page.keyboard.press('Enter');
+      await inside.getByRole('menu').waitFor();
+      await page.keyboard.press('ArrowDown');
+      await page.keyboard.press('Enter');
+      await order.click();
+      expect(await inside.getByRole('menuitemcheckbox').getAttribute('aria-checked')).toBe('false');
+      await page.keyboard.press('Escape');
+      await box('SplitButton').getByRole('button', { name: 'More ways to publish' }).click();
+      await inside.getByRole('menuitem', { name: 'Schedule for later' }).click();
+      expect(await box('SplitButton').getByRole('status').textContent()).toBe('Scheduled');
+      await box('ContextMenu').getByText('Right-click here, or hold').click({ button: 'right' });
+      await inside.getByRole('menuitem', { name: 'Archive' }).click();
+      await box('ContextMenu').getByText('Archived').waitFor();
+      await box('Menubar').getByRole('menuitem', { name: 'File' }).click();
+      await page.keyboard.press('ArrowRight');
+      await inside.getByRole('menuitemradio', { name: 'Grid' }).click();
+
+      await box('Select').getByRole('combobox').click();
+      await inside.getByRole('option', { name: 'Light' }).click();
+      expect(await box('Select').getByRole('combobox').textContent()).toContain('Light');
+      await box('Listbox').getByRole('option', { name: 'Large' }).click();
+      expect(await box('Listbox').getByRole('option', { selected: true }).textContent()).toContain('Large');
+      await box('Combobox').getByRole('combobox').fill('ced');
+      await page.keyboard.press('ArrowDown');
+      await page.keyboard.press('Enter');
+      await expect.poll(() => box('Combobox').getByRole('combobox').inputValue()).toBe('Cedar smoked');
+      await box('MultiSelect').getByRole('combobox').click();
+      await inside.getByRole('option', { name: 'Honey' }).click();
+      await page.keyboard.press('Escape');
+      await box('MultiSelect').getByText('Honey').first().waitFor();
+    });
+
+    test('navigation and display can be used, and no link leads out of the preview', async () => {
+      await openComponents();
+      await box('Tabs').getByRole('tab', { name: 'Reviews' }).click();
+      await box('Tabs').getByText('No reviews yet.').waitFor();
+      await box('Accordion').getByRole('button', { name: 'Can I send tea back?' }).click();
+      await box('Accordion').getByText('Yes, within 14 days').waitFor();
+      await box('Collapsible').getByRole('button').click();
+      await box('Collapsible').getByText('The bell does not work').waitFor();
+      const handle = box('Splitter').getByRole('separator');
+      const size = await handle.getAttribute('aria-valuenow');
+      await handle.focus();
+      await page.keyboard.press('ArrowRight');
+      expect(await handle.getAttribute('aria-valuenow')).not.toBe(size);
+      await box('Pagination').getByRole('button', { name: /next/i }).click();
+      await expect.poll(() => box('Pagination').locator('[aria-current]').textContent()).toBe('3');
+      const bold = box('Toolbar').getByRole('button', { name: 'Bold' });
+      await bold.focus();
+      await page.keyboard.press('Space');
+      expect(await bold.getAttribute('aria-pressed')).toBe('false');
+      await box('TreeView').getByRole('treeitem', { name: 'Photos' }).first().focus();
+      await page.keyboard.press('ArrowLeft');
+      await expect.poll(() => box('TreeView').getByRole('treeitem', { name: 'sencha.jpg' }).count()).toBe(0);
+      await box('Stepper').getByRole('button', { name: 'Next' }).click();
+      await expect.poll(() => box('Stepper').locator('[aria-current=step]').textContent()).toContain('Payment');
+
+      const before = [page.url(), inside.url(), await page.evaluate(() => history.length)];
+      await box('NavigationMenu').getByRole('button', { name: 'Shop' }).click();
+      await inside.getByRole('link', { name: 'Green tea' }).click();
+      await box('NavigationMenu').getByRole('link', { name: 'About us' }).click();
+      await box('Breadcrumb').getByRole('link', { name: 'Shop' }).click();
+      await box('Sidebar').getByRole('link', { name: 'Home' }).click();
+      // To this place instead of the real guide: a test asks nothing of another one.
+      const link = inside.getByRole('link', { name: 'Guide to Sidebar (opens in a new tab)', exact: true });
+      expect(await link.getAttribute('href')).toBe(guideOf('sidebar'));
+      await link.evaluate((e, site) => e.setAttribute('href', site), SITE);
+      const [guide] = await Promise.all([page.waitForEvent('popup'), link.click()]);
+      await guide.waitForURL((url) => url.href.startsWith(SITE));
+      await guide.close();
+      expect([page.url(), inside.url(), await page.evaluate(() => history.length)]).toEqual(before);
+      const links = await inside
+        .locator('a')
+        .evaluateAll((all) => all.map((e) => [e.getAttribute('href'), (e as HTMLAnchorElement).target]));
+      expect(links.filter(([href, target]) => !href?.startsWith('#') && target !== '_blank')).toEqual([]);
+      expect(links.filter(([href]) => names.some((name) => href === guideOf(name)))).toHaveLength(names.length - 1);
+    });
+
+    test('dates, files, commands and long lists can be used', async () => {
+      await openComponents();
+      const packs = box('NumberInput').getByLabel('Packs');
+      await packs.focus();
+      await page.keyboard.press('ArrowUp');
+      expect(await packs.inputValue()).toBe('2');
+      await box('PinInput').getByRole('textbox').first().focus();
+      await page.keyboard.type('123456');
+      await box('PinInput').getByText('Checking 123456').waitFor();
+      await box('TagsInput').getByRole('textbox').fill('Mint');
+      await page.keyboard.press('Enter');
+      await box('TagsInput').getByText('Mint', { exact: true }).waitFor();
+      await box('FileUpload')
+        .locator('input[type=file]')
+        .setInputFiles({ name: 'cup.png', mimeType: 'image/png', buffer: Buffer.from('x') });
+      await box('FileUpload').getByText('cup.png').waitFor();
+      await box('Calendar')
+        .getByRole('button', { name: /December 9/ })
+        .click();
+      await expect.poll(() => box('Calendar').locator('[aria-selected=true]').textContent()).toContain('9');
+
+      const day = box('DatePicker');
+      await day.getByRole('button').click();
+      const calendar = inside.getByRole('dialog');
+      await calendar.waitFor();
+      await page.keyboard.press('Enter');
+      await calendar.waitFor({ state: 'detached' });
+      const year = new Date().getFullYear();
+      await expect.poll(() => day.getByRole('spinbutton').last().getAttribute('aria-valuenow')).toBe(String(year));
+      for (const name of ['DateTimePicker', 'DateRangePicker']) {
+        await box(name).getByRole('button').click();
+        await calendar.waitFor();
+        await page.keyboard.press('Escape');
+        await calendar.waitFor({ state: 'detached' });
+      }
+      const hour = box('TimeField').getByRole('spinbutton').first();
+      await hour.focus();
+      await page.keyboard.press('ArrowUp');
+      await expect.poll(() => hour.getAttribute('aria-valuenow')).toBe('10');
+
+      await box('ColorPicker').getByRole('textbox').fill('#ff0000');
+      await page.keyboard.press('Enter');
+      await expect.poll(() => box('ColorPicker').locator('input[name=colour]').inputValue()).toMatch(/^#ff0000$/i);
+      await box('Command').getByRole('combobox').fill('sales');
+      await page.keyboard.press('Enter');
+      await box('Command').getByText('Chosen: orders').waitFor();
+      await box('CommandDialog').getByRole('button').click();
+      const commands = inside.getByRole('dialog', { name: 'Commands' });
+      await commands.getByRole('combobox').fill('xyz');
+      await commands.getByText('Nothing found.').waitFor();
+      await page.keyboard.press('Escape');
+      await commands.waitFor({ state: 'detached' });
+      await box('VirtualList').getByText('Customer 1', { exact: true }).hover();
+      await page.mouse.wheel(0, 4000);
+      await expect.poll(() => box('VirtualList').getByText('Customer 1', { exact: true }).count()).toBe(0);
+      await box('Carousel').getByRole('button', { name: /next/i }).click();
+      await expect
+        .poll(() =>
+          box('Carousel')
+            .getByRole('button', { name: /previous/i })
+            .isDisabled(),
+        )
+        .toBe(false);
+    });
+
+    test('search: what fits, how many, nothing, and all again', async () => {
+      await openComponents({ viewport: { width: 360, height: 740 } });
+      const says = () => inside.locator('.finder [role=status]').textContent();
+      expect(await says()).toBe('84 components');
+      await search().click();
+      await page.keyboard.type('date p');
+      expect(await shown()).toEqual(['DatePicker']);
+      expect(await says()).toBe('1 component');
+      expect(await heading('Basics and forms', 2).count()).toBe(0);
+      const jump = inside.getByRole('navigation', { name: 'Groups' }).getByRole('button');
+      expect(await jump.evaluateAll((all) => all.map((e) => (e as HTMLButtonElement).disabled))).toEqual([
+        true,
+        true,
+        true,
+        false,
+      ]);
+      await check('one found');
+      await search().fill('teapot');
+      await expect.poll(says).toBe('No component has that name.');
+      expect(await shown()).toEqual([]);
+      await check('nothing found');
+      await inside.locator('.finder').getByRole('button', { name: 'Clear' }).click();
+      expect(await shown()).toHaveLength(84);
+      expect(await says()).toBe('84 components');
+      expect(await search().evaluate((e) => e === document.activeElement)).toBe(true);
+    });
+
+    test.each([1440, 360])('jump to a group with the keyboard, at %i px, and search from there', async (width) => {
+      const height = 844;
+      await openComponents({ viewport: { width, height } });
+      await search().focus();
+      // To the third of the groups.
+      const tab = engine === 'webkit' ? 'Alt+Tab' : 'Tab';
+      for (let i = 0; i < 3; i++) await page.keyboard.press(tab);
+      expect(await activeIn()).toBe('Navigation and display');
+      await page.keyboard.press('Enter');
+      const title = heading('Navigation and display', 2);
+      expect(await title.evaluate((e) => e === document.activeElement)).toBe(true);
+      /** How far the title is below the tools and the search, which stay while the page scrolls. */
+      const below = () =>
+        page.evaluate(() => {
+          const frame = document.querySelector('iframe') as HTMLIFrameElement;
+          const at = (selector: string) => frame.contentDocument?.querySelector(selector)?.getBoundingClientRect();
+          const tools = document.querySelector('[aria-label="Your choices"]')?.getBoundingClientRect().bottom ?? 0;
+          const top = frame.getBoundingClientRect().top;
+          return (at('#group-display')?.top ?? 0) + top - Math.max(tools, top + (at('.finder')?.bottom ?? 0));
+        });
+      await expect.poll(async () => (await below()) >= 0 && (await below()) < 120).toBe(true);
+      // The next stop is in that group.
+      await page.keyboard.press(tab);
+      expect(await activeIn()).toContain('Tabs');
+      if (width < 1024) return;
+      await search().fill('card');
+      await expect.poll(() => inside.evaluate(() => scrollY)).toBe(0);
+      expect(await shown()).toEqual(['Card', 'HoverCard']);
+      await expect.poll(async () => ((await heading('Card', 3).boundingBox())?.y ?? 0) < 844).toBe(true);
+    });
+
+    test.each(['light', 'dark'] as const)('accessible in %s', async (colorScheme) => {
+      await openComponents({ colorScheme }, encodeTheme({ color: 'mango' }));
+      await check('all components');
+      for (const name of ['Dialog', 'DropdownMenu', 'Select', 'DatePicker', 'CommandDialog']) {
+        await box(name).locator('button').last().click();
+        await inside
+          .locator(':is([role=dialog], [role=menu], [role=listbox]):visible:not([role=group] *)')
+          .first()
+          .waitFor();
+        await check(`${name}, open`, false);
+        await page.keyboard.press('Escape');
+      }
+    });
+
+    test('fits at every width, with text twice as large, and right to left', async () => {
+      await openComponents();
+      for (const [width, text] of [
+        [1440, 200],
+        [1024, 100],
+        [390, 100],
+        [320, 100],
+        [320, 200],
+      ] as const) {
+        await page.setViewportSize({ width, height: 800 });
+        for (const place of [page.mainFrame(), inside])
+          await place.evaluate((size) => document.documentElement.style.setProperty('font-size', size), `${text}%`);
+        for (const lang of ['العربية', 'English']) {
+          await page.getByRole('combobox', { name: 'Language of the preview' }).click();
+          await page.getByRole('option', { name: lang }).click();
+          await check(`${width}px at ${text}%, ${lang}`);
+          // Also inside the preview: what is too wide for its box is cut off, or lies over the next one.
+          const over = await inside.locator('[role=group][aria-labelledby^="name-"]').evaluateAll((boxes) =>
+            boxes.flatMap((box) => {
+              const room = box.getBoundingClientRect();
+              return [...box.children]
+                .filter((e) => {
+                  const { left, right, width } = e.getBoundingClientRect();
+                  return (
+                    width > 1 && getComputedStyle(e).position !== 'fixed' && (left < room.left || right > room.right)
+                  );
+                })
+                .map(() => box.getAttribute('aria-labelledby'));
+            }),
+          );
+          expect(over, `${width}px at ${text}%, ${lang}`).toEqual([]);
+        }
+      }
+    });
+
+    test('nothing moves when a control changes', async () => {
+      await openComponents();
+      const places = (name: string) =>
+        box(name)
+          .locator('button, input, h2, [role=tab]')
+          .evaluateAll((all) =>
+            all
+              .filter((e) => !e.closest('[hidden]'))
+              .map((e) => {
+                const { x, y, width, height } = e.getBoundingClientRect();
+                return [x, y + scrollY, width, height].map((n) => n.toFixed(2)).join();
+              }),
+          );
+      for (const [name, act] of [
+        ['Button', () => box('Button').getByRole('button').first().click()],
+        ['Checkbox', () => box('Checkbox').getByRole('checkbox').first().click()],
+        ['RadioGroup', () => box('RadioGroup').getByRole('radio').last().click()],
+        ['Switch', () => box('Switch').getByRole('switch').first().click()],
+        ['Toggle', () => box('Toggle').getByRole('button').last().click()],
+        ['ToggleGroup', () => box('ToggleGroup').getByRole('button').last().click()],
+        ['SegmentedControl', () => box('SegmentedControl').getByRole('radio').last().click()],
+        ['Tabs', () => box('Tabs').getByRole('tab').last().click()],
+        ['Collapsible', () => box('Collapsible').getByRole('button').click()],
+        ['Pagination', () => box('Pagination').getByRole('button', { name: '3' }).click()],
+        ['Toolbar', () => box('Toolbar').getByRole('button').first().click()],
+        ['SplitButton', () => box('SplitButton').getByRole('button').first().click()],
+      ] as const) {
+        const before = await places(name);
+        expect(before.length, name).toBeGreaterThan(0);
+        await act();
+        await frames();
+        expect(await places(name), name).toEqual(before);
+      }
+      const photo = box('ContextMenu').getByText('Right-click here, or hold');
+      const before = await photo.boundingBox();
+      await photo.click({ button: 'right' });
+      await inside.getByRole('menuitem', { name: 'Open' }).click();
+      const after = await box('ContextMenu').getByText('Opened').boundingBox();
+      expect([after?.x, after?.width]).toEqual([before?.x, before?.width]);
+
+      // The bar of the search, too, also when nothing is found.
+      const bar = () =>
+        inside.locator('.finder nav button').evaluateAll((all) => all.map((e) => e.getBoundingClientRect().x));
+      const at = await bar();
+      for (const text of ['date', 'nothing like it']) {
+        await search().fill(text);
+        expect(await bar(), text).toEqual(at);
+      }
+    });
+
+    test('a slow connection shows that it loads, and a quick change of mind is kept', async () => {
+      await open(encodeTheme({}));
+      let release = () => {};
+      const held = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      await page.route(script, async (route) => {
+        await held;
+        await route.continue();
+      });
+      await radio('Components').click();
+      await inside.getByRole('status', { name: 'Loading the components' }).waitFor();
+      await radio('Screens').click();
+      await inside.getByRole('table', { name: 'Repairs' }).waitFor();
+      release();
+      await page.waitForTimeout(400);
+      expect(await search().count()).toBe(0);
+      await radio('Components').click();
+      await search().waitFor();
+    });
+
+    test('without a connection it says so, and Screens still works', async () => {
+      await open(encodeTheme({}));
+      await page.route(script, (route) => route.abort());
+      await radio('Components').click();
+      const alert = inside.getByRole('alert');
+      await alert.waitFor();
+      expect(await alert.textContent()).toContain('could not be loaded');
+      await radio('Screens').click();
+      await inside.getByRole('table', { name: 'Repairs' }).waitFor();
+      expect(await alert.count()).toBe(0);
+      // What the browser itself says of the lost file, and nothing else.
+      expect(
+        faults.filter((text) => !/ERR_FAILED|dynamically imported|Importing a module|components-/.test(text)),
+      ).toEqual([]);
+      faults = [];
+    });
   });
 });

@@ -1,6 +1,8 @@
 // The page in the frame. It gets all it shows from the page around it, and is not loaded again for a new theme.
-import { For, signal } from '@brishstack/js';
+import { For, Show, signal } from '@brishstack/js';
+import { ErrorBoundary, lazy, Suspense } from '@brishstack/js/async';
 import { render } from '@brishstack/web';
+import { Spinner } from '../src/spinner/index.js';
 import { loadFonts } from './fonts.js';
 import { Screens } from './screens.js';
 import type { Lang } from './shop-words.js';
@@ -12,10 +14,13 @@ export interface Shown {
   fonts: string[];
   lang: Lang;
   mode: 'light' | 'dark';
+  view: keyof typeof say.views;
 }
 export type PreviewWindow = Window & { show: (next: Shown) => void };
 
+const Components = lazy(() => import('./components.js'));
 const [lang, setLang] = signal<Lang | undefined>(undefined);
+const [view, setView] = signal<Shown['view']>('screens');
 const style = document.getElementById('theme') as HTMLStyleElement;
 // After the default theme, which Vite adds to the end of the head.
 document.head.append(style);
@@ -29,6 +34,7 @@ document.head.append(style);
   root.lang = next.lang;
   root.dir = next.lang === 'ar' ? 'rtl' : 'ltr';
   setLang(next.lang);
+  setView(next.view);
 };
 // The links of the made-up shop lead nowhere, and are no step in the history of the browser.
 document.addEventListener('click', (event) => {
@@ -41,7 +47,22 @@ render(
       <h1 lang="en" class="sr-only">
         {say.preview}
       </h1>
-      <For each={[lang()].filter((now) => now !== undefined)}>{(now) => <Screens lang={now} />}</For>
+      <Show
+        when={view() === 'components'}
+        fallback={<For each={[lang()].filter((now) => now !== undefined)}>{(now) => <Screens lang={now} />}</For>}
+      >
+        <ErrorBoundary
+          fallback={
+            <p lang="en" role="alert">
+              {say.noComponents}
+            </p>
+          }
+        >
+          <Suspense fallback={<Spinner label={say.loadingComponents} />}>
+            <Components />
+          </Suspense>
+        </ErrorBoundary>
+      </Show>
     </main>
   ),
   document.getElementById('app') as HTMLElement,

@@ -1,4 +1,5 @@
 // Every word of the page itself. Those of the shop in the preview are in shop-words.ts.
+import type { Group } from './component-list.js';
 import type { Key, Problem, Status } from './look.js';
 import type { Amounts } from './measures.js';
 
@@ -101,6 +102,8 @@ export const say = {
 
   preview: 'Preview',
   previewFrame: 'Preview of your theme',
+  view: 'What the preview shows',
+  views: { screens: 'Screens', components: 'Components' },
   width: 'Width of the preview',
   wide: 'Wide',
   phone: 'Phone',
@@ -108,6 +111,22 @@ export const say = {
   lightOrDark: 'Light or dark',
   light: 'Light',
   dark: 'Dark',
+
+  loadingComponents: 'Loading the components',
+  noComponents:
+    'The components could not be loaded. Check your connection, and load this page again. Your theme stays.',
+  findComponent: 'Find a component',
+  found: (count: number) =>
+    count ? `${count} ${count === 1 ? 'component' : 'components'}` : 'No component has that name.',
+  groups: 'Groups',
+  group: {
+    forms: 'Basics and forms',
+    panels: 'Panels, menus and choosing',
+    display: 'Navigation and display',
+    advanced: 'Advanced fields and long lists',
+  } satisfies Record<Group, string>,
+  guide: 'Guide',
+  guideTo: (name: string) => `to ${name}`,
 
   use: 'Use this theme',
   copy: 'Copy',

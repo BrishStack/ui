@@ -13,7 +13,7 @@ export default () => {
     <ContextMenu.Root>
       <ContextMenu.Trigger
         tabindex={0}
-        class="rounded-panel border border-dashed border-edge p-10 text-sm"
+        class="w-full max-w-xs rounded-panel border border-dashed border-edge p-10 text-center text-sm"
       >
         {text()}
       </ContextMenu.Trigger>

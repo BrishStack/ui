@@ -2,9 +2,12 @@
 @import "../theme.css";
 @source "../src";
 @source ".";
+@source "../docs";
 
 /* The scrollbar of the preview is that of the page around it: see frame.tsx. */
 .preview { overflow: hidden; }
+/* What gets the focus, or is jumped to, stays clear of the search that stands above it: see components.tsx. */
+.preview:has(.finder) { scroll-padding-top: 5rem; }
 
 /* On a narrow screen one choice shows at a time. All are as high as the highest, so the preview stays where it is. */
 @media (width < 64rem) {

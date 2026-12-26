@@ -20,6 +20,8 @@ A page to try the theme values of `@brishstack/ui` on real components, and to ta
 | `history.ts`, `state.ts` | undo and redo, and what the page knows, also the code in the address |
 | `choices.tsx`, `measure.tsx`, `take.tsx` | the tools: colours and fonts, sliders, "Use this theme" |
 | `frame.tsx`, `preview.tsx`, `screens.tsx` | the frame, the page in it, and the made-up shop it shows |
+| `components.tsx`, `component-list.ts` | the view of all components, and which they are, in groups. It is loaded when it is first shown |
+| `examples.ts` | takes the first live example out of each guide in `docs/`, for that view |
 | `words.ts`, `shop-words.ts` | the words of the page, and those of the shop in four languages |
 | `google-fonts.ts`, `fonts.ts`, `fonts.mjs` | the fonts of the menu, and the script that copies their files |
 
@@ -27,3 +29,6 @@ A page to try the theme values of `@brishstack/ui` on real components, and to ta
 
 - Nothing is stored, and the page asks nothing of any other place. It must be served from the root of its address.
 - To add a font: its `@fontsource` package as a development dependency, a line in `google-fonts.ts`, and the same list at the end of `src/theme/fonts.ts`.
+- A new component needs a guide with a live example, and its name in `component-list.ts`. A test fails until it has both. To change an example, change the guide.
+- The examples are in English only. In Arabic they are laid out from right to left.
+- The links to the guides go to the public repository. `GUIDES` in `component-list.ts` is the one place to change that.

@@ -120,6 +120,7 @@ function follow(frame: HTMLIFrameElement, place: HTMLElement, tools: () => HTMLE
 export function Preview(props: { tools: () => HTMLElement; frame: (el: HTMLIFrameElement) => void }): Renderable {
   const [mode, setMode] = signal<Shown['mode']>(matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   const [lang, setLang] = signal<Lang>('en');
+  const [view, setView] = signal<Shown['view']>('screens');
   const [width, setWidth] = signal('wide');
   /** The page in the frame, each time it has loaded. */
   const [loaded, setLoaded] = signal<{ page: PreviewWindow } | undefined>(undefined);
@@ -127,7 +128,7 @@ export function Preview(props: { tools: () => HTMLElement; frame: (el: HTMLIFram
   let place!: HTMLDivElement;
   effect(() => {
     const { font, headingFont } = look();
-    loaded()?.page.show({ css: previewCss(), fonts: [font, headingFont], lang: lang(), mode: mode() });
+    loaded()?.page.show({ css: previewCss(), fonts: [font, headingFont], lang: lang(), mode: mode(), view: view() });
   });
   effect(() => {
     if (loaded()) follow(frame, place, props.tools);
@@ -136,6 +137,20 @@ export function Preview(props: { tools: () => HTMLElement; frame: (el: HTMLIFram
     <main aria-label={say.preview} class="flex flex-1 flex-col">
       <div class="flex flex-wrap items-center gap-2 border-b border-line px-4 py-2 sm:gap-x-3 lg:px-6">
         <Readable />
+        <SegmentedControl.Root
+          aria-label={say.view}
+          value={view()}
+          onValueChange={(next) => setView(next as Shown['view'])}
+          class="max-sm:w-full"
+        >
+          <For each={Object.entries(say.views)}>
+            {([key, name]) => (
+              <SegmentedControl.Item value={key} class="max-sm:flex-1">
+                {name}
+              </SegmentedControl.Item>
+            )}
+          </For>
+        </SegmentedControl.Root>
         <SegmentedControl.Root aria-label={say.width} value={width()} onValueChange={setWidth} class="max-md:hidden">
           <SegmentedControl.Item value="wide">{say.wide}</SegmentedControl.Item>
           <SegmentedControl.Item value="phone">{say.phone}</SegmentedControl.Item>

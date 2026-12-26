@@ -12,7 +12,6 @@ export default () => {
 
   return (
     <>
-      <Badge role="status">{state()}</Badge>
       <SplitButton.Root variant="primary">
         <SplitButton.Action onClick={() => setState('Published')}>
           Publish
@@ -27,6 +26,7 @@ export default () => {
           </SplitButton.Item>
         </SplitButton.Content>
       </SplitButton.Root>
+      <Badge role="status">{state()}</Badge>
     </>
   );
 };

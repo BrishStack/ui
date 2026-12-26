@@ -15,7 +15,7 @@ export default () => {
   return (
     <div class="grid w-full gap-6">
       <Stepper aria-label="Order" current={step()} steps={steps} />
-      <div class="flex justify-end gap-2.5">
+      <div class="flex flex-wrap justify-end gap-2.5">
         <Button disabled={step() === 1} onClick={() => setStep(step() - 1)}>
           Back
         </Button>
