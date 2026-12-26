@@ -88,18 +88,67 @@ export function Toast(props: ToastProps): Renderable {
 // The newest is at the edge of the screen, and at rest the others are a stack behind it: as high as it, without their
 // words. The pointer or the focus, which also stop the time, spread them out.
 const fromTop =
-  '[--ui-behind:1] [&>ol]:flex-col-reverse [&>ol:not(:hover,:focus-within)>li:nth-last-child(n+2)]:origin-bottom';
+  '[--ui-behind:1] [&>ol]:flex-col-reverse [&:not([data-spread])>ol>li:nth-last-child(n+2)]:origin-bottom';
 const stack = [
   '[&>ol]:relative [&>ol]:flex [&>ol]:flex-col [&>ol]:gap-2.5',
   '[&>ol>li]:relative [&>ol>li]:transition-[translate,scale,opacity] [&>ol>li]:duration-200 [&>ol>li]:motion-reduce:transition-none',
+  '[&>ol>li>div>*]:transition-opacity [&>ol>li>div>*]:duration-200 [&>ol>li>div>*]:motion-reduce:transition-none',
   // Between two toasts the pointer does not leave them.
   "[&>ol>li]:after:absolute [&>ol>li]:after:inset-x-0 [&>ol>li]:after:top-full [&>ol>li]:after:h-2.5 [&>ol>li]:after:content-['']",
-  '[&>ol:not(:hover,:focus-within)>li:nth-last-child(n+2)]:absolute [&>ol:not(:hover,:focus-within)>li:nth-last-child(n+2)]:inset-0 [&>ol:not(:hover,:focus-within)>li:nth-last-child(n+2)]:origin-top [&>ol:not(:hover,:focus-within)>li:nth-last-child(n+2)]:overflow-hidden',
-  '[&>ol:not(:hover,:focus-within)>li:nth-last-child(n+2)>div>*]:opacity-0',
-  '[&>ol:not(:hover,:focus-within)>li:nth-last-child(2)]:scale-95 [&>ol:not(:hover,:focus-within)>li:nth-last-child(2)]:translate-y-[calc(var(--ui-behind)*0.625rem)]',
-  '[&>ol:not(:hover,:focus-within)>li:nth-last-child(n+3)]:scale-90 [&>ol:not(:hover,:focus-within)>li:nth-last-child(n+3)]:translate-y-[calc(var(--ui-behind)*1.25rem)]',
-  '[&>ol:not(:hover,:focus-within)>li:nth-last-child(n+4)]:opacity-0',
+  '[&:not([data-spread])>ol>li:nth-last-child(n+2)]:absolute [&:not([data-spread])>ol>li:nth-last-child(n+2)]:inset-0 [&:not([data-spread])>ol>li:nth-last-child(n+2)]:origin-top [&:not([data-spread])>ol>li:nth-last-child(n+2)]:overflow-hidden',
+  '[&:not([data-spread])>ol>li:nth-last-child(n+2)>div>*]:opacity-0',
+  '[&:not([data-spread])>ol>li:nth-last-child(2)]:scale-95 [&:not([data-spread])>ol>li:nth-last-child(2)]:translate-y-[calc(var(--ui-behind)*0.625rem)]',
+  '[&:not([data-spread])>ol>li:nth-last-child(n+3)]:scale-90 [&:not([data-spread])>ol>li:nth-last-child(n+3)]:translate-y-[calc(var(--ui-behind)*1.25rem)]',
+  '[&:not([data-spread])>ol>li:nth-last-child(n+4)]:opacity-0',
 ].join(' ');
+
+const SLIDE = 200;
+
+/**
+ * Whether the stack is spread out. Not `:hover`: a toast on its way under a pointer that stands still would close and
+ * open it without end. So it closes only when the pointer was away from its place for longer than they slide.
+ */
+function spread(region: HTMLElement): void {
+  const list = region.firstElementChild as HTMLElement;
+  let pointer = { clientX: -1, clientY: -1 };
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const stay = () => {
+    clearTimeout(timer);
+    timer = undefined;
+  };
+  const inside = () => {
+    const { left, right, top, bottom } = list.getBoundingClientRect();
+    const { clientX: x, clientY: y } = pointer;
+    return x >= left && x <= right && y >= top && y <= bottom;
+  };
+  const open = () => {
+    stay();
+    region.toggleAttribute('data-spread', true);
+  };
+  const close = () => {
+    timer ??= setTimeout(() => {
+      timer = undefined;
+      if (!inside() && !list.contains(document.activeElement)) region.toggleAttribute('data-spread', false);
+    }, SLIDE + 50);
+  };
+  // Of a finger only the touches are heard: the next one elsewhere closes.
+  const follow = (event: PointerEvent) => {
+    pointer = event;
+    if (!region.hasAttribute('data-spread')) return;
+    if (inside()) stay();
+    else close();
+  };
+  const moves = ['pointermove', 'pointerdown'] as const;
+  for (const name of moves) document.addEventListener(name, follow);
+  list.addEventListener('pointerenter', open);
+  list.addEventListener('pointerleave', follow);
+  list.addEventListener('focusin', open);
+  list.addEventListener('focusout', close);
+  onCleanup(() => {
+    stay();
+    for (const name of moves) document.removeEventListener(name, follow);
+  });
+}
 
 /** Lets each toast slide from where it was, when the stack spreads out, closes, or loses one. */
 function slide(list: HTMLElement): void {
@@ -112,7 +161,7 @@ function slide(list: HTMLElement): void {
       const place = item.offsetTop + (up ? item.offsetHeight - list.offsetHeight : 0);
       const from = (places.get(item) ?? 0) - place;
       places.set(item, place);
-      if (from) item.animate([{ translate: `0 ${from}px`, offset: 0 }], { duration: 200, easing: 'ease-out' });
+      if (from) item.animate([{ translate: `0 ${from}px`, offset: 0 }], { duration: SLIDE, easing: 'ease-out' });
     }
   });
   sizes.observe(list);
@@ -150,7 +199,10 @@ export type ToasterProps = Omit<PartProps<'div'>, 'children'> &
 export function Toaster(props: ToasterProps): Renderable {
   const [own, rest] = splitProps(props, ['toaster', 'label', 'labels', 'placement', 'class', 'children', 'ref']);
   let region!: HTMLElement;
-  effect(() => slide(region.firstElementChild as HTMLElement));
+  effect(() => {
+    spread(region);
+    slide(region.firstElementChild as HTMLElement);
+  });
   return (
     <Primitive.Viewport
       {...rest}

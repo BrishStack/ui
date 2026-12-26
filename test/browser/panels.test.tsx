@@ -262,6 +262,7 @@ test.each(['bottom-end', 'top'] as const)(
         return { near, far, height, seen: Number(style(li).opacity) * Number(style(words).opacity) };
       });
     const stacked = async () => {
+      await expect.poll(() => $('[role=region]').matches('[data-spread]')).toBe(false);
       await settled();
       const [front, second, third, fourth] = boxes();
       expect([front?.near, front?.seen]).toEqual([16, 1]);
@@ -299,6 +300,46 @@ test.each(['bottom-end', 'top'] as const)(
     await stacked();
   },
 );
+
+test('the stack stays open while toasts are closed one by one, and closes once, never with empty cards', async () => {
+  const toaster = createToaster({ duration: Number.POSITIVE_INFINITY });
+  mount(() => (
+    <>
+      <p class="fixed start-2 top-1/2">Away</p>
+      <Toaster toaster={toaster} />
+    </>
+  ));
+  for (const title of ['1', '2', '3', '4', '5']) toaster.add({ title, description: 'It arrives on Tuesday.' });
+  await userEvent.hover($('ol > li:last-child'));
+  await settled();
+  /** Does it, and looks at the oldest toast in every frame of what follows. */
+  const watch = async (act: () => Promise<void>) => {
+    const seen: { stacked: boolean; empty: boolean }[] = [];
+    let on = true;
+    const look = () => {
+      const [oldest, newest] = [$('ol > li'), $('ol > li:last-child')];
+      const away = newest.getBoundingClientRect().bottom - oldest.getBoundingClientRect().bottom;
+      const words = Number(style(oldest.querySelector('div.grid') as Element).opacity);
+      seen.push({ stacked: style(oldest).position === 'absolute', empty: away > 60 && words === 0 });
+      if (on) requestAnimationFrame(look);
+    };
+    look();
+    await act();
+    await new Promise((r) => setTimeout(r, 900));
+    on = false;
+    expect(seen.length).toBeGreaterThan(10);
+    expect(seen.filter(({ empty }) => empty).length, 'frames with empty cards').toBe(0);
+    return seen.filter(({ stacked }, i) => i > 0 && stacked !== seen[i - 1]?.stacked).length;
+  };
+  // The pointer does not move after the press: the next toast comes to it.
+  for (const title of ['3', '4']) {
+    const toast = [...document.querySelectorAll('ol > li')].find((li) => li.textContent?.startsWith(title));
+    const changes = await watch(() => userEvent.click(toast?.querySelector('button') as Element));
+    expect(changes, `closing ${title}`).toBe(0);
+  }
+  expect(await watch(() => userEvent.hover($('main p')))).toBe(1);
+  expect(style($('ol > li')).position).toBe('absolute');
+});
 
 test('an urgent toast looks like the others, and is accessible beside them', async () => {
   const toaster = createToaster({ duration: Number.POSITIVE_INFINITY });
