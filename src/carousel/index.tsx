@@ -34,7 +34,7 @@ function Root(props: CarouselProps): Renderable {
         </Primitive.Previous>
         <Primitive.Dots
           data-part="dots"
-          class="flex min-w-0 flex-wrap justify-center gap-1.75 [&>span]:size-2 [&>span]:rounded-full [&>span]:bg-edge [&>span]:transition-[width] [&>span]:duration-150 motion-reduce:[&>span]:transition-none [&>[data-state=active]]:w-5.5 [&>[data-state=active]]:rounded-ee-[1px] [&>[data-state=active]]:bg-primary"
+          class="flex min-w-0 flex-wrap justify-center gap-1.75 [&>span]:size-2 [&>span]:rounded-[0.25rem] [&>span]:bg-edge [&>span]:transition-[width] [&>span]:duration-150 motion-reduce:[&>span]:transition-none [&>[data-state=active]]:w-5.5 [&>[data-state=active]]:rounded-ee-[min(0.25rem,calc(var(--radius-corner)_+_max(0px,var(--radius-corner)_-_var(--radius-control)_+_0.01px)*999))] [&>[data-state=active]]:bg-primary"
         />
         <Primitive.Next aria-label={own.labels?.next ?? 'Next'} class={arrow}>
           <ArrowRightIcon />

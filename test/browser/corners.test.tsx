@@ -1,9 +1,13 @@
 import { expect, test } from 'vitest';
+import { Carousel } from '../../src/carousel/index.js';
 import { Checkbox } from '../../src/checkbox/index.js';
 import { panel } from '../../src/internal/pointing.js';
 import { Listbox } from '../../src/listbox/index.js';
 import { NavigationMenu } from '../../src/navigation-menu/index.js';
+import { RadioGroup } from '../../src/radio-group/index.js';
 import { SegmentedControl } from '../../src/segmented-control/index.js';
+import { Stepper } from '../../src/stepper/index.js';
+import { Switch } from '../../src/switch/index.js';
 import { createTheme } from '../../src/theme/index.js';
 import { Toolbar } from '../../src/toolbar/index.js';
 import { $, mount, settled, style } from './setup.js';
@@ -89,6 +93,60 @@ test('The corner that points is never rounder than the other corners, whatever t
         expect(Number.parseFloat(look[side]), `${placement} ${side}, ${theme}`).toBeCloseTo(
           side === points ? Math.min(corner, all) : all,
         );
+    }
+  }
+});
+
+/** The corners as they are drawn: a browser makes all of them smaller when two do not fit on one side. */
+function drawn(element: Element): { rest: number; points: number } {
+  const look = style(element);
+  const [start, end] = [look.borderStartStartRadius, look.borderEndEndRadius].map(Number.parseFloat) as [
+    number,
+    number,
+  ];
+  const { offsetWidth, offsetHeight } = element as HTMLElement;
+  const fits = Math.min(1, Math.min(offsetWidth, offsetHeight) / Math.max(start * 2, start + end));
+  return { rest: start * fits, points: end * fits };
+}
+
+test('Round parts follow the corner of the theme, and are all round when every corner is', async () => {
+  mount(() => (
+    <>
+      <RadioGroup.Root aria-label="Size" defaultValue="m">
+        <RadioGroup.Item value="m">Medium</RadioGroup.Item>
+      </RadioGroup.Root>
+      <Switch defaultChecked>Gift</Switch>
+      <Stepper steps={[{ title: 'Cart' }, { title: 'Pay' }]} current={1} />
+      <Carousel.Root aria-label="Pots" class="w-60">
+        <Carousel.Slide>One</Carousel.Slide>
+        <Carousel.Slide>Two</Carousel.Slide>
+      </Carousel.Root>
+    </>
+  ));
+  await settled();
+  const parts = {
+    radio: '[role=radio] > span',
+    switch: '[role=switch]',
+    'thumb of a switch': '[role=switch] > *',
+    step: '[aria-current=step] > span',
+    dot: '[data-part=dots] > [data-state=active]',
+  };
+  for (const [radius, corner] of [
+    [10, 2],
+    [16, 5],
+    [16, 24],
+    [10, 10],
+    [4, 4],
+    [10, 0],
+  ] as const) {
+    for (const [, name, value] of createTheme({ radius, corner }).css.matchAll(/--radius-(\w+): ([^;]+);/g))
+      document.documentElement.style.setProperty(`--radius-${name}`, value as string);
+    for (const [name, selector] of Object.entries(parts)) {
+      const half = ($(selector) as HTMLElement).offsetHeight / 2;
+      const { rest, points } = drawn($(selector));
+      const theme = `${name}, radius ${radius}, corner ${corner}`;
+      expect(rest, theme).toBeCloseTo(half, 0);
+      expect(points, theme).toBeCloseTo(corner >= radius ? half : Math.min(corner, half), 0);
     }
   }
 });

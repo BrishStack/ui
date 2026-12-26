@@ -42,7 +42,7 @@ theme.css; // save it, and import it after ours
 | `values` | `{ light: { … }, dark: { … } }`, colours set by hand | |
 | `selector` | theme only what it matches, such as `.brand` | the whole page |
 
-The pointed corner is never rounder than the part it is on.
+The pointed corner is never rounder than the part it is on. Round parts, such as a radio button and a switch, have it too.
 
 The colour names: `chili`, `clay`, `mango`, `turmeric`, `moss`, `leaf`, `jade`, `lagoon`, `river`, `cobalt`, `dusk`, `iris`, `plum`, `orchid`, `lotus`.
 
