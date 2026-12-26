@@ -99,6 +99,7 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps ${{ matrix.browser }}
       - run: npx vitest run --project "browser (${{ matrix.browser }})"
+      - run: npm run builder:test -- -t ${{ matrix.browser }}
 
   check:
     name: Lint and format (Biome)

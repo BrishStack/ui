@@ -1,0 +1,13 @@
+@import "@brishstack/css";
+@import "../theme.css";
+@source "../src";
+@source ".";
+
+/* The scrollbar of the preview is that of the page around it: see frame.tsx. */
+.preview { overflow: hidden; }
+
+/* On a narrow screen one choice shows at a time. All are as high as the highest, so the preview stays where it is. */
+@media (width < 64rem) {
+  .choice[data-open="false"] { display: none; }
+  .choices { min-height: 7.625rem; }
+}

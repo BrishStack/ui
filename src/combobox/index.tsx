@@ -170,7 +170,7 @@ function Content(props: ComboboxContentProps): Renderable {
 export type ComboboxItemProps = PartProps<'div'> & {
   value: string;
   disabled?: boolean | undefined;
-  /** The words to search in, when the children are more than text. */
+  /** What to search in, and what the field says once it is chosen, when the children are more than text. */
   textValue?: string | undefined;
 };
 
@@ -205,6 +205,7 @@ function Item(props: ComboboxItemProps): Renderable {
     <Show when={state.matches(text())}>
       <Primitive.Item
         {...rest}
+        textValue={text()}
         class={bx(
           row,
           'data-highlighted:bg-soft data-highlighted:inset-ring data-highlighted:inset-ring-edge aria-selected:rounded-ee-[min(var(--radius-row),var(--radius-corner))] aria-selected:font-semibold',

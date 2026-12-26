@@ -1,5 +1,5 @@
 {
   "extends": "./tsconfig.base.json",
   "compilerOptions": { "rootDir": ".", "noEmit": true, "types": ["node"] },
-  "include": ["src", "test", "docs/sample/*.tsx"]
+  "include": ["src", "test", "docs/sample/*.tsx", "builder/*.tsx", "builder/test"]
 }

@@ -27,7 +27,7 @@ export default () => (
 - To hold the choice yourself, give `value` and `onValueChange`. Otherwise `defaultValue` says where it starts.
 - The items filter themselves, and what was typed is marked in them.
 - `filter={(text, query) => …}` on `Root` compares your own way. With `filter={false}` all items stay: load them yourself from `onInputValueChange`. Then also give `defaultInputValue`, the text of a value whose item is not loaded.
-- An item with more than text needs `textValue`, the words to search in.
+- An item with more than text needs `textValue`: what to search in, and what the field says once it is chosen.
 - Editing the text after choosing drops the choice: the value is `''` until another is chosen. `required` with a `name` stops a form without one.
 - With a label and an error: `<Combobox.Root><FormField as={Combobox.Input} label="Tea" /><Combobox.Content>…</Combobox.Content></Combobox.Root>`.
 

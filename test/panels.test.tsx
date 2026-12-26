@@ -361,6 +361,16 @@ test('Combobox filters its own items and marks what matched', () => {
   expect(options()).toEqual(['Mint']);
 });
 
+test('Combobox: an item with more than text fills the field with its textValue, chosen or set', () => {
+  mount(() => <Teas />);
+  type(input(), 'min');
+  $('[role=option]').click();
+  expect(input().value).toBe('Mint পুদিনা');
+  document.body.textContent = '';
+  mount(() => <Teas defaultValue="mt" />);
+  expect(input().value).toBe('Mint পুদিনা');
+});
+
 test('Combobox: choosing fills the field, and opening again shows everything', () => {
   const onValueChange = vi.fn();
   mount(() => <Teas onValueChange={onValueChange} />);

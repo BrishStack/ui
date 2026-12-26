@@ -27,14 +27,17 @@ const arrow = buttonClass({ variant: 'ghost', size: 'sm', class: 'size-8 min-h-0
 export function Month(props: { labels?: MonthLabels }): Renderable {
   return (
     <>
-      <div class="flex items-center justify-between gap-2">
-        <Primitive.Previous aria-label={props.labels?.previous ?? 'Previous month'} class={arrow}>
-          <ChevronLeftIcon />
-        </Primitive.Previous>
-        <Primitive.Heading class="font-semibold" />
-        <Primitive.Next aria-label={props.labels?.next ?? 'Next month'} class={arrow}>
-          <ChevronRightIcon />
-        </Primitive.Next>
+      {/* With large text on a small screen, the month is above its arrows. */}
+      <div class="@container">
+        <div class="flex items-center justify-between gap-2 @max-[13rem]:flex-wrap">
+          <Primitive.Previous aria-label={props.labels?.previous ?? 'Previous month'} class={arrow}>
+            <ChevronLeftIcon />
+          </Primitive.Previous>
+          <Primitive.Heading class="font-semibold @max-[13rem]:order-first @max-[13rem]:w-full @max-[13rem]:text-center" />
+          <Primitive.Next aria-label={props.labels?.next ?? 'Next month'} class={arrow}>
+            <ChevronRightIcon />
+          </Primitive.Next>
+        </div>
       </div>
       <div class="@container">
         <Primitive.Grid class={days} />

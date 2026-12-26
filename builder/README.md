@@ -1,0 +1,29 @@
+# Theme builder
+
+A page to try the theme values of `@brishstack/ui` on real components, and to take the result along. It is not in the npm package.
+
+| Command, in the folder above | What it does |
+| --- | --- |
+| `npm run builder` | shows it at http://127.0.0.1:4410 and follows your changes |
+| `npm run builder:build` | writes the finished page to `builder/dist` |
+| `npm run builder:preview` | shows that finished page, at the same address |
+| `npm run builder:test` | builds it and tries it in Chromium, Firefox and WebKit. `-- -t firefox` for only one |
+
+`npm test` checks the logic, in `test/builder`.
+
+## What is where
+
+| File | What is in it |
+| --- | --- |
+| `look.ts` | what a person can choose, and its way to a theme code and back |
+| `measures.ts` | the numbers, in `rem`, `px` and `em`, and the ready-made steps |
+| `history.ts`, `state.ts` | undo and redo, and what the page knows, also the code in the address |
+| `choices.tsx`, `measure.tsx`, `take.tsx` | the tools: colours and fonts, sliders, "Use this theme" |
+| `frame.tsx`, `preview.tsx`, `screens.tsx` | the frame, the page in it, and the made-up shop it shows |
+| `words.ts`, `shop-words.ts` | the words of the page, and those of the shop in four languages |
+| `google-fonts.ts`, `fonts.ts`, `fonts.mjs` | the fonts of the menu, and the script that copies their files |
+
+## Good to know
+
+- Nothing is stored, and the page asks nothing of any other place. It must be served from the root of its address.
+- To add a font: its `@fontsource` package as a development dependency, a line in `google-fonts.ts`, and the same list at the end of `src/theme/fonts.ts`.

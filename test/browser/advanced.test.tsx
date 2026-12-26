@@ -201,6 +201,18 @@ test.each([
   noSidewaysScroll();
 });
 
+test('a narrow Calendar with text twice as large keeps its arrows inside', () => {
+  document.documentElement.style.fontSize = '200%';
+  mount(() => (
+    <div style={{ width: '256px' }}>
+      <Calendar defaultValue={{ year: 2026, month: 12, day: 29 }} class="it" />
+    </div>
+  ));
+  const right = $('.it').getBoundingClientRect().right;
+  for (const button of document.querySelectorAll('[aria-label$=" month"]'))
+    expect(button.getBoundingClientRect().right).toBeLessThan(right);
+});
+
 test('a tap behind a Dialog that closes the calendar of its DatePicker keeps the focus in the Dialog', async () => {
   mount(() => (
     <Dialog.Root defaultOpen closeOnOutsidePress={false}>
