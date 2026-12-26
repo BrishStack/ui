@@ -158,7 +158,8 @@ it('1000 themes: each comes back whole, and no two have the same code', () => {
     seen.set(code, choices);
   }
   expect(seen.size).toBe(new Set(seen.values()).size);
-});
+  // A second, but several while the coverage is measured.
+}, 30_000);
 
 // The checksum misses about one in two billion, so a mistake found here is one of the code, not of chance.
 it('refuses a code with one other character, in any place, and one that is cut', () => {
