@@ -15,6 +15,10 @@ const days = [
   // A range is one bar: round at its two ends, straight in between. A day runs 1px into the next: side by
   // side, browsers leave a hairline.
   '[&_button:is([data-range=start],[data-range=middle])]:-me-px [&_button:is([data-range=start],[data-range=middle])]:w-[calc(100%+1px)] [&_button[data-range=middle]]:rounded-none [&_button[data-range=middle]]:bg-soft [&_button[data-range=start]]:rounded-e-none [&_button[data-range=end]]:rounded-s-none',
+  // Narrow, the names of the days are smaller: long ones, as in Arabic, would touch.
+  '@max-[16.25rem]:[&_th]:text-xs',
+  // Bangla has one name wider than its column, between two short ones: it may stick out, as much on both sides.
+  '[&_th[abbr=বৃহস্পতিবার]]:overflow-visible [&_th[abbr=বৃহস্পতিবার]]:before:-ms-1 [&_th[abbr=বৃহস্পতিবার]]:after:-me-1',
 ].join(' ');
 
 const arrow = buttonClass({ variant: 'ghost', size: 'sm', class: 'size-8 min-h-0 p-0 rtl:[&>svg]:-scale-x-100' });
@@ -32,7 +36,9 @@ export function Month(props: { labels?: MonthLabels }): Renderable {
           <ChevronRightIcon />
         </Primitive.Next>
       </div>
-      <Primitive.Grid class={days} />
+      <div class="@container">
+        <Primitive.Grid class={days} />
+      </div>
     </>
   );
 }

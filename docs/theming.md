@@ -12,7 +12,7 @@ Write your own `@theme` after ours:
 @import "@brishstack/css";
 @import "@brishstack/ui/theme.css";
 
-@theme { --radius-control: 6px; }
+@theme { --radius-control: 0.375rem; }
 ```
 
 A colour has a light and a dark value, and text on top that must stay readable. Let `createTheme()` work those out.
@@ -30,16 +30,41 @@ theme.css; // save it, and import it after ours
 | --- | --- | --- |
 | `color` | `'black'`, a colour name, or your own as hex or `oklch()` | `'black'` |
 | `grey` | `ash`, `steel`, `heather`, `sage`, `sand` | `'ash'` |
+| `status` | `{ danger, success, warning, info }`, each a colour name or your own | `chili`, `leaf`, `mango`, `cobalt` |
 | `radius` | pixels | `10` |
 | `corner` | pixels; the same as `radius` makes every corner round | `2` |
 | `size` | height of a control, in pixels | `38` |
+| `unit` | `'rem'` grows with the text size a person has set, `'px'` does not | `'rem'` |
 | `font`, `headingFont` | a CSS font list | the device's font |
 | `values` | `{ light: { … }, dark: { … } }`, colours set by hand | |
 | `selector` | theme only what it matches, such as `.brand` | the whole page |
 
+`radius`, `corner` and `size` are always numbers in pixels, as they are at the usual text size of 16. In the stylesheet they become `rem`: `38` is `2.375rem`. With a small text size, a control stays at least 24 pixels high, so it is still easy to hit.
+
 The colour names: `chili`, `clay`, `mango`, `turmeric`, `moss`, `leaf`, `jade`, `lagoon`, `river`, `cobalt`, `dusk`, `iris`, `plum`, `orchid`, `lotus`.
 
-Text always stays readable. Your own `color` is moved to the nearest shade that is, and `theme.changes` says so. Colours in `values` are never changed; `theme.warnings` lists those that are hard to read, each with a fix.
+Text stays readable, also on a button under the pointer. Your own colour in `color` or `status` is moved to the nearest shade that is, and `theme.changes` says so. Colours in `values` are never changed; `theme.warnings` lists those that are hard to read, each with a fix.
+
+```js
+import { createTheme } from '@brishstack/ui/theme';
+
+const { changes, warnings } = createTheme({
+  status: { danger: 'lotus', warning: '#ffeb3b' },
+  values: { light: { quiet: '#bbb' } },
+});
+
+changes[0].message; // 'light warning: #ffeb3b became …, to stand out and keep its text readable'
+warnings[0].message; // 'light: quiet on canvas is 1.9:1 and needs 4.5:1. Try ….'
+```
+
+`message` is for people. The parts of it are there too:
+
+| In | Parts |
+| --- | --- |
+| a change | `mode` (`light` or `dark`), `role` (the colour's name), `from`, `to` |
+| a warning | `mode`, `role`, `on` (what is behind it), `ratio`, `needs`, `fix` (a colour to use for `role`) |
+
+A warning has no `ratio` and no `fix` when a colour could not be checked, because it is not hex or `oklch()`.
 
 A theme also fits in a short code, to share or to use with [`bsui`](commands.md#change-the-theme).
 
@@ -84,4 +109,4 @@ export default () => (
 );
 ```
 
-Give it `dark`, `light`, or the class of a theme made with `selector`. Dialogs and lists opened inside keep that theme, although the browser draws them at the end of the page. A plain `<div class="dark">` cannot do that.
+Give it `dark`, `light`, or the class of a theme made with `selector`. That part then has the theme's colours, shape and `font`. Dialogs and lists opened inside keep that theme, although the browser draws them at the end of the page. A plain `<div class="dark">` cannot do that.

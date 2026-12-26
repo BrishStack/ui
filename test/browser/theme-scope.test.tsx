@@ -1,8 +1,9 @@
 import { expect, test } from 'vitest';
 import { Button } from '../../src/button/index.js';
+import { Dialog } from '../../src/dialog/index.js';
 import { createTheme } from '../../src/theme/index.js';
 import { ThemeScope } from '../../src/theme-scope/index.js';
-import { $, accessible, mount, style } from './setup.js';
+import { $, accessible, mount, settled, style } from './setup.js';
 
 test.each([
   ['light', 'dark'],
@@ -30,6 +31,39 @@ test.each([
 test('a scope with only a class of its own keeps the page theme', () => {
   mount(() => <ThemeScope class="p-4">Text</ThemeScope>, 'dark');
   expect(style($('main > div')).color).toBe(style(document.body).color);
+});
+
+test('the font of a theme shows in its part of the page, and in what is opened there', async () => {
+  const sheet = document.body.appendChild(document.createElement('style'));
+  sheet.textContent = `${createTheme({ font: 'Georgia, serif', selector: '.book' }).css}${createTheme({ selector: '.plain' }).css}`;
+  mount(() => (
+    <>
+      <ThemeScope class="book" id="book">
+        Text <Button>Save</Button>
+        <Dialog.Root defaultOpen>
+          <Dialog.Content>
+            <Dialog.Title>Sizes</Dialog.Title>
+            <p id="inside">Text</p>
+          </Dialog.Content>
+        </Dialog.Root>
+        <ThemeScope class="font-mono" id="own">
+          Text
+        </ThemeScope>
+      </ThemeScope>
+      <div class="font-mono">
+        <ThemeScope class="plain" id="plain">
+          Text
+        </ThemeScope>
+      </div>
+    </>
+  ));
+  await settled();
+  const font = (selector: string) => style($(selector)).fontFamily;
+  expect([font('#book'), font('#book button'), font('#inside')]).toEqual(Array(3).fill('Georgia, serif'));
+  expect(font('[role=dialog] h2')).toBe('Georgia, serif');
+  // A class still wins, and a theme that names no font leaves the one around it.
+  expect(font('#own')).toMatch(/mono/i);
+  expect(font('#plain')).toBe(font('#own'));
 });
 
 test("a brand's theme follows the nearest light or dark around it", () => {

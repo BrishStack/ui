@@ -1,36 +1,98 @@
-import { createTheme, type ThemeOptions, type ThemeValues } from './index.js';
+import { STATUS } from './color.js';
+import { fontLists } from './fonts.js';
+import { createTheme, greyNames, mainNames, type ThemeOptions } from './index.js';
 
-const VERSION = '1';
-const KEYS = { c: 'color', g: 'grey', r: 'radius', k: 'corner', s: 'size', f: 'font', h: 'headingFont' } as const;
-const NUMBERS: readonly string[] = ['radius', 'corner', 'size'];
-const DEFAULTS: ThemeOptions = { color: 'black', grey: 'ash', radius: 10, corner: 2, size: 38 };
+// A code is base64url of: 4 bytes of checksum, then, mixed with it: 6 bytes with the version and all choices that come
+// from a list, 2 bytes for the fonts, and the rest as JSON. Any change here, also a new colour in a list, needs a new
+// version, except a font added at the end of `fontLists`.
+const VERSION = 1;
+/** The version is in the first 3 of 48 bits; the choices need just under 45. */
+const ROOM = 2 ** 45;
+/** The place of a font that is not listed: it is in the JSON. 0 is no font. */
+const OTHER = 255;
+
+type Field = [key: string, choices: readonly unknown[], standard: unknown];
+/** What comes from a list. A function, because the names are made after this file is read. */
+const fields = (): Field[] => {
+  const pixels = Array.from({ length: 101 }, (_, i) => i);
+  return [
+    ['color', ['black', ...mainNames], 'black'],
+    ['grey', greyNames, 'ash'],
+    ['unit', ['rem', 'px'], 'rem'],
+    ['radius', pixels, 10],
+    ['corner', pixels, 2],
+    ['size', pixels, 38],
+    ...Object.entries(STATUS).map(([key, standard]): Field => [key, mainNames, standard]),
+  ];
+};
+
+type Bytes = Uint8Array<ArrayBuffer>;
+const scramble = (h: number) => Math.imul(h ^ (h >>> 15), 0x2c1b3c6d) + 0x9e3779b9;
+const mix = (bytes: Bytes, seed: number) =>
+  bytes.map((byte) => {
+    seed = scramble(seed);
+    return byte ^ (seed >>> 24);
+  });
+/** 31 bits, so that a code begins with a letter: a `-` would look like an option to a command. */
+const checksum = (bytes: Bytes) =>
+  scramble(scramble(bytes.reduce((h, byte) => Math.imul(h ^ byte, 16777619), 2166136261))) >>> 1;
+
+/** The text of these bytes. A small change in them gives a wholly different text. For this file and its tests. */
+export function seal(bytes: Bytes): string {
+  const sum = checksum(bytes);
+  const all = [sum >>> 24, sum >>> 16, sum >>> 8, sum, ...mix(bytes, sum)];
+  const text = btoa(all.map((byte) => String.fromCharCode(byte & 255)).join(''));
+  return text.replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
+}
+
+function open(code: string): Bytes | undefined {
+  if (code.length > 8000 || !/^[\w-]{7,}$/.test(code) || code.length % 4 === 1) return undefined;
+  const all = Uint8Array.from(atob(code.replaceAll('-', '+').replaceAll('_', '/')), (char) => char.charCodeAt(0));
+  const sum = new DataView(all.buffer).getUint32(0);
+  const bytes = mix(all.slice(4), sum);
+  return checksum(bytes) === sum ? bytes : undefined;
+}
 
 /**
  * A theme as a short text for a link or `bsui`. It holds the choices themselves, so nothing is stored
  * anywhere. `selector` is left out: where a theme applies is for each project.
  */
 export function encodeTheme(options: ThemeOptions): string {
-  const data: Record<string, unknown> = {};
-  for (const [short, key] of Object.entries(KEYS))
-    if (options[key] !== undefined && options[key] !== DEFAULTS[key]) data[short] = options[key];
-  if (options.values?.light) data.l = options.values.light;
-  if (options.values?.dark) data.d = options.values.dark;
-  if (!Object.keys(data).length) return VERSION;
-  const bytes = new TextEncoder().encode(JSON.stringify(data));
-  const text = btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(''));
-  return VERSION + text.replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
+  // A theme that is not right gets no code.
+  createTheme(options);
+  const all: Record<string, unknown> = { ...options, ...options.status, ...options.values };
+  const rest: Record<string, unknown> = {};
+  let number = 0;
+  for (const [key, choices, standard] of fields()) {
+    const value = all[key] ?? standard;
+    const place = choices.indexOf(value) + 1;
+    number = number * (choices.length + 1) + place;
+    if (!place) rest[key] = value;
+  }
+  for (const key of ['light', 'dark']) {
+    const set = Object.entries(all[key] ?? {}).filter(([, color]) => color !== undefined);
+    if (set.length) rest[key] = Object.fromEntries(set.sort(([a], [b]) => (a < b ? -1 : 1)));
+  }
+  number += VERSION * ROOM;
+  const head = [5, 4, 3, 2, 1, 0].map((i) => Math.floor(number / 256 ** i) % 256);
+  for (const key of ['font', 'headingFont']) {
+    const font = all[key] as string | undefined;
+    const place = font ? fontLists.indexOf(font) + 1 || OTHER : 0;
+    head.push(place);
+    if (place === OTHER) rest[key] = font;
+  }
+  const json = Object.keys(rest).length ? JSON.stringify(rest) : '';
+  return seal(Uint8Array.from([...head, ...new TextEncoder().encode(json)]));
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
-function read(code: string): Record<string, unknown> | undefined {
-  if (code === VERSION) return {};
-  if (code.length > 8000 || !/^1[\w-]+$/.test(code)) return undefined;
+/** The JSON after the head. `undefined` when it is not what we write. */
+function restOf(bytes: Bytes): Record<string, unknown> | undefined {
+  if (bytes.length === 8) return {};
   try {
-    const text = atob(code.slice(1).replaceAll('-', '+').replaceAll('_', '/'));
-    const bytes = Uint8Array.from(text, (char) => char.charCodeAt(0));
-    const data: unknown = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
+    const data: unknown = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes.slice(8)));
     return isRecord(data) ? data : undefined;
   } catch {
     return undefined;
@@ -40,24 +102,40 @@ function read(code: string): Record<string, unknown> | undefined {
 /** The choices in a theme code. A code can come from anyone: one that is not right throws. */
 export function decodeTheme(code: string): ThemeOptions {
   const bad = () => new Error('@brishstack/ui: this is not a theme code, or a part of it is missing.');
-  if (/^[2-9][\w-]*$/.test(code)) throw new Error('@brishstack/ui: this theme code needs a newer version.');
-  const data = read(code);
-  if (!data) throw bad();
+  const bytes = open(code);
+  if (!bytes) throw bad();
+  let number = bytes.slice(0, 6).reduce((n, byte) => n * 256 + byte, 0);
+  const fonts = [...bytes.slice(6, 8)];
+  if ((bytes[0] ?? 0) >> 5 !== VERSION || fonts.some((at) => at > fontLists.length && at !== OTHER))
+    throw new Error('@brishstack/ui: this theme code needs a newer version.');
+  const rest = restOf(bytes);
+  if (!rest) throw bad();
+
   const options: Record<string, unknown> = {};
-  const values: { light?: Partial<ThemeValues>; dark?: Partial<ThemeValues> } = {};
-  for (const [short, value] of Object.entries(data)) {
-    if (short === 'l' || short === 'd') {
-      if (!isRecord(value) || Object.values(value).some((color) => typeof color !== 'string')) throw bad();
-      values[short === 'l' ? 'light' : 'dark'] = value;
-      continue;
-    }
-    if (!Object.hasOwn(KEYS, short)) throw bad();
-    const key = KEYS[short as keyof typeof KEYS];
-    if (typeof value !== (NUMBERS.includes(key) ? 'number' : 'string')) throw bad();
-    options[key] = value;
+  const status: Record<string, unknown> = {};
+  const values: Record<string, unknown> = {};
+  number %= ROOM;
+  for (const [key, choices, standard] of fields().reverse()) {
+    const value = choices[(number % (choices.length + 1)) - 1];
+    number = Math.floor(number / (choices.length + 1));
+    if (value !== undefined && value !== standard) (Object.hasOwn(STATUS, key) ? status : options)[key] = value;
   }
-  if (values.light || values.dark) options.values = values;
-  // Names, ranges and anything that could break out of the stylesheet.
-  createTheme(options);
+  for (const [i, key] of ['font', 'headingFont'].entries()) {
+    const font = fontLists[(fonts[i] ?? 0) - 1];
+    if (font) options[key] = font;
+  }
+  for (const [key, value] of Object.entries(rest)) {
+    const field = fields().find(([name]) => name === key);
+    if (key === 'light' || key === 'dark') {
+      if (!isRecord(value) || Object.values(value).some((color) => typeof color !== 'string')) throw bad();
+      values[key] = value;
+    } else if (typeof value !== (field ? typeof field[2] : key === 'font' || key === 'headingFont' ? 'string' : ''))
+      throw bad();
+    else (Object.hasOwn(STATUS, key) ? status : options)[key] = value;
+  }
+  if (Object.keys(status).length) options.status = status;
+  if (Object.keys(values).length) options.values = values;
+  // Names, ranges and anything that could break out of the stylesheet are checked here too. Each theme has one code.
+  if (encodeTheme(options) !== code) throw bad();
   return options;
 }

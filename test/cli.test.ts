@@ -80,7 +80,7 @@ describe('init', () => {
   it('never replaces a theme that is there', async () => {
     await bsui(`init --preset ${encodeTheme({ color: 'jade' })}`);
     const before = [read('app.css'), read('ui-theme.css')];
-    const again = await bsui('init --preset 1');
+    const again = await bsui(`init --preset ${encodeTheme({})}`);
     expect(again.exitCode).toBe(1);
     expect(again.out).toContain('bsui apply');
     expect([read('app.css'), read('ui-theme.css')]).toEqual(before);
@@ -106,10 +106,22 @@ describe('apply', () => {
   it('says what is hard to read', async () => {
     await bsui('init');
     const { out } = await bsui(`apply ${encodeTheme({ values: { light: { ink: '#ccc' } } })}`);
-    expect(out).toContain('light: ink on canvas');
+    expect(out).toContain('Hard to read: light: ink on canvas is 1.6:1 and needs 4.5:1. Try oklch(');
+  });
+  it('takes the status colours, and says which were moved', async () => {
+    await bsui('init');
+    const options = { status: { danger: 'lotus', warning: '#ffeb3b' } };
+    const { out } = await bsui(`apply ${encodeTheme(options)}`);
+    expect(read('ui-theme.css')).toContain(createTheme(options).css);
+    expect(out).toContain('Moved: light warning: #ffeb3b became oklch(');
+  });
+  it('takes a theme in pixels', async () => {
+    await bsui('init');
+    await bsui(`apply ${encodeTheme({ unit: 'px' })}`);
+    expect(read('ui-theme.css')).toContain('--ui-control: 38px;');
   });
   it('needs a theme file and a good code', async () => {
-    expect((await bsui('apply 1')).out).toContain('bsui init');
+    expect((await bsui(`apply ${encodeTheme({})}`)).out).toContain('bsui init');
     await bsui('init');
     const before = read('ui-theme.css');
     expect((await bsui('apply 1zz')).exitCode).toBe(1);

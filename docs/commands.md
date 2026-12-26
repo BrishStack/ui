@@ -15,7 +15,7 @@ It comes with `@brishstack/ui`. [Install the packages](../README.md#install) fir
 
 ```sh
 npx bsui init
-npx bsui init --preset 1eyJjIjoiamFkZSJ9
+npx bsui init --preset LCTWjM_6qP2FplWL
 ```
 
 It finds the stylesheet that imports `@brishstack/css`, or makes one, and adds the imports that are missing. The theme goes into `ui-theme.css` beside it. With more than one such stylesheet, say which: `--css src/app.css`. It does not install anything; it tells you what is missing.
@@ -23,20 +23,22 @@ It finds the stylesheet that imports `@brishstack/css`, or makes one, and adds t
 ## Change the theme
 
 ```sh
-npx bsui apply 1eyJjIjoiamFkZSJ9
+npx bsui apply LCTWjM_6qP2FplWL
 ```
 
-A code holds a whole theme: colours, shape, sizes and fonts. Nothing is stored anywhere, so it always works. `apply` replaces what is between the two marks in `ui-theme.css` and keeps the rest of the file, so write your own values outside the marks, or in your own stylesheet. It also names colours that are hard to read.
+A code looks random, but holds a whole theme: colours, shape, sizes and fonts. Nothing is stored anywhere, so it always works. Anyone with a code can read the theme in it. `apply` replaces what is between the two marks in `ui-theme.css` and keeps the rest of the file, so write your own values outside the marks, or in your own stylesheet. It also says which colours it moved, and which are hard to read.
 
 Make a code yourself:
 
 ```js
 import { encodeTheme } from '@brishstack/ui/theme';
 
-encodeTheme({ color: 'jade' }); // '1eyJjIjoiamFkZSJ9'
+encodeTheme({ color: 'jade' }); // 'LCTWjM_6qP2FplWL'
 ```
 
-`decodeTheme()` gives the choices back, for `createTheme()`. It throws on a code that is not right, so it is safe with one from a link.
+The same choices always give the same code, of 16 characters, also with a well known font. Your own colours, other fonts and `values` make it longer.
+
+`decodeTheme()` gives the choices back, for `createTheme()`. It throws on a code that is mistyped, cut or not a theme, so it is safe with one from a link.
 
 ## Bring a shadcn theme
 

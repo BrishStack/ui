@@ -106,8 +106,8 @@ function apply(context: Context, css: string | undefined, options: ThemeOptions)
     text.replace(MARKED, () => block(options, theme.css)),
   );
   print(`Changed ${relative(cwd, file)}`);
-  for (const line of theme.changes) print(`Moved: ${line}`);
-  for (const line of theme.warnings) print(`Hard to read: ${line}`);
+  for (const { message } of theme.changes) print(`Moved: ${message}`);
+  for (const { message } of theme.warnings) print(`Hard to read: ${message}`);
 }
 
 async function add({ cwd, print, ask }: Context, names: string[], to: string | undefined, yes: boolean) {

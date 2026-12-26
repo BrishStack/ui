@@ -207,7 +207,7 @@ function Item(props: ComboboxItemProps): Renderable {
         {...rest}
         class={bx(
           row,
-          'data-highlighted:bg-soft data-highlighted:inset-ring data-highlighted:inset-ring-edge aria-selected:rounded-ee-corner aria-selected:font-semibold',
+          'data-highlighted:bg-soft data-highlighted:inset-ring data-highlighted:inset-ring-edge aria-selected:rounded-ee-[min(var(--radius-row),var(--radius-corner))] aria-selected:font-semibold',
           own.class,
         )}
       >

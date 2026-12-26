@@ -6,6 +6,9 @@ export interface Oklch {
   h: number;
 }
 
+/** The statuses, and the colour each has when a theme does not say. */
+export const STATUS = { danger: 'chili', success: 'leaf', warning: 'mango', info: 'cobalt' } as const;
+
 const linear = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
 
 function toOklch([r, g, b]: Rgb): Oklch {

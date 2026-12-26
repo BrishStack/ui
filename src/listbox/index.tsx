@@ -29,7 +29,7 @@ function Item(props: PartProps<'div'> & { value: string; disabled?: boolean | un
       <Show when={multiple()}>
         <span
           data-part="box"
-          class="grid size-5 shrink-0 place-items-center rounded-[min(6px,var(--radius-control))] border border-edge bg-surface text-on-primary group-data-[state=checked]:rounded-ee-corner group-data-[state=checked]:border-primary group-data-[state=checked]:bg-primary"
+          class="grid size-5 shrink-0 place-items-center rounded-[min(6px,var(--radius-control))] border border-edge bg-surface text-on-primary group-data-[state=checked]:rounded-ee-[min(6px,var(--radius-corner))] group-data-[state=checked]:border-primary group-data-[state=checked]:bg-primary"
         >
           <CheckIcon class="invisible size-4! stroke-[2.5] group-data-[state=checked]:visible" />
         </span>

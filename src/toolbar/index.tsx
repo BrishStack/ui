@@ -17,7 +17,7 @@ function Root(props: Parameters<typeof Primitive.Root>[0]): Renderable {
 }
 
 const tool =
-  'inline-flex h-8 min-w-8.5 cursor-pointer items-center justify-center gap-2 rounded-[max(0px,calc(var(--radius-control)-3px))] px-2 font-[550] text-ink outline-none hover:bg-soft focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50 aria-pressed:rounded-ee-corner aria-pressed:bg-soft aria-pressed:text-primary-text aria-pressed:inset-ring aria-pressed:inset-ring-edge [&_svg]:size-4.5 [&_svg]:shrink-0';
+  'inline-flex h-8 min-w-8.5 cursor-pointer items-center justify-center gap-2 rounded-[max(0px,calc(var(--radius-control)-3px))] px-2 font-[550] text-ink outline-none hover:bg-soft focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50 aria-pressed:rounded-ee-[min(max(0px,calc(var(--radius-control)-3px)),var(--radius-corner))] aria-pressed:bg-soft aria-pressed:text-primary-text aria-pressed:inset-ring aria-pressed:inset-ring-edge [&_svg]:size-4.5 [&_svg]:shrink-0';
 
 function ToolButton(props: PartProps<'button'>): Renderable {
   return <Primitive.Button {...props} class={bx(tool, props.class)} />;

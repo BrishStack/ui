@@ -1,7 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { compile } from '@brishstack/css';
 import { describe, expect, it } from 'vitest';
-import { contrast, createTheme, greyNames, mainNames, type ThemeValues } from '../src/theme/index.js';
+import {
+  contrast,
+  createTheme,
+  greyNames,
+  mainNames,
+  type ThemeOptions,
+  type ThemeValues,
+} from '../src/theme/index.js';
 
 const PAIRS: [keyof ThemeValues, keyof ThemeValues, number][] = [
   ['ink', 'canvas', 4.5],
@@ -20,8 +27,12 @@ const PAIRS: [keyof ThemeValues, keyof ThemeValues, number][] = [
       [`on-${s}`, s, 4.5],
       [`${s}-text`, `${s}-soft`, 4.5],
       [`${s}-text`, 'surface', 4.5],
+      [`${s}-text`, 'soft', 4.5],
     ],
   ),
+  // A soft button on hover, and the grip of a Splitter.
+  ['ink', 'line', 4.5],
+  ['quiet', 'line', 3],
 ];
 const failures = (theme: ReturnType<typeof createTheme>) =>
   (['light', 'dark'] as const).flatMap((mode) =>
@@ -68,10 +79,17 @@ describe('createTheme()', () => {
   it('keeps a readable brand colour as it is, and says when it moved one', () => {
     const kept = createTheme({ color: '#1d4ed8' });
     expect(kept.light.primary).toBe('#1d4ed8');
-    expect(kept.changes.some((c) => c.startsWith('light primary'))).toBe(false);
+    expect(kept.changes.some((c) => c.mode === 'light' && c.role === 'primary')).toBe(false);
     const moved = createTheme({ color: '#ffeb3b' });
     expect(moved.light.primary).not.toBe('#ffeb3b');
-    expect(moved.changes.join('\n')).toMatch(/light primary: #ffeb3b became oklch\(/);
+    const to = moved.light.primary;
+    expect(moved.changes[0]).toEqual({
+      message: `light primary: #ffeb3b became ${to}, to stand out and keep its text readable`,
+      mode: 'light',
+      role: 'primary',
+      from: '#ffeb3b',
+      to,
+    });
   });
 
   it('keeps a value set by hand, and warns with a fix when it is hard to read', () => {
@@ -79,10 +97,73 @@ describe('createTheme()', () => {
     expect(theme.light.quiet).toBe('#bbbbbb');
     expect(theme.dark.canvas).toBe('#101010');
     expect(theme.warnings).toHaveLength(3);
-    const fix = /light: quiet on surface is 1\.9:1 and needs 4\.5:1\. Try (oklch\([^)]+\))\./.exec(
-      theme.warnings.join('\n'),
-    )?.[1];
-    expect(contrast(fix as string, theme.light.surface)).toBeGreaterThanOrEqual(4.5);
+    const warning = theme.warnings.find((w) => w.on === 'surface');
+    const fix = warning?.fix as string;
+    expect(warning).toEqual({
+      message: `light: quiet on surface is 1.9:1 and needs 4.5:1. Try ${fix}.`,
+      mode: 'light',
+      role: 'quiet',
+      on: 'surface',
+      ratio: 1.9,
+      needs: 4.5,
+      fix,
+    });
+    expect(contrast(fix, theme.light.surface)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('says when a value cannot be checked, with no ratio and no fix', () => {
+    const { warnings } = createTheme({ values: { dark: { 'on-danger': 'red' } } });
+    expect(warnings).toEqual([
+      {
+        message: 'dark: on-danger on danger could not be checked. Use a hex or oklch() colour to have it checked.',
+        mode: 'dark',
+        role: 'on-danger',
+        on: 'danger',
+        needs: 4.5,
+      },
+    ]);
+  });
+
+  it.each(mainNames)('makes every status readable in %s, and moves nothing', (name) => {
+    const status = { danger: name, success: name, warning: name, info: name };
+    for (const grey of greyNames) {
+      const theme = createTheme({ status, grey });
+      expect(failures(theme)).toEqual([]);
+      expect(theme.changes).toEqual([]);
+    }
+    expect(createTheme({ status }).light.info).toBe(createTheme({ color: name }).light.primary);
+  });
+
+  it.each(['#ffeb3b', '#fefefe', '#010101', '#00ff00', '#0000ff', '#808080', '#c98a00', 'oklch(85% 0.2 110)'])(
+    'makes %s readable as a status, with a soft fill of its own',
+    (color) => {
+      for (const grey of greyNames) {
+        const theme = createTheme({ status: { warning: color }, grey });
+        expect(failures(theme)).toEqual([]);
+        for (const { mode, role, from, to } of theme.changes) {
+          expect(from).toBe(color);
+          expect(theme[mode][role]).toBe(to);
+        }
+        expect(theme.light['warning-soft']).toMatch(/^oklch\(95% /);
+        expect(theme.dark['warning-soft']).toMatch(/^oklch\(22% /);
+        // The rest stays as it was.
+        expect(theme.light.danger).toBe(createTheme().light.danger);
+      }
+    },
+  );
+
+  it('says when it moved a status', () => {
+    const { changes, light } = createTheme({ status: { warning: '#ffeb3b' } });
+    expect(changes.map((c) => `${c.mode} ${c.role}`)).toEqual(['light warning', 'light warning-text']);
+    expect(changes[0]?.message).toBe(
+      `light warning: #ffeb3b became ${light.warning}, to stand out and keep its text readable`,
+    );
+  });
+
+  it('takes a status that is left out, or its own name, as the default', () => {
+    const { css } = createTheme();
+    expect(createTheme({ status: {} }).css).toBe(css);
+    expect(createTheme({ status: { danger: undefined, info: 'cobalt' } }).css).toBe(css);
   });
 
   it('writes light, dark, and system dark, with the same dark values', () => {
@@ -90,13 +171,45 @@ describe('createTheme()', () => {
     const blocks = [...css.matchAll(/@theme ?([^{]*?) ?\{([^}]*)\}/g)].map((m) => [m[1], m[2]]);
     expect(blocks.map(([head]) => head)).toEqual(['', 'dark', '(prefers-color-scheme: dark)']);
     expect(blocks[1]?.[1]).toBe(blocks[2]?.[1]);
-    expect(css).toContain('--radius-control: 4px');
+    expect(css).toContain('--radius-control: 0.25rem');
   });
 
   it('never lets the corner be rounder than the control', () => {
-    expect(createTheme({ radius: 0 }).css).toContain('--radius-corner: 0px');
-    expect(createTheme({ radius: 1, corner: 2 }).css).toContain('--radius-corner: 1px');
-    expect(createTheme({ radius: 12, corner: 12 }).css).toContain('--radius-corner: 12px');
+    expect(createTheme({ radius: 0 }).css).toContain('--radius-corner: 0rem');
+    expect(createTheme({ radius: 1, corner: 2 }).css).toContain('--radius-corner: 0.0625rem');
+    expect(createTheme({ radius: 12, corner: 12 }).css).toContain('--radius-corner: 0.75rem');
+  });
+
+  it('measures in rem, or in pixels, and never writes a long number', () => {
+    const measures = (options: ThemeOptions) =>
+      Object.fromEntries(
+        [...createTheme(options).css.matchAll(/--(radius-\w+|ui-[\w-]+): (.*);/g)].map((m) => [m[1], m[2]]),
+      );
+    expect(measures({})).toEqual({
+      'radius-control': '0.625rem',
+      'radius-corner': '0.125rem',
+      'radius-panel': '0.875rem',
+      'radius-row': '0.5rem',
+      // A target of 24px stays that large when a person has set a small text size.
+      'ui-control': 'max(24px, 2.375rem)',
+      'ui-control-sm': 'max(24px, 2rem)',
+      'ui-control-lg': 'max(24px, 2.75rem)',
+    });
+    expect(measures({ unit: 'px' })).toEqual({
+      'radius-control': '10px',
+      'radius-corner': '2px',
+      'radius-panel': '14px',
+      'radius-row': '8px',
+      'ui-control': '38px',
+      'ui-control-sm': '32px',
+      'ui-control-lg': '44px',
+    });
+    expect(createTheme({ unit: 'rem' }).css).toBe(createTheme().css);
+    const odd = measures({ radius: 10 / 3, size: 100 / 3 });
+    expect(odd['radius-control']).toBe('0.2083rem');
+    expect(Object.values(odd).join(' ')).not.toMatch(/\.\d{5}/);
+    // Who asks for less than 24px gets it, as before.
+    expect(measures({ size: 20 })['ui-control']).toBe('max(20px, 1.25rem)');
   });
 
   it('themes one part of a page through a selector', () => {
@@ -110,12 +223,18 @@ describe('createTheme()', () => {
     [{ color: 'red; } body { display: none' }],
     [{ color: 'constructor' }],
     [{ grey: 'gray' }],
+    [{ status: { danger: 'red; } body { display: none' } }],
+    [{ status: { danger: 'black' } }],
+    [{ status: { danger: 5 } }],
+    [{ status: { error: 'chili' } }],
+    [{ status: { constructor: 'chili' } }],
     [{ values: { light: { ink: 'red}' } } }],
     [{ values: { light: { 'ink; x': 'red' } } }],
     [{ font: 'Inter; } * { color: red' }],
     [{ selector: '.a { } .b' }],
     [{ radius: Number.NaN }],
     [{ size: -1 }],
+    [{ unit: 'em' }],
   ])('refuses %j', (options) => {
     expect(() => createTheme(options as never)).toThrow(/@brishstack\/ui: /);
   });

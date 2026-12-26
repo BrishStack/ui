@@ -1,5 +1,6 @@
 import { Button } from '../src/button/index.js';
 import { Dialog } from '../src/dialog/index.js';
+import { createTheme, type ThemeValues } from '../src/theme/index.js';
 
 // Checked by `npm run typecheck`: each line below must be an error, or the comment above it is one.
 export const typeErrors = () => [
@@ -11,3 +12,15 @@ export const typeErrors = () => [
   <Dialog.Trigger as={Button} variant="loud" />,
   <Button onClick={(event) => event.clientX}>the event is typed</Button>,
 ];
+
+const { changes, warnings } = createTheme({ status: { danger: 'lotus', info: '#c98a00' } });
+export const parts: [mode: 'light' | 'dark', role: keyof ThemeValues, text: string][] = [
+  ...changes.map((c): [typeof c.mode, typeof c.role, string] => [c.mode, c.role, c.from + c.to + c.message]),
+  ...warnings.map((w): [typeof w.mode, typeof w.on, string] => [w.mode, w.on, w.message]),
+];
+// @ts-expect-error not a unit
+createTheme({ unit: 'em' });
+// @ts-expect-error not a status
+createTheme({ status: { error: 'chili' } });
+// @ts-expect-error a value that could not be checked has no fix
+export const fix: string | undefined = warnings[0]?.fix.trim();

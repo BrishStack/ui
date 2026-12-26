@@ -2,6 +2,7 @@ import { expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { Advanced } from '../../docs/sample/advanced.js';
 import {
+  Calendar,
   Carousel,
   ColorPicker,
   DatePicker,
@@ -167,6 +168,36 @@ test.each([
   expect(Math.min(...dates.map((date) => date.top)) - field.top).toBeGreaterThanOrEqual(5);
   expect(field.bottom - Math.max(...dates.map((date) => date.bottom))).toBeGreaterThanOrEqual(5);
   if (lines === 1) expect(field.height).toBe(38);
+  noSidewaysScroll();
+});
+
+test.each([
+  [280, 'ar', 'rtl'],
+  [280, 'bn', 'ltr'],
+  [296, 'bn', 'ltr'],
+  [296, 'en-GB', 'ltr'],
+] as const)('a Calendar of %i px in %s: the names of the days are whole and apart', async (width, locale, dir) => {
+  mount(() => (
+    <div dir={dir} style={`width: ${width}px`}>
+      <Calendar locale={locale} defaultValue={{ year: 2026, month: 12, day: 29 }} />
+    </div>
+  ));
+  await settled();
+  const names = [...document.querySelectorAll('th')].map((th) => {
+    const range = document.createRange();
+    range.selectNodeContents(th);
+    const [text, cell] = [range.getBoundingClientRect(), th.getBoundingClientRect()];
+    const cut = style(th).overflowX !== 'visible' && th.scrollWidth > th.clientWidth;
+    // In the middle of its column, also when it is wider.
+    const aside = Math.abs(text.left + text.right - cell.left - cell.right) / 2;
+    return { left: text.left, right: text.right, wrong: cut || aside > 1.5 };
+  });
+  expect(names.filter((name) => name.wrong)).toEqual([]);
+  names.sort((a, b) => a.left - b.left);
+  const gaps = names.slice(1).map((name, i) => name.left - (names[i]?.right ?? 0));
+  expect(Math.min(...gaps)).toBeGreaterThanOrEqual(4);
+  // The size it was approved with, where there is room.
+  if (width === 296) expect(style($('th')).fontSize).toBe('13px');
   noSidewaysScroll();
 });
 

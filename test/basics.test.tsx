@@ -120,6 +120,9 @@ describe('names and roles', () => {
     const [named, silent] = document.querySelectorAll('span');
     expect([named?.getAttribute('role'), named?.getAttribute('aria-label')]).toEqual(['status', 'লোড হচ্ছে']);
     expect([silent?.hasAttribute('role'), silent?.getAttribute('aria-hidden')]).toEqual([false, 'true']);
+    // Drawn, not text; and a strict Content Security Policy refuses `style` attributes.
+    expect(document.querySelectorAll('span > svg[aria-hidden=true]')).toHaveLength(2);
+    expect(document.querySelector('[style]')).toBeNull();
   });
 
   test('Alert: only danger interrupts; the icon can be changed or left out', () => {

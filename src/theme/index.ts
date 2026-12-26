@@ -1,5 +1,5 @@
 import { colors } from '@brishstack/css/colors';
-import { contrast, nearest, parseColor } from './color.js';
+import { contrast, fitScreen, formatColor, nearest, parseColor, STATUS } from './color.js';
 
 export { decodeTheme, encodeTheme } from './code.js';
 export { contrast } from './color.js';
@@ -25,7 +25,7 @@ export const greyNames = ['ash', 'steel', 'heather', 'sage', 'sand'] as const;
 export type MainName = (typeof mainNames)[number];
 export type GreyName = (typeof greyNames)[number];
 
-type Status = 'danger' | 'success' | 'warning' | 'info';
+type Status = keyof typeof STATUS;
 type Role =
   | 'canvas'
   | 'surface'
@@ -50,12 +50,19 @@ export interface ThemeOptions {
   color?: 'black' | MainName | (string & {}) | undefined;
   /** The tint of borders, quiet text and soft fills. Default: `'ash'`, no tint. */
   grey?: GreyName | undefined;
+  /** The colours of the four statuses, each one of `css`'s colours, or your own as hex or `oklch()`. */
+  status?: { [name in Status]?: MainName | (string & {}) | undefined } | undefined;
   /** Roundness of controls, in pixels. Default: 10. */
   radius?: number | undefined;
   /** The pointed corner, in pixels. Equal to `radius`, nothing points. Default: 2. */
   corner?: number | undefined;
   /** Height of buttons and inputs, in pixels. Default: 38. */
   size?: number | undefined;
+  /**
+   * What the stylesheet measures in. With `'rem'`, the default, all grows with the text size a person has set;
+   * the numbers above are pixels at the usual size, 16. `'px'` stays the same.
+   */
+  unit?: 'rem' | 'px' | undefined;
   /** A CSS font list. Default: the device's own font. */
   font?: string | undefined;
   headingFont?: string | undefined;
@@ -65,15 +72,28 @@ export interface ThemeOptions {
   selector?: string | undefined;
 }
 
+type Mode = 'light' | 'dark';
+
 export interface Theme {
   light: ThemeValues;
   dark: ThemeValues;
   /** The stylesheet to load after `@import "@brishstack/css"`. */
   css: string;
-  /** What was moved to keep your main colour readable. */
-  changes: string[];
-  /** Values set by hand that are hard to read, each with a fix. */
-  warnings: string[];
+  /** What was moved to keep your own colours readable. `message` says it in a sentence. */
+  changes: { message: string; mode: Mode; role: Role; from: string; to: string }[];
+  /**
+   * Values set by hand that are hard to read: `role` on top of `on` has a contrast of `ratio`, and `fix` is a
+   * colour for `role` that is enough. Without `ratio` and `fix`, the value could not be checked.
+   */
+  warnings: {
+    message: string;
+    mode: Mode;
+    role: Role;
+    on: Role;
+    ratio?: number;
+    needs: number;
+    fix?: string;
+  }[];
 }
 
 const fail = (message: string): never => {
@@ -84,7 +104,6 @@ const shade = (name: string, step: number) => palette.get(`--color-${name}-${ste
 const INK = 'oklch(14% 0 0)';
 const PAPER = 'oklch(97% 0 0)';
 const WHITE = '#fff';
-const STATUS: Record<Status, MainName> = { danger: 'chili', success: 'leaf', warning: 'mango', info: 'cobalt' };
 
 /** Text and controls that must be told apart from what is behind them: 4.5 for text, 3 for shapes. */
 const PAIRS: [Role, Role, number][] = [
@@ -100,57 +119,87 @@ const PAIRS: [Role, Role, number][] = [
     [`on-${s}`, s, 4.5],
     [`${s}-text`, `${s}-soft`, 4.5],
     [`${s}-text`, 'surface', 4.5],
+    [`${s}-text`, 'soft', 4.5],
   ]),
 ];
 
-type Mode = 'light' | 'dark';
+const isName = (color: string) => (mainNames as readonly string[]).includes(color);
+const parsed = (color: string) =>
+  parseColor(color) ?? fail(`"${color}" is not a colour name, a hex colour or oklch(l c h).`);
 
-function primary(color: string, mode: Mode, base: Pick<ThemeValues, 'surface' | 'soft'>, changes: string[]) {
+/** The fill, the text on it, and the text in that colour, for the main colour or a status. */
+function filled<R extends 'primary' | Status>(
+  role: R,
+  color: string,
+  mode: Mode,
+  surface: string,
+  softs: string[],
+  changes: Theme['changes'],
+) {
   const dark = mode === 'dark';
-  const ink = dark ? PAPER : INK;
-  if (color === 'black') return { primary: ink, 'on-primary': dark ? INK : WHITE, 'primary-text': ink };
-  if ((mainNames as readonly string[]).includes(color))
+  const values = (fill: string, on: string, text: string) =>
+    ({ [role]: fill, [`on-${role}`]: on, [`${role}-text`]: text }) as Pick<ThemeValues, R | `on-${R}` | `${R}-text`>;
+  if (isName(color))
     return dark
-      ? { primary: shade(color, 400), 'on-primary': INK, 'primary-text': shade(color, 400) }
-      : { primary: shade(color, 600), 'on-primary': WHITE, 'primary-text': shade(color, 700) };
-  if (!parseColor(color)) return fail(`"${color}" is not a colour name, a hex colour or oklch(l c h).`);
+      ? values(shade(color, 400), INK, shade(color, 400))
+      : values(shade(color, 600), WHITE, shade(color, 700));
 
+  parsed(color);
   const texts = dark ? [INK, WHITE] : [WHITE, INK];
   const textOn = (fill: string) => texts.find((text) => contrast(text, fill) >= 4.5);
-  const fill = nearest(color, (c) => contrast(c, base.surface) >= 3 && textOn(c) !== undefined);
-  const text = nearest(color, (c) => contrast(c, base.surface) >= 4.5 && contrast(c, base.soft) >= 4.5);
-  if (fill !== color) changes.push(`${mode} primary: ${color} became ${fill}, to stand out and keep its text readable`);
-  if (text !== color) changes.push(`${mode} primary-text: ${color} became ${text}, to be readable as text`);
-  return { primary: fill, 'on-primary': textOn(fill) as string, 'primary-text': text };
+  const fill = nearest(color, (c) => contrast(c, surface) >= 3 && textOn(c) !== undefined);
+  const text = nearest(color, (c) => [surface, ...softs].every((on) => contrast(c, on) >= 4.5));
+  const moved = (role: Role, to: string, why: string) => {
+    if (to !== color)
+      changes.push({ message: `${mode} ${role}: ${color} became ${to}, ${why}`, mode, role, from: color, to });
+  };
+  moved(role, fill, 'to stand out and keep its text readable');
+  moved(`${role}-text`, text, 'to be readable as text');
+  return values(fill, textOn(fill) as string, text);
 }
 
-function colorsFor(mode: Mode, color: string, grey: GreyName, changes: string[]): ThemeValues {
+/** The quiet fill of a status: as light, or as dark, as that of the named colours. */
+function tint(color: string, dark: boolean): string {
+  if (isName(color)) return shade(color, dark ? 950 : 100);
+  const { c, h } = parsed(color);
+  return formatColor(fitScreen({ l: dark ? 0.22 : 0.95, c: Math.min(c, dark ? 0.036 : 0.026), h }));
+}
+
+function colorsFor(
+  mode: Mode,
+  color: string,
+  grey: GreyName,
+  status: Record<Status, string>,
+  changes: Theme['changes'],
+): ThemeValues {
   const dark = mode === 'dark';
   const surface = dark ? 'oklch(19% 0 0)' : WHITE;
   const soft = dark ? 'oklch(27% 0 0)' : shade(grey, 100);
-  const main = primary(color, mode, { surface, soft }, changes);
+  const ink = dark ? PAPER : INK;
+  const main =
+    color === 'black'
+      ? { primary: ink, 'on-primary': dark ? INK : WHITE, 'primary-text': ink }
+      : filled('primary', color, mode, surface, [soft], changes);
   return {
     canvas: dark ? INK : WHITE,
     surface,
     soft,
-    ink: dark ? PAPER : INK,
+    ink,
     quiet: shade(grey, dark ? 400 : 600),
     line: dark ? 'oklch(30% 0 0)' : shade(grey, 200),
     edge: shade(grey, 500),
     ...main,
     ring: main.primary,
     ...(Object.fromEntries(
-      (Object.entries(STATUS) as [Status, MainName][]).flatMap(([status, hue]) => [
-        [status, shade(hue, dark ? 400 : 600)],
-        [`on-${status}`, dark ? INK : WHITE],
-        [`${status}-text`, shade(hue, dark ? 400 : 700)],
-        [`${status}-soft`, shade(hue, dark ? 950 : 100)],
-      ]),
+      (Object.entries(status) as [Status, string][]).flatMap(([name, hue]) => {
+        const own = tint(hue, dark);
+        return [...Object.entries(filled(name, hue, mode, surface, [soft, own], changes)), [`${name}-soft`, own]];
+      }),
     ) as Pick<ThemeValues, Status | `on-${Status}` | `${Status}-text` | `${Status}-soft`>),
   };
 }
 
-function applyByHand(mode: Mode, values: ThemeValues, byHand: Partial<ThemeValues> = {}, warnings: string[]) {
+function applyByHand(mode: Mode, values: ThemeValues, byHand: Partial<ThemeValues> = {}, warnings: Theme['warnings']) {
   const set = Object.entries(byHand).filter(([, value]) => value !== undefined) as [Role, string][];
   for (const [role, value] of set) {
     if (!Object.hasOwn(values, role)) fail(`there is no theme value called "${role}".`);
@@ -160,19 +209,35 @@ function applyByHand(mode: Mode, values: ThemeValues, byHand: Partial<ThemeValue
   // The ring follows the main colour unless it was set itself.
   if (byHand.primary && !byHand.ring) values.ring = byHand.primary;
   const touched = new Set(set.map(([role]) => role));
-  for (const [a, b, min] of PAIRS) {
-    if (!touched.has(a) && !touched.has(b)) continue;
-    const ratio = contrast(values[a], values[b]);
-    if (ratio >= min) continue;
-    if (Number.isNaN(ratio)) {
-      warnings.push(`${mode}: ${a} on ${b} could not be checked. Use a hex or oklch() colour to have it checked.`);
+  for (const [role, on, needs] of PAIRS) {
+    if (!touched.has(role) && !touched.has(on)) continue;
+    const exact = contrast(values[role], values[on]);
+    if (exact >= needs) continue;
+    const parts = { mode, role, on, needs };
+    if (Number.isNaN(exact)) {
+      const message = `${mode}: ${role} on ${on} could not be checked. Use a hex or oklch() colour to have it checked.`;
+      warnings.push({ message, ...parts });
       continue;
     }
-    const fix = nearest(values[a], (c) => contrast(c, values[b]) >= min);
+    const fix = nearest(values[role], (c) => contrast(c, values[on]) >= needs);
     // Rounded down, so that 4.46 does not read as "4.5 and needs 4.5".
-    warnings.push(`${mode}: ${a} on ${b} is ${Math.floor(ratio * 10) / 10}:1 and needs ${min}:1. Try ${fix}.`);
+    const ratio = Math.floor(exact * 10) / 10;
+    const message = `${mode}: ${role} on ${on} is ${ratio}:1 and needs ${needs}:1. Try ${fix}.`;
+    warnings.push({ message, ...parts, ratio, fix });
   }
 }
+
+/**
+ * The fill of a button on hover, for `css`. Mixed with `ink`, unless the fill is too near to it for a change to be
+ * seen (a black button), or `ink` is on the side of the text on the fill: then with `canvas`.
+ */
+const hovers = (values: ThemeValues) =>
+  (['primary', 'danger'] as const).map((role): [string, string] => {
+    const { [role]: fill, [`on-${role}` as const]: text, ink } = values;
+    const other = contrast(ink, fill) < 1.8 || contrast(ink, text) < contrast(fill, text);
+    const mixed = other ? '88%, var(--color-canvas)' : '85%, var(--color-ink)';
+    return [`--btn-${role}-hover`, `color-mix(in oklab, var(--color-${role}) ${mixed})`];
+  });
 
 /** Values are written into a stylesheet, so nothing that could end the declaration gets in. */
 function safe(value: string, name: string): string {
@@ -190,28 +255,40 @@ const list = (entries: [string, string][], indent = '  ') => entries.map(([k, v]
 
 /** A whole theme, light and dark, from a few choices. Plain data in and out: it works anywhere. */
 export function createTheme(options: ThemeOptions = {}): Theme {
-  const { color = 'black', grey = 'ash', selector } = options;
+  const { color = 'black', grey = 'ash', unit = 'rem', selector } = options;
   if (!greyNames.includes(grey)) fail(`"${grey}" is not a grey. Use one of: ${greyNames.join(', ')}.`);
   const radius = pixels(options.radius ?? 10, 'radius', 100);
   const corner = Math.min(radius, pixels(options.corner ?? 2, 'corner', 100));
   const size = pixels(options.size ?? 38, 'size', 100);
-  const changes: string[] = [];
-  const warnings: string[] = [];
-  const light = colorsFor('light', color, grey, changes);
-  const dark = colorsFor('dark', color, grey, changes);
+  if (unit !== 'rem' && unit !== 'px') fail("unit must be 'rem' or 'px'.");
+  const status: Record<Status, string> = { ...STATUS };
+  for (const [name, value] of Object.entries(options.status ?? {})) {
+    if (!Object.hasOwn(STATUS, name)) fail(`there is no status called "${name}".`);
+    if (value !== undefined) status[name as Status] = String(value);
+  }
+  const changes: Theme['changes'] = [];
+  const warnings: Theme['warnings'] = [];
+  const light = colorsFor('light', color, grey, status, changes);
+  const dark = colorsFor('dark', color, grey, status, changes);
   applyByHand('light', light, options.values?.light, warnings);
   applyByHand('dark', dark, options.values?.dark, warnings);
 
-  const vars = (values: ThemeValues) =>
-    Object.entries(values).map(([role, value]): [string, string] => [`--color-${role}`, value]);
+  const vars = (values: ThemeValues) => [
+    ...Object.entries(values).map(([role, value]): [string, string] => [`--color-${role}`, value]),
+    ...hovers(values),
+  ];
+  const measure = (n: number) => (unit === 'px' ? `${n}px` : `${Number((n / 16).toFixed(4))}rem`);
+  // A small text size must not make a target smaller than 24px.
+  const height = (n: number) => (unit === 'px' ? measure(n) : `max(${Math.min(24, n)}px, ${measure(n)})`);
+  const panel = Math.round(radius * 1.4);
   const shape: [string, string][] = [
-    ['--radius-control', `${radius}px`],
-    ['--radius-corner', `${corner}px`],
-    ['--radius-panel', `${Math.round(radius * 1.4)}px`],
-    ['--radius-row', `${Math.max(0, Math.round(radius * 1.4) - 6)}px`],
-    ['--ui-control', `${size}px`],
-    ['--ui-control-sm', `${Math.max(24, size - 6)}px`],
-    ['--ui-control-lg', `${size + 6}px`],
+    ['--radius-control', measure(radius)],
+    ['--radius-corner', measure(corner)],
+    ['--radius-panel', measure(panel)],
+    ['--radius-row', measure(Math.max(0, panel - 6))],
+    ['--ui-control', height(size)],
+    ['--ui-control-sm', height(Math.max(24, size - 6))],
+    ['--ui-control-lg', height(size + 6)],
   ];
   if (options.font) shape.push(['--font-sans', safe(options.font, 'font')]);
   shape.push(['--font-heading', options.headingFont ? safe(options.headingFont, 'headingFont') : 'var(--font-sans)']);
@@ -220,9 +297,11 @@ export function createTheme(options: ThemeOptions = {}): Theme {
     if (!selector.trim() || /[;{}<\\@,]|\/\*/.test(selector)) fail(`"${selector}" cannot be used as a selector.`);
     const rule = (head: string, entries: [string, string][]) => `  ${head} {\n${list(entries, '    ')}  }\n`;
     const s = selector;
+    // The page has its font on `body`: a part with a font of its own has to say so.
+    const font: [string, string][] = options.font ? [['font-family', 'var(--font-sans)']] : [];
     // The `.light .dark` forms win over the last rule: a dark part of a light page is dark.
     const css = `@layer bs.theme {
-${rule(s, [...vars(light), ...shape])}${rule(`.dark ${s}, ${s}.dark, .light .dark ${s}, .light ${s}.dark`, vars(dark))}  @media (prefers-color-scheme: dark) {
+${rule(s, [...vars(light), ...shape, ...font])}${rule(`.dark ${s}, ${s}.dark, .light .dark ${s}, .light ${s}.dark`, vars(dark))}  @media (prefers-color-scheme: dark) {
 ${rule(`:root:where(:not(.light, .dark)) ${s}`, vars(dark))}  }
 ${rule(`.light ${s}, ${s}.light`, vars(light))}}
 `;
