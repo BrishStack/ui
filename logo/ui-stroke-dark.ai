@@ -1,0 +1,82 @@
+%PDF-1.5
+1 0 obj
+<</Type/Catalog/Pages 2 0 R>>
+endobj
+2 0 obj
+<</Type/Pages/Kids[3 0 R]/Count 1>>
+endobj
+3 0 obj
+<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 200]/ArtBox[0 0 200 200]/Contents 4 0 R/Resources<</Pattern<</P1 6 0 R/P2 7 0 R>>>>>>
+endobj
+4 0 obj
+<</Length 851>>
+stream
+/Pattern cs /P1 scn
+107.778 76.222 m
+109.777 78.22 111 80.921 111 84 c
+125 84 l
+125 77.138 122.194 70.839 117.678 66.322 c
+113.161 61.806 106.862 59 100 59 c
+93.138 59 86.839 61.806 82.322 66.322 c
+77.806 70.839 75 77.138 75 84 c
+75 176 l
+40 176 l
+40 84 l
+40 67.39 46.708 52.439 57.574 41.574 c
+68.439 30.708 83.39 24 100 24 c
+167 24 l
+167 10 l
+100 10 l
+79.607 10 61.058 18.291 47.674 31.674 c
+34.291 45.058 26 63.607 26 84 c
+26 190 l
+89 190 l
+89 84 l
+89 80.921 90.223 78.22 92.222 76.222 c
+94.22 74.223 96.921 73 100 73 c
+103.079 73 105.78 74.223 107.778 76.222 c
+h
+f
+/Pattern cs /P2 scn
+138.002 40.756 m
+144.161 32.334 151.745 26.827 160 24.835 c
+160 176 l
+125 176 l
+125 84 l
+125 66.882 130.136 51.511 138.002 40.756 c
+h
+167 10 m
+150.883 10 136.57 18.998 126.702 32.492 c
+116.833 45.986 111 64.115 111 84 c
+111 190 l
+174 190 l
+174 10 l
+167 10 l
+h
+f
+endstream
+endobj
+5 0 obj
+<</Title(ui-stroke-dark)>>
+endobj
+6 0 obj
+<</Type/Pattern/PatternType 2/Shading<</ShadingType 2/ColorSpace/DeviceRGB/Coords[17.487 163.782 179.752 32.797]/Extend[true true]/Function<</FunctionType 2/Domain[0 1]/N 1/C0[1 0.604 0.835]/C1[0.941 0.255 0.608]>>>>>>
+endobj
+7 0 obj
+<</Type/Pattern/PatternType 2/Shading<</ShadingType 2/ColorSpace/DeviceRGB/Coords[97.427 113.305 187.573 86.695]/Extend[true true]/Function<</FunctionType 2/Domain[0 1]/N 1/C0[0.902 0.251 0.733]/C1[0.627 0.392 1]>>>>>>
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000009 00000 n 
+0000000054 00000 n 
+0000000105 00000 n 
+0000000249 00000 n 
+0000001148 00000 n 
+0000001190 00000 n 
+0000001424 00000 n 
+trailer
+<</Size 8/Root 1 0 R/Info 5 0 R>>
+startxref
+1658
+%%EOF
