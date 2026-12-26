@@ -119,6 +119,24 @@ test('a submenu opens beside its row, and the row stays marked', async () => {
   expect(style(parent).backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
 });
 
+test.each(['ltr', 'rtl'])('on a phone a submenu opens under its row, on the screen, %s', async (dir) => {
+  await page.viewport(320, 700);
+  document.documentElement.dir = dir;
+  mount(() => <Panels />);
+  await userEvent.click(button('Order'));
+  await shown('[role=menu]');
+  const parent = [...document.querySelectorAll<HTMLElement>('[role=menuitem]')].find((el) =>
+    el.textContent?.startsWith('Move to'),
+  ) as HTMLElement;
+  await userEvent.click(parent);
+  await expect.poll(() => document.querySelectorAll('[role=menu]').length).toBe(2);
+  await settled();
+  const sub = document.querySelectorAll('[role=menu]')[1] as HTMLElement;
+  inside(sub);
+  expect(sub.getBoundingClientRect().top).toBeCloseTo(parent.getBoundingClientRect().bottom, 0);
+  await accessible();
+});
+
 test.each([
   ['ltr', 'end', 'right'],
   ['rtl', 'end', 'left'],

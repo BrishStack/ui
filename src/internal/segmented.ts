@@ -9,4 +9,4 @@ export const parts = [
 ].join(' ');
 
 /** The field around them. */
-export const partsBox = `${box} ${around} relative flex flex-wrap items-center gap-x-2 px-3 text-base sm:text-sm`;
+export const partsBox = `${box} ${around} relative flex flex-wrap items-center gap-x-2 px-3 py-1 text-base sm:text-sm`;

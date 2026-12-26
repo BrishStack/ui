@@ -159,3 +159,39 @@ test('the status dot and the pointed corner of the current page sit where they m
   expect(style($('[aria-current=page]')).borderBottomRightRadius).toBe('2px');
   await accessible();
 });
+
+test.each([1, 6, 12])('Pagination of 12 is one line on a phone, at page %i, with targets of 24 px', async (now) => {
+  await page.viewport(360, 700);
+  mount(() => (
+    <div style={{ width: '270px' }}>
+      <Pagination count={12} defaultPage={now} />
+    </div>
+  ));
+  const cells = [...document.querySelectorAll('nav > button')].map(box);
+  expect(new Set(cells.map((cell) => cell.top)).size).toBe(1);
+  expect(Math.max(...cells.map((cell) => cell.right)) - box($('nav')).left).toBeLessThanOrEqual(270);
+  for (const { width, height } of cells) expect(Math.min(width, height)).toBeGreaterThanOrEqual(24);
+  expect($('[aria-current=page]').textContent).toBe(String(now));
+  await accessible();
+});
+
+test('Pagination keeps its size where there is room, also as wide as its pages; with too many it wraps', async () => {
+  mount(() => (
+    <>
+      <Pagination count={12} />
+      <div class="flex">
+        <Pagination count={12} />
+      </div>
+      <div style={{ width: '270px' }}>
+        <Pagination count={30} siblings={3} defaultPage={15} />
+      </div>
+    </>
+  ));
+  const [wide, shrunk, many] = [...document.querySelectorAll('nav')].map((nav) =>
+    [...nav.querySelectorAll('button')].map(box),
+  ) as [DOMRect[], DOMRect[], DOMRect[]];
+  for (const cell of [...wide, ...shrunk]) expect([cell.width, cell.height]).toEqual([34, 34]);
+  expect(new Set(many.map((cell) => cell.top)).size).toBe(2);
+  for (const cell of many) expect(cell.width).toBeGreaterThanOrEqual(24);
+  noSidewaysScroll();
+});

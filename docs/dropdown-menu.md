@@ -57,7 +57,7 @@ export const MoveOrder = () => (
 );
 ```
 
-It opens beside its menu, where a phone has little room. Keep it for wide screens.
+It opens beside its menu, or under its own row where there is no room for that, as on a phone.
 
 ## Good to know
 

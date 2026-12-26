@@ -202,7 +202,7 @@ describe('fields', () => {
   });
 
   test('SearchInput: the clear button is there only with text, empties it, and tells onInput', () => {
-    const onInput = vi.fn((event: InputEvent) => (event.currentTarget as HTMLInputElement).value);
+    const onInput = vi.fn((event: Event) => (event.currentTarget as HTMLInputElement).value);
     mount(() => <SearchInput aria-label="Tea" onInput={onInput} />);
     const input = $<HTMLInputElement>('input');
     expect($('button')).toBeNull();

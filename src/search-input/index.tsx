@@ -34,9 +34,9 @@ export function SearchInput(props: SearchInputProps): Renderable {
         ref={mergeRefs<HTMLInputElement>(own.ref as never, (el) => {
           input = el;
         })}
-        onInput={(event: InputEvent) => {
+        onInput={(event: Event) => {
           setFilled(Boolean((event.currentTarget as HTMLInputElement).value));
-          (own.onInput as ((event: InputEvent) => void) | undefined)?.(event);
+          (own.onInput as ((event: Event) => void) | undefined)?.(event);
         }}
         class="appearance-none [&::-webkit-search-cancel-button]:hidden"
       />

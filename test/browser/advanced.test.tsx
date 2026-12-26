@@ -1,7 +1,16 @@
 import { expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { Advanced } from '../../docs/sample/advanced.js';
-import { Carousel, ColorPicker, FileUpload, NumberInput, PinInput } from '../../src/index.js';
+import {
+  Carousel,
+  ColorPicker,
+  DatePicker,
+  DateRangePicker,
+  Dialog,
+  FileUpload,
+  NumberInput,
+  PinInput,
+} from '../../src/index.js';
 import { $, accessible, mount, noSidewaysScroll, settled, style } from './setup.js';
 
 const box = (el: Element) => el.getBoundingClientRect();
@@ -139,4 +148,45 @@ test('Carousel centres each slide, the last one too', async () => {
   await userEvent.click($('[aria-label=Next]'));
   await expect.poll(() => Math.abs(middle(strip.children[1] as Element) - middle(strip))).toBeLessThan(2);
   expect(box(strip.children[0] as Element).right).toBeGreaterThan(box(strip).left);
+});
+
+test.each([
+  [270, 2],
+  [600, 1],
+] as const)('DateRangePicker in %i px has its dates on %i lines, clear of the border', async (width, lines) => {
+  await page.viewport(width === 270 ? 360 : 1000, 700);
+  const at = (day: number) => ({ year: 2026, month: 12, day });
+  mount(() => (
+    <div style={{ width: `${width}px` }}>
+      <DateRangePicker aria-label="Stay" locale="en-GB" defaultValue={{ start: at(24), end: at(28) }} />
+    </div>
+  ));
+  const field = box($('[aria-label=Stay]'));
+  const dates = [...document.querySelectorAll('[data-segment]')].map(box);
+  expect(new Set(dates.map((date) => date.top)).size).toBe(lines);
+  expect(Math.min(...dates.map((date) => date.top)) - field.top).toBeGreaterThanOrEqual(5);
+  expect(field.bottom - Math.max(...dates.map((date) => date.bottom))).toBeGreaterThanOrEqual(5);
+  if (lines === 1) expect(field.height).toBe(38);
+  noSidewaysScroll();
+});
+
+test('a tap behind a Dialog that closes the calendar of its DatePicker keeps the focus in the Dialog', async () => {
+  mount(() => (
+    <Dialog.Root defaultOpen closeOnOutsidePress={false}>
+      <Dialog.Content>
+        <Dialog.Title>Order</Dialog.Title>
+        <DatePicker aria-label="Day" />
+      </Dialog.Content>
+    </Dialog.Root>
+  ));
+  await userEvent.click($('[aria-label="Choose from a calendar"]'));
+  await expect.poll(() => (document.activeElement as HTMLElement).dataset.date).toBeDefined();
+  const touch = { bubbles: true, cancelable: true, pointerType: 'touch' };
+  document.body.dispatchEvent(new PointerEvent('pointerdown', touch));
+  // The browser moves the focus to the page, unless this is prevented.
+  if (document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true })))
+    (document.activeElement as HTMLElement).blur();
+  document.body.dispatchEvent(new PointerEvent('click', touch));
+  await expect.poll(() => document.querySelectorAll('[role=dialog]').length).toBe(1);
+  expect($('[role=dialog]').contains(document.activeElement)).toBe(true);
 });
