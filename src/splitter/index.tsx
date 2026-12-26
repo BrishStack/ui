@@ -13,6 +13,16 @@ function Root(props: SplitterRootProps): Renderable {
   );
 }
 
+/** One of the two. Tab stops at it only while its content scrolls. */
+function Panel(props: PartProps<'div'>): Renderable {
+  return (
+    <Primitive.Panel
+      {...props}
+      class={bx('focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring', props.class)}
+    />
+  );
+}
+
 /** The bar to drag. Name it with `aria-label`. */
 function Handle(props: PartProps<'div'>): Renderable {
   return (
@@ -29,5 +39,5 @@ function Handle(props: PartProps<'div'>): Renderable {
 }
 
 /** Two panels with a bar between them to drag. Give `Root` a height with a class. */
-export const Splitter = { Root, Panel: Primitive.Panel, Handle };
+export const Splitter = { Root, Panel, Handle };
 export type { SplitterRootProps };

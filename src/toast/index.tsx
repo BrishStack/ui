@@ -39,10 +39,10 @@ export function createToaster(options?: ToasterOptions) {
 }
 
 const icons = {
-  info: () => <InfoIcon class="text-info-text" />,
-  success: () => <CheckCircleIcon class="text-success-text" />,
-  warning: () => <AlertTriangleIcon class="text-warning-text" />,
-  danger: () => <AlertCircleIcon class="text-danger-text" />,
+  info: () => <InfoIcon class="size-4.5 shrink-0 text-info-text" />,
+  success: () => <CheckCircleIcon class="size-4.5 shrink-0 text-success-text" />,
+  warning: () => <AlertTriangleIcon class="size-4.5 shrink-0 text-warning-text" />,
+  danger: () => <AlertCircleIcon class="size-4.5 shrink-0 text-danger-text" />,
 };
 
 export type ToastProps = PartProps<'li'> & { toast: ToastData; labels?: { close?: string | undefined } | undefined };
@@ -56,7 +56,7 @@ export function Toast(props: ToastProps): Renderable {
       {...rest}
       toast={toast}
       class={bx(
-        'pointer-events-auto flex items-center gap-2.75 rounded-panel border border-line bg-surface py-2.5 ps-3.5 pe-2.5 text-sm text-ink shadow-xl outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring animate-[ui-rise-in_160ms_ease-out] motion-reduce:animate-none! [&>svg]:size-4.5 [&>svg]:shrink-0',
+        'pointer-events-auto flex items-center gap-2.75 rounded-panel border border-line bg-surface py-2.5 ps-3.5 pe-2.5 text-sm text-ink shadow-xl outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring animate-[ui-rise-in_160ms_ease-out] motion-reduce:animate-none!',
         own.class,
       )}
     >

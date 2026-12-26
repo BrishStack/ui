@@ -18,5 +18,6 @@ export default () => (
 
 - Sizes are the first panel's share, in percent.
 - The arrow keys move the bar too.
+- A panel whose content does not fit scrolls. Tab then stops at it too, so that the keyboard can scroll it.
 - `orientation="vertical"` puts the panels under each other.
 - Everything else is as in [the primitive](https://github.com/BrishStack/primitives/blob/main/docs/splitter.md).

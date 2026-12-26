@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { Panels } from '../../docs/sample/panels.js';
-import { Button, Drawer, MultiSelect, Sheet, ThemeScope } from '../../src/index.js';
+import { Button, createToaster, Drawer, MultiSelect, Sheet, ThemeScope, Toaster } from '../../src/index.js';
 import { $, accessible, mount, noSidewaysScroll, settled, style } from './setup.js';
 
 const button = (name: string) =>
@@ -236,6 +236,24 @@ test('toasts: only they take the pointer, and hovering one keeps it', async () =
   expect(style(toast).pointerEvents).toBe('auto');
   await userEvent.click(button('Undo'));
   await expect.poll(() => $('ol').textContent).toBe('Order taken back');
+});
+
+test('an urgent toast looks like the others, and is accessible beside them', async () => {
+  const toaster = createToaster({ duration: Number.POSITIVE_INFINITY });
+  mount(() => <Toaster toaster={toaster} />);
+  toaster.add({ title: 'Not sent', variant: 'warning' });
+  toaster.add({ title: 'Not sent', variant: 'danger' });
+  await accessible();
+  const [calm, urgent] = [...document.querySelectorAll('ol > li')].map((li) => {
+    const from = li.getBoundingClientRect();
+    return [...li.querySelectorAll('svg, button, div.grid')].map((el) => {
+      const { left, top, width, height } = el.getBoundingClientRect();
+      return [left - from.left, top - from.top, width, height, from.height].map(Math.round);
+    });
+  });
+  expect(document.querySelector('ol > li:last-child [role=alert]')).not.toBeNull();
+  expect(urgent).toEqual(calm);
+  expect(calm?.[0]?.slice(2, 4)).toEqual([18, 18]);
 });
 
 test('Combobox by keyboard: type, move, choose', async () => {

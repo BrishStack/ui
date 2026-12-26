@@ -99,16 +99,8 @@ describe.each([
         const real = violations.filter(
           (v) => v.id !== 'label-content-name-mismatch' || v.nodes.some((n) => !n.html.includes('role="treeitem"')),
         );
-        // A panel of a Splitter that is too small for its words scrolls, and nothing in it takes the focus.
-        const known = (id: string, [target]: unknown[]) =>
-          id === 'scrollable-region-focusable' &&
-          !!document.querySelector(String(target))?.closest('[aria-labelledby="name-splitter"]');
         return [
-          ...real.flatMap((v) =>
-            v.nodes
-              .filter((n) => !known(v.id, n.target))
-              .map((n) => `${v.id}: ${n.target.join(' ')} ${n.any[0]?.message ?? ''}`),
-          ),
+          ...real.flatMap((v) => v.nodes.map((n) => `${v.id}: ${n.target.join(' ')} ${n.any[0]?.message ?? ''}`)),
           ...(wide > 0 ? [`sticks out by ${wide}px`] : []),
         ];
       }, region);

@@ -56,9 +56,9 @@ export function fixAll(): void {
   tell(problemsOf(next).length ? say.notAllFixed : say.allFixed);
 }
 
-/** For what went wrong. Not `urgent`: a list item with the role of an alert is no longer one of its list. */
+/** For what went wrong. */
 export const complain = (toast: { title: string; description?: string }) =>
-  toaster.add({ ...toast, variant: 'danger', urgent: false, duration: 12_000 });
+  toaster.add({ ...toast, variant: 'danger', duration: 12_000 });
 
 /** Keeps the code in the address, and takes the theme of an address that a person opens, edits or goes back to. */
 export function followAddress(): void {

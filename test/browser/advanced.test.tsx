@@ -5,12 +5,15 @@ import {
   Calendar,
   Carousel,
   ColorPicker,
+  DateField,
   DatePicker,
   DateRangePicker,
+  DateTimePicker,
   Dialog,
   FileUpload,
   NumberInput,
   PinInput,
+  TimeField,
 } from '../../src/index.js';
 import { $, accessible, mount, noSidewaysScroll, settled, style } from './setup.js';
 
@@ -233,3 +236,39 @@ test('a tap behind a Dialog that closes the calendar of its DatePicker keeps the
   await expect.poll(() => document.querySelectorAll('[role=dialog]').length).toBe(1);
   expect($('[role=dialog]').contains(document.activeElement)).toBe(true);
 });
+
+test.each([
+  // What `Intl` writes in these, from left to right.
+  ['en-GB', ['day', 'month', 'year'], ['hour', 'minute']],
+  ['he', ['day', 'month', 'year'], ['hour', 'minute']],
+  ['ar-EG', ['year', 'month', 'day'], ['dayPeriod', 'hour', 'minute']],
+] as const)(
+  'right to left, %s: dates and times stand as plain text does, in every field',
+  async (locale, date, time) => {
+    document.documentElement.dir = 'rtl';
+    const day = { year: 2026, month: 12, day: 24 };
+    const clock = { hour: 9, minute: 35, second: 0 };
+    mount(() => (
+      <>
+        <DateField aria-label="Day" locale={locale} defaultValue={day} />
+        <TimeField aria-label="Time" locale={locale} defaultValue={clock} />
+        <DatePicker aria-label="Picker" locale={locale} defaultValue={day} />
+        <DateTimePicker aria-label="Both" locale={locale} defaultValue={{ ...day, ...clock }} />
+        <DateRangePicker aria-label="Range" locale={locale} defaultValue={{ start: day, end: day }} />
+      </>
+    ));
+    const shown = (name: string) =>
+      [...document.querySelectorAll<HTMLElement>(`[aria-label="${name}"] [data-segment]`)]
+        .sort((a, b) => box(a).left - box(b).left)
+        .map((el) => el.dataset.segment);
+    expect(shown('Day')).toEqual(date);
+    expect(shown('Time')).toEqual(time);
+    expect(shown('Picker')).toEqual(date);
+    // The date first, so on the right.
+    expect(shown('Both')).toEqual([...time, ...date]);
+    expect(shown('Range')).toEqual([...date, ...date]);
+    const [start, end] = [$('[aria-label="Start date"]'), $('[aria-label="End date"]')];
+    expect(box(start).left).toBeGreaterThan(box(end).right);
+    await accessible();
+  },
+);

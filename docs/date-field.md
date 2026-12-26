@@ -18,4 +18,5 @@ export default () => (
 - A date is `{ year, month, day }`, with no time and no time zone. `toISODate()`, `parseDate()` and `today()` from `@brishstack/ui/calendar` help.
 - Names, digits and the order of the parts follow `locale`. `calendar` shows another calendar, such as `persian` or `bangla-bd`; values stay Gregorian.
 - It is the quickest for a date people know, such as a birthday. To look for a day, use a [DatePicker](date-picker.md).
+- On a right-to-left page the parts stand as in the text of that language.
 - With `name` and `required`, a form is not sent while it is empty.

@@ -145,6 +145,24 @@ test('Splitter moves by keyboard, and its bar fits both directions', async () =>
   await expect.poll(() => box(across).left).toBeGreaterThan(before);
 });
 
+test('a Splitter panel that scrolls takes the focus, and shows it', async () => {
+  mount(() => (
+    <Splitter.Root class="h-24">
+      <Splitter.Panel>{'many words '.repeat(80)}</Splitter.Panel>
+      <Splitter.Handle aria-label="Width" />
+      <Splitter.Panel class="p-3">b</Splitter.Panel>
+    </Splitter.Root>
+  ));
+  const [long, , short] = [...($('[role=separator]').parentElement as HTMLElement).children] as HTMLElement[];
+  await expect.poll(() => long?.tabIndex).toBe(0);
+  expect(short?.hasAttribute('tabindex')).toBe(false);
+  await accessible();
+  await userEvent.tab();
+  expect(document.activeElement).toBe(long);
+  // Inside the edge: the frame around the panels cuts off what is outside.
+  expect([style(long as Element).outlineWidth, style(long as Element).outlineOffset]).toEqual(['2px', '-2px']);
+});
+
 test('the status dot and the pointed corner of the current page sit where they mean something', async () => {
   mount(() => (
     <>

@@ -310,7 +310,9 @@ test('Toaster shows the look, the words and the action; the action also closes i
   toaster.add({ title: 'Payment failed', variant: 'danger' });
   const [sent, failed] = all('li') as [HTMLElement, HTMLElement];
   expect(sent.getAttribute('role')).toBeNull();
-  expect(failed.getAttribute('role')).toBe('alert');
+  // The item stays one of the list; the alert is inside it.
+  expect(failed.getAttribute('role')).toBeNull();
+  expect(failed.querySelector('[role=alert]')?.textContent).toContain('Payment failed');
   expect(sent.textContent).toContain('It arrives on Tuesday.');
   all('li button')
     .find((b) => b.textContent === 'Undo')
@@ -536,8 +538,8 @@ test('Toaster: a place, other words, and toasts shown your own way', () => {
   for (const variant of ['info', 'warning'] as const) toaster.add({ description: variant, variant, urgent: true });
   toaster.add({ title: 'plain' });
   expect(all('li button[aria-label=বন্ধ]').length).toBe(3);
-  expect(all('li[role=alert]').length).toBe(4);
-  expect(all('[data-mine]').map((li) => li.querySelectorAll(':scope > svg').length)).toEqual([1, 1, 0]);
+  expect(all('li > [role=alert]').length).toBe(4);
+  expect(all('[data-mine]').map((li) => li.querySelectorAll(':scope > div > svg').length)).toEqual([1, 1, 0]);
   expect($('[data-mine]').className).toContain('bg-soft');
   expect($('[data-mine]').className).not.toMatch(/\bbg-surface\b/);
 });
