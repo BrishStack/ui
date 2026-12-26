@@ -40,7 +40,7 @@ export default () => (
 
 - Render `Toaster` once, near the root of the application, and early, so that screen readers hear the first toast.
 - Create the toaster in a file of its own, and import it wherever you call `add`.
-- The time stops while the pointer or the focus is on a toast.
+- More than one toast is a stack, with the newest in front. It spreads out while the pointer or the focus is on it, and the time stops. On a touch screen, a tap does it.
 - Do not make a toast the only way to something: it leaves. For a problem that must be solved, use an [Alert](alert.md).
 - `createToaster({ duration, max })` changes the time for all, and how many show at once (5).
 - `Toaster` takes `placement`: `top` or `bottom`, also with `-start` or `-end`. Default `bottom-end`.

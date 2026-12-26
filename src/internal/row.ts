@@ -8,7 +8,7 @@ export const focused =
 
 /** The row that is chosen. */
 export const chosen =
-  'data-[state=checked]:rounded-ee-[min(var(--radius-row),var(--radius-corner))] data-[state=checked]:font-semibold';
+  'data-[state=checked]:rounded-ee-[min(var(--radius-row),calc(var(--radius-corner)_+_max(0px,var(--radius-corner)_-_var(--radius-control)_+_0.01px)*9999))] data-[state=checked]:font-semibold';
 
 /** Its check, which keeps its place while the row is not chosen. */
 export const check = 'invisible ms-auto text-primary-text group-data-[state=checked]:visible';

@@ -4,11 +4,11 @@
  */
 export const pointing = [
   'rounded-panel',
-  'data-[placement=bottom-start]:rounded-ss-[min(var(--radius-panel),var(--radius-corner))] data-[placement=bottom-end]:rounded-se-[min(var(--radius-panel),var(--radius-corner))]',
-  'data-[placement=top-start]:rounded-es-[min(var(--radius-panel),var(--radius-corner))] data-[placement=top-end]:rounded-ee-[min(var(--radius-panel),var(--radius-corner))]',
+  'data-[placement=bottom-start]:rounded-ss-[min(var(--radius-panel),calc(var(--radius-corner)_+_max(0px,var(--radius-corner)_-_var(--radius-control)_+_0.01px)*9999))] data-[placement=bottom-end]:rounded-se-[min(var(--radius-panel),calc(var(--radius-corner)_+_max(0px,var(--radius-corner)_-_var(--radius-control)_+_0.01px)*9999))]',
+  'data-[placement=top-start]:rounded-es-[min(var(--radius-panel),calc(var(--radius-corner)_+_max(0px,var(--radius-corner)_-_var(--radius-control)_+_0.01px)*9999))] data-[placement=top-end]:rounded-ee-[min(var(--radius-panel),calc(var(--radius-corner)_+_max(0px,var(--radius-corner)_-_var(--radius-control)_+_0.01px)*9999))]',
   // `left` and `right` are sides of the screen, whichever way the text runs.
-  'data-[placement=right-start]:rounded-tl-[min(var(--radius-panel),var(--radius-corner))] data-[placement=right-end]:rounded-bl-[min(var(--radius-panel),var(--radius-corner))]',
-  'data-[placement=left-start]:rounded-tr-[min(var(--radius-panel),var(--radius-corner))] data-[placement=left-end]:rounded-br-[min(var(--radius-panel),var(--radius-corner))]',
+  'data-[placement=right-start]:rounded-tl-[min(var(--radius-panel),calc(var(--radius-corner)_+_max(0px,var(--radius-corner)_-_var(--radius-control)_+_0.01px)*9999))] data-[placement=right-end]:rounded-bl-[min(var(--radius-panel),calc(var(--radius-corner)_+_max(0px,var(--radius-corner)_-_var(--radius-control)_+_0.01px)*9999))]',
+  'data-[placement=left-start]:rounded-tr-[min(var(--radius-panel),calc(var(--radius-corner)_+_max(0px,var(--radius-corner)_-_var(--radius-control)_+_0.01px)*9999))] data-[placement=left-end]:rounded-br-[min(var(--radius-panel),calc(var(--radius-corner)_+_max(0px,var(--radius-corner)_-_var(--radius-control)_+_0.01px)*9999))]',
 ].join(' ');
 
 /** A panel that floats over the page: menus, lists, popovers. */

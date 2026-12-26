@@ -238,12 +238,76 @@ test('toasts: only they take the pointer, and hovering one keeps it', async () =
   await expect.poll(() => $('ol').textContent).toBe('Order taken back');
 });
 
+test.each(['bottom-end', 'top'] as const)(
+  'toasts at the %s: a stack, spread out by the pointer or the focus',
+  async (placement) => {
+    const toaster = createToaster({ duration: Number.POSITIVE_INFINITY });
+    mount(() => (
+      <>
+        <p class="fixed start-2 top-1/2">Away</p>
+        <Toaster toaster={toaster} placement={placement} />
+      </>
+    ));
+    const leave = () => userEvent.hover($('main p'));
+    const add = (title: string, description = 'It arrives on Tuesday.') => toaster.add({ title, description });
+    for (const title of ['1', '2', '3']) add(title);
+    add('4', 'A text of many words. '.repeat(12));
+    add('5');
+    // From the newest, at the edge of the screen, to the oldest; positions count from that edge.
+    const boxes = () =>
+      [...document.querySelectorAll('ol > li')].reverse().map((li) => {
+        const { top, bottom, height } = li.getBoundingClientRect();
+        const [near, far] = placement === 'top' ? [top, bottom] : [innerHeight - bottom, innerHeight - top];
+        const words = li.querySelector('div.grid') as Element;
+        return { near, far, height, seen: Number(style(li).opacity) * Number(style(words).opacity) };
+      });
+    const stacked = async () => {
+      await settled();
+      const [front, second, third, fourth] = boxes();
+      expect([front?.near, front?.seen]).toEqual([16, 1]);
+      // Two edges stick out behind the front one, and no words, however long the texts are.
+      expect(second?.far).toBeCloseTo((front?.far ?? 0) + 10, 0);
+      expect(third?.far).toBeCloseTo((front?.far ?? 0) + 20, 0);
+      for (const behind of [second, third, fourth]) expect(behind?.near).toBeGreaterThanOrEqual(16);
+      expect([second?.seen, third?.seen, fourth?.seen]).toEqual([0, 0, 0]);
+    };
+    const spread = async () => {
+      await settled();
+      const all = boxes();
+      expect(all.map(({ seen }) => seen)).toEqual([1, 1, 1, 1, 1]);
+      all.slice(1).forEach(({ near }, i) => {
+        expect(near).toBeCloseTo((all[i]?.far ?? 0) + 10, 0);
+      });
+      expect(all[1]?.height).toBeGreaterThan((all[0]?.height ?? 0) + 20);
+    };
+    const newest = $('ol > li:last-child');
+    await leave();
+    await stacked();
+    await accessible();
+    await userEvent.hover(newest);
+    await spread();
+    await accessible();
+    // Between two toasts it stays open.
+    const { left, top, bottom } = newest.getBoundingClientRect();
+    const between = document.elementFromPoint(left + 40, placement === 'top' ? bottom + 5 : top - 5);
+    expect(between?.closest('ol')).not.toBeNull();
+    await leave();
+    await stacked();
+    $('ol > li').focus();
+    await spread();
+    $('ol > li').blur();
+    await stacked();
+  },
+);
+
 test('an urgent toast looks like the others, and is accessible beside them', async () => {
   const toaster = createToaster({ duration: Number.POSITIVE_INFINITY });
   mount(() => <Toaster toaster={toaster} />);
   toaster.add({ title: 'Not sent', variant: 'warning' });
   toaster.add({ title: 'Not sent', variant: 'danger' });
   await accessible();
+  await userEvent.hover($('ol > li:last-child'));
+  await settled();
   const [calm, urgent] = [...document.querySelectorAll('ol > li')].map((li) => {
     const from = li.getBoundingClientRect();
     return [...li.querySelectorAll('svg, button, div.grid')].map((el) => {

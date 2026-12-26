@@ -18,6 +18,7 @@ A page to try the theme values of `@brishstack/ui` on real components, and to ta
 | `look.ts` | what a person can choose, and its way to a theme code and back |
 | `measures.ts` | the numbers, in `rem`, `px` and `em`, and the ready-made steps |
 | `history.ts`, `state.ts` | undo and redo, and what the page knows, also the code in the address |
+| `kept.ts` | what this browser keeps between two visits |
 | `pace.ts` | when the address is written: at once, but never so often that Safari refuses |
 | `choices.tsx`, `measure.tsx`, `take.tsx` | the tools: colours and fonts, sliders, "Use this theme" |
 | `frame.tsx`, `preview.tsx`, `screens.tsx` | the frame, the page in it, and the made-up shop it shows |
@@ -30,7 +31,7 @@ A page to try the theme values of `@brishstack/ui` on real components, and to ta
 
 ## Good to know
 
-- Nothing is stored, and the page asks nothing of any other place. It must be served from the root of its address.
+- The last theme, the locks, and the view, width, language and mode of the preview are kept in this browser (`localStorage`), nowhere else. A theme from a link is kept only once a person changes it. The page asks nothing of any other place. It must be served from the root of its address.
 - To add a font: its `@fontsource` package as a development dependency, a line in `google-fonts.ts`, and the same list at the end of `src/theme/fonts.ts`.
 - A new component needs a guide with a live example, and its name in `component-list.ts`. A test fails until it has both. To change an example, change the guide.
 - In States, the parts under Normal are real. The others are pictures: `inert`, so the keyboard and a screen reader pass them by. A state that a part does not have is a dash. There is no column for "pressed", as no part has a look of its own then; a test fails once one does.

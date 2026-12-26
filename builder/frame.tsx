@@ -3,6 +3,7 @@ import { AlertTriangleIcon, CheckCircleIcon, MoonIcon, SunIcon } from '@brishsta
 import { createUniqueId, effect, For, onCleanup, type Renderable, Show, signal } from '@brishstack/js';
 import { Button, SegmentedControl, Select } from '../src/index.js';
 import type { PreviewWindow, Shown } from './preview.js';
+import { keptSignal } from './kept.js';
 import { type Lang, languages } from './shop-words.js';
 import { fixAll, look, moved, previewCss, problems } from './state.js';
 import { say } from './words.js';
@@ -130,10 +131,11 @@ function follow(frame: HTMLIFrameElement, place: HTMLElement, tools: () => HTMLE
 }
 
 export function Preview(props: { tools: () => HTMLElement; frame: (el: HTMLIFrameElement) => void }): Renderable {
-  const [mode, setMode] = signal<Shown['mode']>(matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-  const [lang, setLang] = signal<Lang>('en');
-  const [view, setView] = signal<Shown['view']>('screens');
-  const [width, setWidth] = signal('wide');
+  const device = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  const [mode, setMode] = keptSignal<Shown['mode']>('mode', ['light', 'dark'], device);
+  const [lang, setLang] = keptSignal('lang', Object.keys(languages) as Lang[], 'en');
+  const [view, setView] = keptSignal('view', Object.keys(say.views) as Shown['view'][], 'screens');
+  const [width, setWidth] = keptSignal('width', ['wide', 'phone'], 'wide');
   /** The page in the frame, each time it has loaded. */
   const [loaded, setLoaded] = signal<{ page: PreviewWindow } | undefined>(undefined);
   let frame!: HTMLIFrameElement;
@@ -141,6 +143,11 @@ export function Preview(props: { tools: () => HTMLElement; frame: (el: HTMLIFram
   effect(() => {
     const { font, headingFont } = look();
     loaded()?.page.show({ css: previewCss(), fonts: [font, headingFont], lang: lang(), mode: mode(), view: view() });
+  });
+  // The tools go light and dark with it. Their colours stay those of the default theme.
+  effect(() => {
+    document.documentElement.classList.toggle('dark', mode() === 'dark');
+    document.documentElement.classList.toggle('light', mode() === 'light');
   });
   effect(() => {
     if (loaded()) follow(frame, place, props.tools);
@@ -163,7 +170,12 @@ export function Preview(props: { tools: () => HTMLElement; frame: (el: HTMLIFram
             )}
           </For>
         </SegmentedControl.Root>
-        <SegmentedControl.Root aria-label={say.width} value={width()} onValueChange={setWidth} class="max-md:hidden">
+        <SegmentedControl.Root
+          aria-label={say.width}
+          value={width()}
+          onValueChange={(next) => setWidth(next as 'wide' | 'phone')}
+          class="max-md:hidden"
+        >
           <SegmentedControl.Item value="wide">{say.wide}</SegmentedControl.Item>
           <SegmentedControl.Item value="phone">{say.phone}</SegmentedControl.Item>
         </SegmentedControl.Root>
@@ -205,7 +217,7 @@ export function Preview(props: { tools: () => HTMLElement; frame: (el: HTMLIFram
           src="preview.html"
           title={say.previewFrame}
           onLoad={() => setLoaded({ page: frame.contentWindow as PreviewWindow })}
-          class={`sticky mx-auto block w-full outline-none ${width() === 'phone' ? 'max-w-[390px] shadow-[0_0_0_1px_var(--color-line)]' : ''}`}
+          class={`sticky mx-auto block w-full outline-none ${width() === 'phone' ? 'md:max-w-[390px] md:shadow-[0_0_0_1px_var(--color-line)]' : ''}`}
         />
       </div>
     </main>

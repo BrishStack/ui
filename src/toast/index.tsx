@@ -1,7 +1,8 @@
 import { bx, type VariantProps, variants } from '@brishstack/css/merge';
 import { AlertCircleIcon, AlertTriangleIcon, CheckCircleIcon, CloseIcon, InfoIcon } from '@brishstack/icons/jsx';
-import { type Accessor, type Renderable, Show, splitProps } from '@brishstack/js';
+import { type Accessor, effect, onCleanup, type Renderable, Show, splitProps } from '@brishstack/js';
 import type { PartProps } from '@brishstack/primitives';
+import { mergeRefs } from '@brishstack/primitives/internal';
 import {
   createToaster as createPrimitive,
   Toast as Primitive,
@@ -84,11 +85,45 @@ export function Toast(props: ToastProps): Renderable {
   );
 }
 
+// The newest is at the edge of the screen, and at rest the others are a stack behind it: as high as it, without their
+// words. The pointer or the focus, which also stop the time, spread them out.
+const fromTop =
+  '[--ui-behind:1] [&>ol]:flex-col-reverse [&>ol:not(:hover,:focus-within)>li:nth-last-child(n+2)]:origin-bottom';
+const stack = [
+  '[&>ol]:relative [&>ol]:flex [&>ol]:flex-col [&>ol]:gap-2.5',
+  '[&>ol>li]:relative [&>ol>li]:transition-[translate,scale,opacity] [&>ol>li]:duration-200 [&>ol>li]:motion-reduce:transition-none',
+  // Between two toasts the pointer does not leave them.
+  "[&>ol>li]:after:absolute [&>ol>li]:after:inset-x-0 [&>ol>li]:after:top-full [&>ol>li]:after:h-2.5 [&>ol>li]:after:content-['']",
+  '[&>ol:not(:hover,:focus-within)>li:nth-last-child(n+2)]:absolute [&>ol:not(:hover,:focus-within)>li:nth-last-child(n+2)]:inset-0 [&>ol:not(:hover,:focus-within)>li:nth-last-child(n+2)]:origin-top [&>ol:not(:hover,:focus-within)>li:nth-last-child(n+2)]:overflow-hidden',
+  '[&>ol:not(:hover,:focus-within)>li:nth-last-child(n+2)>div>*]:opacity-0',
+  '[&>ol:not(:hover,:focus-within)>li:nth-last-child(2)]:scale-95 [&>ol:not(:hover,:focus-within)>li:nth-last-child(2)]:translate-y-[calc(var(--ui-behind)*0.625rem)]',
+  '[&>ol:not(:hover,:focus-within)>li:nth-last-child(n+3)]:scale-90 [&>ol:not(:hover,:focus-within)>li:nth-last-child(n+3)]:translate-y-[calc(var(--ui-behind)*1.25rem)]',
+  '[&>ol:not(:hover,:focus-within)>li:nth-last-child(n+4)]:opacity-0',
+].join(' ');
+
+/** Lets each toast slide from where it was, when the stack spreads out, closes, or loses one. */
+function slide(list: HTMLElement): void {
+  if (typeof ResizeObserver === 'undefined' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const places = new WeakMap<Element, number>();
+  const sizes = new ResizeObserver(() => {
+    const up = getComputedStyle(list).flexDirection === 'column';
+    for (const item of list.children as HTMLCollectionOf<HTMLElement>) {
+      // From the edge of the screen, where the newest stays.
+      const place = item.offsetTop + (up ? item.offsetHeight - list.offsetHeight : 0);
+      const from = (places.get(item) ?? 0) - place;
+      places.set(item, place);
+      if (from) item.animate([{ translate: `0 ${from}px`, offset: 0 }], { duration: 200, easing: 'ease-out' });
+    }
+  });
+  sizes.observe(list);
+  onCleanup(() => sizes.disconnect());
+}
+
 const looks = {
   placement: {
-    'top-start': 'top-4 start-4',
-    top: 'inset-x-0 top-4 mx-auto',
-    'top-end': 'top-4 end-4',
+    'top-start': `top-4 start-4 ${fromTop}`,
+    top: `inset-x-0 top-4 mx-auto ${fromTop}`,
+    'top-end': `top-4 end-4 ${fromTop}`,
     'bottom-start': 'bottom-[max(1rem,env(safe-area-inset-bottom))] start-4',
     bottom: 'inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] mx-auto',
     'bottom-end': 'bottom-[max(1rem,env(safe-area-inset-bottom))] end-4',
@@ -96,7 +131,7 @@ const looks = {
 };
 const toasterClass = variants({
   // Only the toasts take the pointer: what is between them stays usable.
-  base: 'pointer-events-none fixed z-60 w-[calc(100%-2rem)] max-w-sm outline-none [&>ol]:grid [&>ol]:grid-cols-1 [&>ol]:gap-2.5',
+  base: `pointer-events-none fixed z-60 w-[calc(100%-2rem)] max-w-sm outline-none [--ui-behind:-1] ${stack}`,
   variants: looks,
   defaultVariants: { placement: 'bottom-end' },
 });
@@ -113,10 +148,15 @@ export type ToasterProps = Omit<PartProps<'div'>, 'children'> &
 
 /** Where toasts show. Render one, early, near the root of the application. */
 export function Toaster(props: ToasterProps): Renderable {
-  const [own, rest] = splitProps(props, ['toaster', 'label', 'labels', 'placement', 'class', 'children']);
+  const [own, rest] = splitProps(props, ['toaster', 'label', 'labels', 'placement', 'class', 'children', 'ref']);
+  let region!: HTMLElement;
+  effect(() => slide(region.firstElementChild as HTMLElement));
   return (
     <Primitive.Viewport
       {...rest}
+      ref={mergeRefs<HTMLElement>(own.ref as never, (el) => {
+        region = el;
+      })}
       toaster={own.toaster as never}
       label={own.label ?? 'Notifications'}
       class={toasterClass({ placement: own.placement, class: own.class })}

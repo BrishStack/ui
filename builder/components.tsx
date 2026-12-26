@@ -56,7 +56,7 @@ function Item(props: { name: string; hidden: boolean }): Renderable {
       <div
         role="group"
         aria-labelledby={id}
-        class={`flex flex-1 flex-wrap content-start items-center gap-3 rounded-panel border border-line bg-surface p-4 *:min-w-0 *:max-w-full sm:p-6 ${scrolls.includes(props.name) ? 'overflow-x-auto' : ''}`}
+        class={`flex flex-1 flex-wrap content-start items-center gap-3 rounded-panel border border-line bg-surface p-4 *:min-w-0 [&>:not(.fixed)]:max-w-full sm:p-6 ${scrolls.includes(props.name) ? 'overflow-x-auto' : ''}`}
       >
         <Example />
         {more[props.name]?.()}

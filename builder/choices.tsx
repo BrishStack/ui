@@ -42,7 +42,8 @@ function Swatches(props: {
           <Choices.Item
             value={name}
             aria-label={name}
-            class={`${swatch} text-white dark:text-black`}
+            // Not `dark:`, which asks the device and not the switch.
+            class={`${swatch} text-[light-dark(#fff,#000)]`}
             style={paint(name)}
           >
             <span class={props.main ? 'hidden xl:block' : 'hidden'}>{name}</span>

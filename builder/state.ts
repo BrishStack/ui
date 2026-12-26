@@ -1,8 +1,9 @@
-// What the page knows. The theme, its history and its code in the address; the rest is only for this visit.
+// What the page knows. The theme is in the address, and this browser keeps it with the locks. Undo is only for this visit.
 import { effect, memo, signal } from '@brishstack/js';
 import { createTheme, encodeTheme } from '../src/theme/index.js';
 import { createToaster } from '../src/toast/index.js';
 import { createHistory } from './history.js';
+import { keep, read } from './kept.js';
 import {
   fixed,
   type Key,
@@ -26,7 +27,9 @@ export const tell = (text: string) => setSays(text === says() ? `${text}\u00a0` 
 
 const codeInAddress = () => location.hash.slice(1);
 const opened = codeInAddress() ? readCode(codeInAddress()) : undefined;
-const theme = opened && 'look' in opened ? createHistory(opened.look) : createHistory(made, [start]);
+const left = readCode(read('theme') ?? '');
+const first = opened && 'look' in opened ? opened : left;
+const theme = 'look' in first ? createHistory(first.look) : createHistory(made, [start]);
 
 export const look = theme.now;
 export const { canUndo, canRedo } = theme;
@@ -39,7 +42,19 @@ export const undo = () => theme.undo() && tell(say.undone);
 export const redo = () => theme.redo() && tell(say.redone);
 export const reset = () => change(start, say.wasReset);
 
-export const [locks, setLocks] = signal<Locks>({ color: true });
+const [locks, putLocks] = signal<Locks>(
+  Object.fromEntries((read('locks') ?? 'color').split(',').map((key) => [key, true])),
+);
+export { locks };
+export function setLocks(next: Locks): void {
+  putLocks(next);
+  keep(
+    'locks',
+    Object.keys(next)
+      .filter((key) => next[key as Key])
+      .join(),
+  );
+}
 /** On a narrow screen, the one choice that shows. */
 export const [open, setOpen] = signal<Key>('color');
 export const shuffle = () => change(shuffledFrom(look(), locks()), say.shuffled);
@@ -61,7 +76,14 @@ export function fixAll(): void {
 export const complain = (toast: { title: string; description?: string }) =>
   toaster.add({ ...toast, variant: 'danger', duration: 12_000 });
 
-const pace = createPace(() => history.replaceState(history.state, '', `#${code()}`));
+/** The theme the page came with. It may be somebody else's: it is kept only once a person changes it. */
+let untouched: string | undefined = code();
+const pace = createPace(() => {
+  history.replaceState(history.state, '', `#${code()}`);
+  if (code() === untouched) return;
+  untouched = undefined;
+  keep('theme', code());
+});
 
 /** Keeps the code in the address, and takes the theme of an address that a person opens, edits or goes back to. */
 export function followAddress(): void {
@@ -79,8 +101,10 @@ export function followAddress(): void {
     pace.drop();
     const found = codeInAddress() ? readCode(codeInAddress()) : undefined;
     if (!found) pace.changed();
-    else if ('look' in found) change(found.look);
-    else complain(say.wrong[found.wrong]);
+    else if ('look' in found) {
+      untouched = encodeTheme(optionsOf(found.look));
+      change(found.look);
+    } else complain(say.wrong[found.wrong]);
   });
 }
 

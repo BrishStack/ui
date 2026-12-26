@@ -8,6 +8,7 @@ import { RadioGroup } from '../../src/radio-group/index.js';
 import { SegmentedControl } from '../../src/segmented-control/index.js';
 import { Stepper } from '../../src/stepper/index.js';
 import { Switch } from '../../src/switch/index.js';
+import { Tabs } from '../../src/tabs/index.js';
 import { createTheme } from '../../src/theme/index.js';
 import { Toolbar } from '../../src/toolbar/index.js';
 import { $, mount, settled, style } from './setup.js';
@@ -72,6 +73,7 @@ test('The corner that points is never rounder than the other corners, whatever t
     [5, 5],
     [16, 16],
     [24, 20],
+    [24, 24],
     [0, 0],
     [16, 12, 4],
     [10, 2, 0],
@@ -83,7 +85,7 @@ test('The corner that points is never rounder than the other corners, whatever t
       document.documentElement.style.setProperty(`--radius-${name}`, value as string);
     for (const [name, selector] of Object.entries(parts)) {
       const { borderEndEndRadius: points, borderStartStartRadius: rest } = style($(selector));
-      const wanted = Math.min(corner, Number.parseFloat(rest));
+      const wanted = corner < radius ? Math.min(corner, Number.parseFloat(rest)) : Number.parseFloat(rest);
       expect(Number.parseFloat(points), `${name}, ${theme}`).toBeCloseTo(wanted);
     }
     const all = panelRadius ?? Math.round(radius * 1.4);
@@ -91,7 +93,7 @@ test('The corner that points is never rounder than the other corners, whatever t
       const look = style($(placement === 'menu' ? '[data-menu]' : `[data-placement=${placement}]`));
       for (const side of new Set(Object.values(nearest)))
         expect(Number.parseFloat(look[side]), `${placement} ${side}, ${theme}`).toBeCloseTo(
-          side === points ? Math.min(corner, all) : all,
+          side === points && corner < radius ? Math.min(corner, all) : all,
         );
     }
   }
@@ -150,5 +152,28 @@ test('Round parts follow the corner of the theme, and are all round when every c
       expect(rest, theme).toBeCloseTo(half, 0);
       expect(points, theme).toBeCloseTo(corner >= radius ? half : Math.min(corner, half), 0);
     }
+  }
+});
+
+test('Only the lower end corner of the open Tab follows the corner of the theme', () => {
+  mount(() => (
+    <Tabs.Root defaultValue="a">
+      <Tabs.List aria-label="Tea">
+        <Tabs.Trigger value="a">Details</Tabs.Trigger>
+      </Tabs.List>
+      <Tabs.Content value="a">Mint</Tabs.Content>
+    </Tabs.Root>
+  ));
+  for (const [radius, corner] of [
+    [10, 2],
+    [16, 7],
+    [24, 24],
+    [10, 0],
+  ] as const) {
+    for (const [, name, value] of createTheme({ radius, corner }).css.matchAll(/--radius-(\w+): ([^;]+);/g))
+      document.documentElement.style.setProperty(`--radius-${name}`, value as string);
+    const look = style($('[role=tab]'));
+    const corners = [look.borderStartStartRadius, look.borderEndEndRadius, look.borderEndStartRadius];
+    expect(corners.map(Number.parseFloat), `radius ${radius}, corner ${corner}`).toEqual([radius, corner, radius]);
   }
 });

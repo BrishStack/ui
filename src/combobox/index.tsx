@@ -212,7 +212,7 @@ function Item(props: ComboboxItemProps): Renderable {
         textValue={text()}
         class={bx(
           row,
-          'data-highlighted:bg-soft data-highlighted:inset-ring data-highlighted:inset-ring-edge aria-selected:rounded-ee-[min(var(--radius-row),var(--radius-corner))] aria-selected:font-semibold',
+          'data-highlighted:bg-soft data-highlighted:inset-ring data-highlighted:inset-ring-edge aria-selected:rounded-ee-[min(var(--radius-row),calc(var(--radius-corner)_+_max(0px,var(--radius-corner)_-_var(--radius-control)_+_0.01px)*9999))] aria-selected:font-semibold',
           own.class,
         )}
       >

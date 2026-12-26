@@ -62,7 +62,7 @@ function Content(props: PartProps<'div'>): Renderable {
       {...rest}
       ref={mergeRefs<HTMLElement>(own.ref as never, stayOnScreen)}
       class={bx(
-        'absolute start-0 top-full z-50 mt-1.5 grid w-full animate-[ui-fade-in_120ms_ease-out] gap-1 rounded-panel rounded-ss-[min(var(--radius-panel),var(--radius-corner))] border border-line bg-surface p-2 shadow-xl motion-reduce:animate-none! sm:w-max sm:max-w-[calc(100vw-1rem)]',
+        'absolute start-0 top-full z-50 mt-1.5 grid w-full animate-[ui-fade-in_120ms_ease-out] gap-1 rounded-panel rounded-ss-[min(var(--radius-panel),calc(var(--radius-corner)_+_max(0px,var(--radius-corner)_-_var(--radius-control)_+_0.01px)*9999))] border border-line bg-surface p-2 shadow-xl motion-reduce:animate-none! sm:w-max sm:max-w-[calc(100vw-1rem)]',
         own.class,
       )}
     />

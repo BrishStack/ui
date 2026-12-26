@@ -165,7 +165,7 @@ export const say = {
   link: 'Link',
   linkTitle: 'Share it, or keep it for later',
   linkField: 'Link to this theme',
-  linkHelp: 'The whole theme is in the link. We store nothing.',
+  linkHelp: 'The whole theme is in the link. Nothing is sent to us.',
 
   wrong: {
     code: {

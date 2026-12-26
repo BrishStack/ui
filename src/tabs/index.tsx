@@ -33,7 +33,7 @@ function Trigger(props: PartProps<'button'> & { value: string }): Renderable {
     <Primitive.Trigger
       {...props}
       class={bx(
-        'inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-2 rounded-t-control border-b-2 border-transparent px-3.25 text-sm font-[550] text-quiet outline-none hover:text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50 data-[state=active]:rounded-ee-corner data-[state=active]:border-primary data-[state=active]:bg-soft data-[state=active]:text-primary-text [&_svg]:size-4.5',
+        'inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-2 rounded-t-control border-b-2 border-transparent px-3.25 text-sm font-[550] text-quiet outline-none hover:text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50 data-[state=active]:rounded-es-control data-[state=active]:rounded-ee-corner data-[state=active]:border-primary data-[state=active]:bg-soft data-[state=active]:text-primary-text [&_svg]:size-4.5',
         props.class,
       )}
     />

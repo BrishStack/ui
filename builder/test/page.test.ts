@@ -62,7 +62,7 @@ describe.each([
   async function ready() {
     const frame = await page.locator('iframe').elementHandle();
     inside = (await frame?.contentFrame()) as Frame;
-    await inside.getByRole('heading', { level: 2 }).waitFor();
+    await inside.getByRole('heading', { level: 2 }).first().waitFor();
   }
   const button = (name: string | RegExp) => page.getByRole('button', { name, exact: typeof name === 'string' });
   const field = (name: string) => page.getByRole('textbox', { name: new RegExp(`^${name}`) });
@@ -285,6 +285,34 @@ describe.each([
     expect(await inside.evaluate(() => [document.documentElement.dir, 'mark' in window])).toEqual(['rtl', true]);
   });
 
+  test('the whole page goes light and dark, also against the setting of the device', async () => {
+    const scheme = (e: Element) => [getComputedStyle(e).colorScheme, getComputedStyle(e).backgroundColor];
+    for (const [device, other] of [
+      ['light', 'Dark'],
+      ['dark', 'Light'],
+    ] as const) {
+      await open(encodeTheme({}), { colorScheme: device });
+      const tools = page.getByRole('region', { name: 'Your choices' });
+      const [before, fill] = await tools.evaluate(scheme);
+      expect(before).toBe(device);
+      await radio(other).click();
+      await expect.poll(() => tools.evaluate(scheme).then(([now]) => now)).toBe(other.toLowerCase());
+      expect((await tools.evaluate(scheme))[1]).not.toBe(fill);
+      await check('the page in the other mode');
+    }
+  });
+
+  test('a toast in Components is as wide as in an app', async () => {
+    await open(encodeTheme({}));
+    await radio('Components').click();
+    await inside.getByRole('button', { name: 'Send the order' }).click();
+    const toast = inside.getByRole('listitem').filter({ hasText: 'Order sent' });
+    await toast.waitFor();
+    const box = (await toast.boundingBox())!;
+    expect(box.width).toBeLessThanOrEqual(384);
+    expect(box.x + box.width).toBeGreaterThan(1400);
+  });
+
   test('a status colour of your own is moved to be readable, and a note says so', async () => {
     await open(encodeTheme({}));
     await button(/^Warning colour/).click();
@@ -378,6 +406,77 @@ describe.each([
     await page.reload();
     await ready();
     expect(await radio('iris').getAttribute('aria-checked')).toBe('true');
+  });
+
+  /** Leaves, and opens the page as a person does later: without a code, or with one. */
+  async function comeBack(code = '') {
+    await page.goto('about:blank');
+    await page.goto(SITE + (code && `#${code}`));
+    await ready();
+  }
+
+  test('all is as it was left when the page is opened again', async () => {
+    await open('', { colorScheme: 'light' });
+    await radio('jade').click();
+    await type_('Corner', '0.5');
+    await button(/^Keep .*roundness/i).click();
+    await radio('Components').click();
+    await inside.getByText('84 components').waitFor();
+    await radio('Phone').click();
+    await radio('Dark').click();
+    await page.getByRole('combobox', { name: 'Language' }).click();
+    await page.getByRole('option', { name: 'Deutsch' }).click();
+    await comeBack();
+    await inside.getByText('84 components').waitFor();
+    for (const name of ['jade', 'Components', 'Phone', 'Dark'])
+      expect(await radio(name).getAttribute('aria-checked'), name).toBe('true');
+    expect(await field('Corner').inputValue()).toBe('0.5');
+    expect(await button(/^Keep .*roundness/i).getAttribute('aria-pressed')).toBe('true');
+    expect(await page.getByRole('combobox', { name: 'Language' }).textContent()).toContain('Deutsch');
+    expect(await page.evaluate(() => document.documentElement.className)).toContain('dark');
+    // Starting over is a change like any other.
+    await button('Reset').click();
+    await comeBack();
+    expect(await radio('jade').getAttribute('aria-checked')).toBe('false');
+    expect(await field('Corner').inputValue()).not.toBe('0.5');
+  });
+
+  test('a link from somebody else shows its theme, and takes the place of your own only once you change it', async () => {
+    const [plum, iris] = [encodeTheme({ color: 'plum' }), encodeTheme({ color: 'iris' })];
+    await open();
+    await radio('jade').click();
+    await comeBack(plum);
+    expect(await radio('plum').getAttribute('aria-checked')).toBe('true');
+    await page.evaluate((hash) => location.assign(`#${hash}`), iris);
+    await expect.poll(() => radio('iris').getAttribute('aria-checked')).toBe('true');
+    await comeBack();
+    expect(await radio('jade').getAttribute('aria-checked')).toBe('true');
+    await comeBack(plum);
+    await type_('Corner', '0.5');
+    await comeBack();
+    expect(await radio('plum').getAttribute('aria-checked')).toBe('true');
+    expect(await field('Corner').inputValue()).toBe('0.5');
+  });
+
+  test('it works where the browser keeps nothing, or what is kept makes no sense', async () => {
+    await open();
+    await page.evaluate(() => {
+      for (const name of ['theme', 'locks', 'view', 'width', 'lang', 'mode'])
+        localStorage.setItem(`theme-builder-${name}`, 'nonsense');
+    });
+    await comeBack();
+    expect(await radio('Screens').getAttribute('aria-checked')).toBe('true');
+    await page.addInitScript(() =>
+      Object.defineProperty(window, 'localStorage', {
+        get: () => {
+          throw new DOMException('Not allowed', 'SecurityError');
+        },
+      }),
+    );
+    await comeBack();
+    await radio('jade').click();
+    await radio('Dark').click();
+    await expect.poll(() => rule('--color-primary')).toContain('oklch');
   });
 
   test('a reload right after two quick changes, or a slider, keeps them', async () => {

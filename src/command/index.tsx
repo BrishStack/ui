@@ -54,7 +54,7 @@ function Item(props: Parameters<typeof Primitive.Item>[0]): Renderable {
       {...props}
       class={bx(
         row,
-        'scroll-my-1.5 data-highlighted:rounded-ee-[min(var(--radius-row),var(--radius-corner))] data-highlighted:bg-soft',
+        'scroll-my-1.5 data-highlighted:rounded-ee-[min(var(--radius-row),calc(var(--radius-corner)_+_max(0px,var(--radius-corner)_-_var(--radius-control)_+_0.01px)*9999))] data-highlighted:bg-soft',
         props.class,
       )}
     />

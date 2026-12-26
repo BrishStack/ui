@@ -35,9 +35,16 @@ test('Accordion unfolds by height, and folds the other', async () => {
       </Accordion.Item>
     </Accordion.Root>
   ));
+  // Heard, not looked for after the click: on a busy computer it is over by then.
+  const names: string[] = [];
+  const hear = ({ target, animationName }: AnimationEvent) => {
+    // The first unfolds as well, when the page starts.
+    if ((target as Element).textContent === 'two') names.push(animationName);
+  };
+  document.addEventListener('animationstart', hear);
   await userEvent.click(button('Second'));
-  const names = document.getAnimations().map((a) => (a as CSSAnimation).animationName);
-  expect(names).toContain('ui-unfold');
+  await expect.poll(() => names).toContain('ui-unfold');
+  document.removeEventListener('animationstart', hear);
   await settled();
   await expect.poll(() => document.querySelectorAll('[role=region]').length).toBe(1);
   expect(box($('[role=region]')).height).toBeGreaterThan(20);
