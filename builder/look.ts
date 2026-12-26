@@ -7,6 +7,7 @@ import {
   type Theme,
   type ThemeOptions,
 } from '../src/theme/index.js';
+import { clamp, fitScreen, parseColor, toLinear } from '../src/theme/color.js';
 import { fonts } from './fonts.js';
 
 export const statuses = ['danger', 'success', 'warning', 'info'] as const;
@@ -166,4 +167,15 @@ export function shuffledFrom(look: Look, locks: Locks): Look {
     size: locks.size ? look.size : oneOf([34, 38, 42, 46]),
     own: Object.fromEntries(Object.entries({ ...round, ...high }).filter(([, n]) => n !== undefined)),
   };
+}
+
+/** The colour picker knows only hex, and an own colour can be `oklch()`. */
+export function hexOf(color: string): string {
+  const known = parseColor(color);
+  if (!known) return color;
+  const parts = toLinear(fitScreen(known)).map((part) => {
+    const v = clamp(part);
+    return Math.round(255 * (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055));
+  });
+  return `#${parts.map((part) => part.toString(16).padStart(2, '0')).join('')}`;
 }

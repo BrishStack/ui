@@ -1,5 +1,5 @@
 // The page in the frame. It gets all it shows from the page around it, and is not loaded again for a new theme.
-import { For, Show, signal } from '@brishstack/js';
+import { type Component, For, type Renderable, Show, signal } from '@brishstack/js';
 import { ErrorBoundary, lazy, Suspense } from '@brishstack/js/async';
 import { render } from '@brishstack/web';
 import { Spinner } from '../src/spinner/index.js';
@@ -19,6 +19,7 @@ export interface Shown {
 export type PreviewWindow = Window & { show: (next: Shown) => void };
 
 const Components = lazy(() => import('./components.js'));
+const States = lazy(() => import('./states.js'));
 const [lang, setLang] = signal<Lang | undefined>(undefined);
 const [view, setView] = signal<Shown['view']>('screens');
 const style = document.getElementById('theme') as HTMLStyleElement;
@@ -41,27 +42,38 @@ document.addEventListener('click', (event) => {
   if ((event.target as Element).closest('a[href^="#"]')) event.preventDefault();
 });
 
+/** A view that is loaded when it is first shown. */
+function Later(props: { name: 'states' | 'components'; view: Component }): Renderable {
+  const View = props.view;
+  return (
+    <ErrorBoundary
+      fallback={
+        <p lang="en" role="alert">
+          {say.notLoaded(props.name)}
+        </p>
+      }
+    >
+      <Suspense fallback={<Spinner label={say.loading(props.name)} />}>
+        <View />
+      </Suspense>
+    </ErrorBoundary>
+  );
+}
+
 render(
   () => (
     <main class="@container min-h-dvh bg-soft p-4 lg:p-6">
       <h1 lang="en" class="sr-only">
         {say.preview}
       </h1>
-      <Show
-        when={view() === 'components'}
-        fallback={<For each={[lang()].filter((now) => now !== undefined)}>{(now) => <Screens lang={now} />}</For>}
-      >
-        <ErrorBoundary
-          fallback={
-            <p lang="en" role="alert">
-              {say.noComponents}
-            </p>
-          }
-        >
-          <Suspense fallback={<Spinner label={say.loadingComponents} />}>
-            <Components />
-          </Suspense>
-        </ErrorBoundary>
+      <Show when={view() === 'screens'}>
+        <For each={[lang()].filter((now) => now !== undefined)}>{(now) => <Screens lang={now} />}</For>
+      </Show>
+      <Show when={view() === 'states'}>
+        <Later name="states" view={States} />
+      </Show>
+      <Show when={view() === 'components'}>
+        <Later name="components" view={Components} />
       </Show>
     </main>
   ),

@@ -25,7 +25,8 @@ function Root(props: PartProps<'table'>): Renderable {
       // Only a frame that scrolls is a stop on the way, to scroll it by keyboard.
       tabindex={scrolls() ? 0 : undefined}
       class={bx(
-        'w-full min-w-0 overflow-x-auto rounded-panel border border-line bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+        // `relative` keeps what is out of the flow, such as words for screen readers only, inside it.
+        'relative w-full min-w-0 overflow-x-auto rounded-panel border border-line bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
         own.class,
       )}
     >

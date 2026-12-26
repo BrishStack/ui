@@ -94,12 +94,13 @@ export function Screens(props: { lang: Lang }): Renderable {
   const price = [650, 1850, 900, 2400, 1200];
   const people = ['Nadia Rahman', 'Tomás Vega', 'Mei Lin', 'Arif Hossain', 'Lena Vogt'];
   return (
-    <div class="grid grid-cols-1 items-start gap-5 @3xl:grid-cols-[minmax(0,1fr)_18.5rem] @6xl:grid-cols-[minmax(0,1fr)_20rem_17.5rem]">
+    // With large text on a phone, a long word is wider than the screen, as in German: there it may break.
+    <div class="grid grid-cols-1 items-start gap-5 @max-[14rem]:wrap-anywhere @3xl:grid-cols-[minmax(0,1fr)_18.5rem] @6xl:grid-cols-[minmax(0,1fr)_20rem_17.5rem]">
       <div class="grid min-w-0 grid-cols-1 gap-5 @3xl:col-span-2 @6xl:col-span-1">
         <Screen label={t.repairs} class="flex">
           <Sidebar.Root
             aria-label={t.shop}
-            class="hidden w-50 shrink-0 rounded-none border-0 border-e bg-transparent @3xl:flex"
+            class="hidden w-52 shrink-0 rounded-none border-0 border-e bg-transparent @3xl:flex"
           >
             <Sidebar.Header class="font-heading">{t.shop}</Sidebar.Header>
             <Sidebar.Group>

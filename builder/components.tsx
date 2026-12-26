@@ -35,7 +35,7 @@ const more: Record<string, () => Renderable> = {
 };
 
 /** They cannot wrap: on a phone with text twice as large they scroll. Not for all: a menu would be cut off. */
-const scrolls = ['button-group', 'list'];
+const scrolls = ['button-group', 'list', 'color-picker'];
 
 function Item(props: { name: string; hidden: boolean }): Renderable {
   const Example = examples[`../docs/${props.name}.md`] as () => Renderable;

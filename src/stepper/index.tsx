@@ -28,7 +28,7 @@ export function Stepper(props: StepperProps): Renderable {
             aria-current={state(index) === 'now' ? 'step' : undefined}
             class="group flex min-w-0 flex-1 gap-2.75 border-t-3 border-line pt-3 data-[state=done]:border-primary data-[state=now]:border-primary"
           >
-            <span class="grid size-7 shrink-0 place-items-center rounded-[0.875rem] border border-edge font-semibold tabular-nums group-data-[state=done]:border-transparent group-data-[state=done]:bg-soft group-data-[state=done]:text-primary-text group-data-[state=now]:rounded-ee-[min(0.875rem,calc(var(--radius-corner)_+_max(0px,var(--radius-corner)_-_var(--radius-control)_+_0.01px)*999))] group-data-[state=now]:border-primary group-data-[state=now]:bg-primary group-data-[state=now]:text-on-primary">
+            <span class="grid size-7 shrink-0 place-items-center rounded-[0.875rem] border border-edge font-semibold tabular-nums group-data-[state=done]:border-transparent group-data-[state=done]:bg-soft group-data-[state=done]:text-primary-text group-data-[state=now]:rounded-ee-[min(0.875rem,calc(var(--radius-corner)_+_max(0px,var(--radius-corner)_-_var(--radius-control)_+_0.01px)*9999))] group-data-[state=now]:border-primary group-data-[state=now]:bg-primary group-data-[state=now]:text-on-primary">
               <Show when={state(index) === 'done'} fallback={index + 1}>
                 <CheckIcon class="size-4" />
                 <VisuallyHidden>{own.labels?.done ?? 'Done'}</VisuallyHidden>

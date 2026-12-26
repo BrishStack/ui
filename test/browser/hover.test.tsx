@@ -4,6 +4,7 @@ import { userEvent } from 'vitest/browser';
 import { Button } from '../../src/button/index.js';
 import { contrast, createTheme, greyNames, mainNames, type ThemeOptions } from '../../src/theme/index.js';
 import { ThemeScope } from '../../src/theme-scope/index.js';
+import { Toggle } from '../../src/toggle/index.js';
 import { $, mount, settled, style } from './setup.js';
 
 const canvas = document
@@ -107,4 +108,27 @@ test('the main button of the black theme looks as it was approved, on a real hov
     expect(hex(style($('main button')).backgroundColor), `${page} > ${inside}`).toBe(hex(fills[mode]));
     await userEvent.unhover($('main button'));
   }
+});
+
+test('a button with a border shows a hover, and not while it is disabled', async () => {
+  mount(() => (
+    <>
+      <Button>Cancel</Button>
+      <Toggle>Bold</Toggle>
+      <Button disabled>Sold out</Button>
+    </>
+  ));
+  const fill = (name: string) => hex(style(byText(name)).backgroundColor);
+  const byText = (name: string) => [...document.querySelectorAll('main button')].find((e) => e.textContent === name)!;
+  for (const name of ['Cancel', 'Bold']) {
+    const rest = fill(name);
+    await userEvent.hover(byText(name));
+    await settled();
+    expect(contrast(rest, fill(name)), name).toBeGreaterThan(1.05);
+    await userEvent.unhover(byText(name));
+  }
+  const rest = fill('Sold out');
+  await userEvent.hover(byText('Sold out'), { force: true });
+  await settled();
+  expect(fill('Sold out')).toBe(rest);
 });

@@ -61,6 +61,27 @@ test.each([
   expect(document.activeElement).toBe(calendarOf(label));
 });
 
+test('with text twice as large on a phone, the days of a Calendar do not run into each other', async () => {
+  await page.viewport(320, 800);
+  document.documentElement.style.fontSize = '200%';
+  mount(() => (
+    <Calendar locale="bn-BD-u-nu-beng" defaultValue={{ year: 2026, month: 12, day: 29 }} class="max-w-[256px]" />
+  ));
+  await settled();
+  const wide = (e: Element) => {
+    const text = document.createRange();
+    text.selectNodeContents(e);
+    return box(e).width > 0 && text.getBoundingClientRect().width > box(e).width + 1;
+  };
+  expect([...document.querySelectorAll('td button')].filter(wide).map((e) => e.textContent)).toEqual([]);
+  const names = [...document.querySelectorAll('th')];
+  expect(names.filter((e) => e.scrollWidth > e.clientWidth && style(e).overflowX === 'visible')).toEqual([]);
+  // With room, they have the usual size.
+  document.documentElement.style.fontSize = '';
+  await settled();
+  expect(style($('td button')).fontSize).toBe('14px');
+});
+
 test('a range is one bar: round at its ends, straight in between', async () => {
   mount(() => <Advanced />);
   await userEvent.click(calendarOf('Stay'));

@@ -290,3 +290,25 @@ describe('theme.css', () => {
     expect(css).toMatch(/@media \(prefers-color-scheme: dark\) \{\s*:root:where\(:not\(\.light, \.dark\)\) \{/);
   });
 });
+
+it('nothing that stays open gets into the stylesheet, where it would swallow all that follows', () => {
+  for (const font of [
+    'x(',
+    'x)',
+    'Foo [, serif',
+    '([)]',
+    "'x",
+    'x"',
+    `'a" b`,
+    "it's",
+    'a\nb',
+    '"a\n"',
+    "url(a')')",
+    'URL(x)',
+  ])
+    expect(() => createTheme({ font }), font).toThrow('cannot be used');
+  for (const font of [`"it's", serif`, "'Foo (Pro) [1', serif", 'var(--font, "a)")'])
+    expect(createTheme({ font }).css, font).toContain(`--font-sans: ${font};`);
+  const ink = 'color-mix(in oklab, var(--a), rgb(0 0 0 / calc(1 - (0.5))))';
+  expect(createTheme({ values: { light: { ink } } }).css).toContain(`--color-ink: ${ink};`);
+});

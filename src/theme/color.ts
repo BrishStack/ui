@@ -25,7 +25,7 @@ function toOklch([r, g, b]: Rgb): Oklch {
   };
 }
 
-function toLinear({ l: L, c, h }: Oklch): Rgb {
+export function toLinear({ l: L, c, h }: Oklch): Rgb {
   const a = c * Math.cos((h * Math.PI) / 180);
   const b = c * Math.sin((h * Math.PI) / 180);
   const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
@@ -38,7 +38,7 @@ function toLinear({ l: L, c, h }: Oklch): Rgb {
   ];
 }
 
-const clamp = (v: number) => Math.min(1, Math.max(0, v));
+export const clamp = (v: number) => Math.min(1, Math.max(0, v));
 
 /** The colour with only as much of its chroma as a screen (sRGB) can show. */
 export function fitScreen(color: Oklch): Oklch {

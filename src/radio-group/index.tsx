@@ -35,7 +35,7 @@ function Item(props: RadioGroupItemProps): Renderable {
     >
       <span
         aria-hidden="true"
-        class="grid size-5 shrink-0 place-items-center rounded-[0.625rem] border border-edge bg-surface group-data-[state=checked]:rounded-ee-[min(0.625rem,calc(var(--radius-corner)_+_max(0px,var(--radius-corner)_-_var(--radius-control)_+_0.01px)*999))] group-data-[state=checked]:border-primary group-data-[state=checked]:bg-primary"
+        class="grid size-5 shrink-0 place-items-center rounded-[0.625rem] border border-edge bg-surface group-data-[state=checked]:rounded-ee-[min(0.625rem,calc(var(--radius-corner)_+_max(0px,var(--radius-corner)_-_var(--radius-control)_+_0.01px)*9999))] group-data-[state=checked]:border-primary group-data-[state=checked]:bg-primary"
       >
         <Primitive.Indicator class="size-2 rounded-full bg-on-primary forced-colors:border-4" />
       </span>

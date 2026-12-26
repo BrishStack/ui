@@ -9,12 +9,24 @@ import { say } from './words.js';
 
 /** Whether all can be read: what was moved for that, or what is hard to read and a way to mend it. */
 function Readable(): Renderable {
+  let place!: HTMLDivElement;
+  const fix = () => {
+    fixAll();
+    // The button is gone when all is well: the focus goes to what says so.
+    if (!place.contains(document.activeElement)) place.focus();
+  };
   const id = createUniqueId();
   const first = () => problems()[0];
   const more = () => say.more(new Set(problems().map(say.problem)).size - 1);
   return (
     // Room for two lines on a narrow screen, and for the button, so that nothing below moves when it changes.
-    <div class="flex min-h-10 min-w-0 flex-1 basis-80 items-center gap-2.5 text-sm">
+    <div
+      ref={(el: HTMLDivElement) => {
+        place = el;
+      }}
+      tabindex={-1}
+      class="flex min-h-10 min-w-0 flex-1 basis-72 items-center gap-2.5 rounded-control text-sm outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring"
+    >
       <Show
         when={first()}
         fallback={
@@ -35,7 +47,7 @@ function Readable(): Renderable {
               </span>
             </p>
             <Show when={problems().some(({ fix }) => fix)}>
-              <Button size="sm" aria-describedby={id} onClick={fixAll}>
+              <Button size="sm" aria-describedby={id} onClick={fix}>
                 {say.fix}
               </Button>
             </Show>

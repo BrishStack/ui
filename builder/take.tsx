@@ -59,6 +59,9 @@ export function Take(): Renderable {
       <Popover.Content class="w-120 gap-5 p-5" aria-label={say.use}>
         <Way title={say.commandTitle} what={say.command} text={command()}>
           <p class={`${box} break-all`}>{command()}</p>
+          <p class="text-quiet">
+            {say.commandFirst} <code class="font-mono text-ink">npx bsui init --preset {code()}</code>
+          </p>
         </Way>
         <Way title={say.cssTitle} what={say.css} text={css()}>
           {/* biome-ignore lint/a11y/useSemanticElements: the text must stay a pre. It scrolls, so the keyboard must reach it. */}

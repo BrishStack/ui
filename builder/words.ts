@@ -55,7 +55,10 @@ export const say = {
   byName: (label: string) => `${label}, by name`,
   fontPlaceholder: 'Font name',
   backToList: 'Back to the list',
-  badFont: 'This is not a font name.',
+  badFont: {
+    title: 'This is not a font name',
+    description: 'Type a name, such as Open Sans, or a list of names with commas between them.',
+  },
 
   measure: {
     radius: 'Roundness',
@@ -103,7 +106,7 @@ export const say = {
   preview: 'Preview',
   previewFrame: 'Preview of your theme',
   view: 'What the preview shows',
-  views: { screens: 'Screens', components: 'Components' },
+  views: { screens: 'Screens', states: 'States', components: 'Components' },
   width: 'Width of the preview',
   wide: 'Wide',
   phone: 'Phone',
@@ -112,9 +115,25 @@ export const say = {
   light: 'Light',
   dark: 'Dark',
 
-  loadingComponents: 'Loading the components',
-  noComponents:
-    'The components could not be loaded. Check your connection, and load this page again. Your theme stays.',
+  loading: (view: 'states' | 'components') => `Loading the ${view}`,
+  notLoaded: (view: 'states' | 'components') =>
+    `The ${view} could not be loaded. Check your connection, and load this page again. Your theme stays.`,
+
+  part: 'Part',
+  states: {
+    normal: 'Normal',
+    hover: 'Hover',
+    focus: 'Keyboard focus',
+    disabled: 'Disabled',
+    wrong: 'Error',
+    busy: 'Loading',
+    chosen: 'Chosen',
+  },
+  statesHelp:
+    'The parts under Normal are real: point at them, or go to them with the keyboard. The others are pictures.',
+  picture: 'Picture',
+  noState: 'None',
+
   findComponent: 'Find a component',
   found: (count: number) =>
     count ? `${count} ${count === 1 ? 'component' : 'components'}` : 'No component has that name.',
@@ -136,6 +155,7 @@ export const say = {
   notCopied: 'The browser did not allow copying. Select the text and copy it yourself.',
   command: 'Command',
   commandTitle: 'Put it in your project',
+  commandFirst: 'The first time, with no theme of ours there yet:',
   css: 'CSS',
   cssTitle: 'Or save the CSS yourself',
   cssRegion: 'The CSS of this theme',

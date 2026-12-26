@@ -3,6 +3,7 @@ import { googleFonts } from '../../builder/google-fonts.js';
 import { fontFrom, fontLink, fontName, fonts } from '../../builder/fonts.js';
 import {
   fixed,
+  hexOf,
   type Look,
   made,
   optionsOf,
@@ -120,7 +121,8 @@ test('a typed font: a name of the menu, a name, or a whole list', () => {
   expect(fontFrom('Studio 54')).toBe("'Studio 54', sans-serif");
   expect(fontFrom('Georgia, serif')).toBe('Georgia, serif');
   expect(fontFrom('monospace')).toBe('monospace');
-  for (const bad of ['a; b', 'x}', '@y', "it's", 'a\\b']) expect(fontFrom(bad), bad).toBeUndefined();
+  for (const bad of ['a; b', 'x}', '@y', "it's", 'a\\b', 'Foo [, serif', 'x('])
+    expect(fontFrom(bad), bad).toBeUndefined();
   for (const text of ['Studio 54', 'Lora', 'Device', 'Georgia, serif']) expect(fontName(fontFrom(text)!)).toBe(text);
 });
 
@@ -129,4 +131,13 @@ test('the link that loads the fonts has each one once, with the weights it has',
   expect(fontLink('', "'Own', sans-serif")).toBe('');
   expect(fontLink(lora, lora).match(/family=/g)).toHaveLength(1);
   expect(fontLink(lora, lato)).toContain('family=Lato:wght@400;600;700&family=Lora:wght@400..700&display=swap');
+});
+
+test('the colour picker gets every colour as hex', () => {
+  expect(hexOf('#8a3b7a')).toBe('#8a3b7a');
+  expect(hexOf('#fff')).toBe('#ffffff');
+  expect(hexOf('oklch(0% 0 0)')).toBe('#000000');
+  expect(hexOf('oklch(62.8% 0.2577 29.23)')).toBe('#ff0000');
+  // More colourful than a screen can show.
+  expect(hexOf('oklch(60% 0.4 30)')).toMatch(/^#[0-9a-f]{6}$/);
 });

@@ -15,10 +15,12 @@ const days = [
   // A range is one bar: round at its two ends, straight in between. A day runs 1px into the next: side by
   // side, browsers leave a hairline.
   '[&_button:is([data-range=start],[data-range=middle])]:-me-px [&_button:is([data-range=start],[data-range=middle])]:w-[calc(100%+1px)] [&_button[data-range=middle]]:rounded-none [&_button[data-range=middle]]:bg-soft [&_button[data-range=start]]:rounded-e-none [&_button[data-range=end]]:rounded-s-none',
+  // With large text on a small screen: as large as two digits have room for.
+  '[&_button]:text-[length:min(1em,10cqi)]',
   // Narrow, the names of the days are smaller: long ones, as in Arabic, would touch.
   '@max-[16.25rem]:[&_th]:text-xs',
-  // Bangla has one name wider than its column, between two short ones: it may stick out, as much on both sides.
-  '[&_th[abbr=বৃহস্পতিবার]]:overflow-visible [&_th[abbr=বৃহস্পতিবার]]:before:-ms-1 [&_th[abbr=বৃহস্পতিবার]]:after:-me-1',
+  // Bangla has one name wider than its column, between two short ones: it may stick out, as much on both sides, while they fit.
+  '@min-[13rem]:[&_th[abbr=বৃহস্পতিবার]]:overflow-visible @min-[13rem]:[&_th[abbr=বৃহস্পতিবার]]:before:-ms-1 @min-[13rem]:[&_th[abbr=বৃহস্পতিবার]]:after:-me-1',
 ].join(' ');
 
 const arrow = buttonClass({ variant: 'ghost', size: 'sm', class: 'size-8 min-h-0 p-0 rtl:[&>svg]:-scale-x-100' });

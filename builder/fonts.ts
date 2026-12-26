@@ -33,7 +33,7 @@ export function fontFrom(typed: string): string | undefined {
   const known = fonts.find(({ name }) => name.toLowerCase() === text.toLowerCase());
   if (known || !text) return known?.list ?? '';
   // What cannot be in a font list, or a quote that is not closed.
-  if (/[;{}<>\\@()]|\/\*/.test(text) || /["']/.test(text.replace(/'[^'"]*'|"[^'"]*"/g, ''))) return undefined;
+  if (/[;{}<>\\@()[\]]|\/\*/.test(text) || /["']/.test(text.replace(/'[^'"]*'|"[^'"]*"/g, ''))) return undefined;
   return KEYWORD.test(text) || /[,'"]/.test(text) ? text : `'${text}', sans-serif`;
 }
 export const fontName = (list: string) =>

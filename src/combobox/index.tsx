@@ -80,15 +80,17 @@ function Root(props: ComboboxRootProps): Renderable {
   };
   const nothing = () => !entries().some((entry) => matches(entry.text()));
 
-  // A value from outside, at the start or later, shows as its item's text. While the list is open,
-  // the text is what the visitor types.
+  // A value shows as its item's text: one from outside, at the start or later, and one that its owner keeps
+  // while the visitor types or empties the field, as long as its item is there. While the list is open, the text is what the visitor types.
+  const labelOf = (item: string) =>
+    entries()
+      .find((entry) => entry.value === item)
+      ?.text();
   let shown = '';
   effect(() => {
     const now = value();
-    const label = entries()
-      .find((entry) => entry.value === now)
-      ?.text();
-    if (!open() && now !== shown) {
+    const label = labelOf(now);
+    if (!open() && (now !== shown || now !== '')) {
       if (now === '') setText('');
       else if (label !== undefined) setText(label);
       else return;
@@ -119,6 +121,8 @@ function Root(props: ComboboxRootProps): Renderable {
           setText(next);
           setQuery(next);
           own.onInputValueChange?.(next);
+          // Escape empties a closed field, and its owner may keep the value.
+          if (!next) queueMicrotask(() => !open() && setText(labelOf(value()) ?? ''));
         }}
         open={open()}
         onOpenChange={(next) => {

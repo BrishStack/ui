@@ -60,7 +60,7 @@ export function Steps(props: { of: Stepped }): Renderable {
   return (
     <Popover.Root placement="bottom-end">
       <Popover.Trigger
-        class="flex h-7 w-22 min-w-0 cursor-pointer items-center justify-between gap-1 rounded-lg px-1.5 text-quiet -outline-offset-2 hover:bg-soft hover:text-ink focus-visible:outline-2 focus-visible:outline-ring"
+        class="flex h-7 w-24 min-w-0 cursor-pointer items-center justify-between gap-1 rounded-lg px-1.5 text-quiet -outline-offset-2 hover:bg-soft hover:text-ink focus-visible:outline-2 focus-visible:outline-ring"
         aria-label={say.stepsAndParts(say.measure[of], step())}
       >
         <span class="truncate">{step() ?? say.ownStep}</span>
@@ -91,7 +91,14 @@ export function Steps(props: { of: Stepped }): Renderable {
                     size="sm"
                     variant="ghost"
                     aria-label={say.followPart(say.measure[part])}
-                    onClick={() => change(withAmount(look(), part, undefined))}
+                    onClick={(event: MouseEvent) => {
+                      // This button goes: the focus stays with its part.
+                      const slider = (event.currentTarget as Element)
+                        .closest('.grid')
+                        ?.querySelector<HTMLElement>('[role=slider]');
+                      change(withAmount(look(), part, undefined));
+                      slider?.focus();
+                    }}
                   >
                     {say.followAgain}
                   </Button>

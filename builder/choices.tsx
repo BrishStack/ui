@@ -1,14 +1,14 @@
 import { CheckIcon, CloseIcon, LockIcon, PlusIcon, UnlockIcon } from '@brishstack/icons/jsx';
-import { createUniqueId, For, type Renderable, Show, signal } from '@brishstack/js';
+import { createUniqueId, effect, For, type Renderable, Show, signal } from '@brishstack/js';
 import { RadioGroup as Choices } from '@brishstack/primitives/radio-group';
 import { colors } from '@brishstack/css/colors';
-import { Button, ColorPicker, Combobox, IconButton, Input, Popover, SegmentedControl } from '../src/index.js';
+import { Button, ColorPicker, Combobox, IconButton, Input, Popover, SegmentedControl, Tooltip } from '../src/index.js';
 import { type GreyName, greyNames, mainNames } from '../src/theme/index.js';
 import { fontFrom, fontName, fonts, isListed } from './fonts.js';
-import { isName, type Key, type Status, statuses, withColor, withGrey, withStatus } from './look.js';
+import { hexOf, isName, type Key, type Status, statuses, withColor, withGrey, withStatus } from './look.js';
 import { Amount, Steps, Units } from './measure.js';
 import { amounts } from './measures.js';
-import { change, locks, look, open, setLocks, setOpen, tell } from './state.js';
+import { change, complain, locks, look, open, setLocks, setOpen } from './state.js';
 import { say } from './words.js';
 
 const palette = new Map(colors);
@@ -66,7 +66,7 @@ function OwnColor(): Renderable {
       </Popover.Trigger>
       <Popover.Content aria-label={say.anyColor}>
         <ColorPicker
-          defaultValue={own() ? look().color : '#8a3b7a'}
+          defaultValue={own() ? hexOf(look().color) : '#8a3b7a'}
           onValueChange={(color) => change(withColor(look(), color), '', 'color')}
         />
         <p class="text-quiet">{say.moved}</p>
@@ -93,17 +93,19 @@ function Choice(props: { of: Key; name?: string; now: Renderable; children: Rend
           {name}
         </span>
         <div class="min-w-0 truncate text-quiet">{props.now}</div>
-        <button
-          type="button"
-          aria-pressed={locked() ? 'true' : 'false'}
-          aria-label={say.keep(name)}
-          onClick={() => setLocks({ ...locks(), [props.of]: !locked() })}
-          class="ms-auto grid size-7 shrink-0 cursor-pointer place-items-center rounded-lg text-quiet outline-none hover:bg-soft focus-visible:outline-2 focus-visible:outline-ring aria-pressed:rounded-ee-corner aria-pressed:bg-soft aria-pressed:text-ink aria-pressed:inset-ring aria-pressed:inset-ring-edge"
-        >
-          <Show when={locked()} fallback={<UnlockIcon class="size-4" />}>
-            <LockIcon class="size-4" />
-          </Show>
-        </button>
+        <Tooltip.Root placement="top-end">
+          <Tooltip.Trigger
+            aria-pressed={locked() ? 'true' : 'false'}
+            aria-label={say.keep(name)}
+            onClick={() => setLocks({ ...locks(), [props.of]: !locked() })}
+            class="ms-auto grid size-7 shrink-0 cursor-pointer place-items-center rounded-lg text-quiet outline-none hover:bg-soft focus-visible:outline-2 focus-visible:outline-ring aria-pressed:rounded-ee-corner aria-pressed:bg-soft aria-pressed:text-ink aria-pressed:inset-ring aria-pressed:inset-ring-edge"
+          >
+            <Show when={locked()} fallback={<UnlockIcon class="size-4" />}>
+              <LockIcon class="size-4" />
+            </Show>
+          </Tooltip.Trigger>
+          <Tooltip.Content>{say.keep(name)}</Tooltip.Content>
+        </Tooltip.Root>
       </div>
       <div class="flex min-h-10 items-center">{props.children}</div>
     </div>
@@ -120,6 +122,11 @@ function FontChoice(props: { of: 'font' | 'headingFont'; label: string }): Rende
   const set = (list: string) => change({ ...look(), [props.of]: list });
   const [typing, setTyping] = signal(false);
   const [wrong, setWrong] = signal(false);
+  // Undo and Shuffle bring a good one.
+  effect(() => {
+    value();
+    setWrong(false);
+  });
   /** The field that comes takes the focus of the one that goes. */
   const swap = (next: boolean) => {
     setTyping(next);
@@ -134,7 +141,7 @@ function FontChoice(props: { of: 'font' | 'headingFont'; label: string }): Rende
     const field = event.target as HTMLInputElement;
     const list = fontFrom(field.value);
     setWrong(list === undefined);
-    if (list === undefined) return tell(say.badFont);
+    if (list === undefined) return void complain(say.badFont);
     set(list);
     field.value = fontName(list);
   };
@@ -217,7 +224,7 @@ function StatusColor(props: { of: Status }): Renderable {
           class="grid grid-cols-5 gap-2"
         />
         <ColorPicker
-          defaultValue={isName(color()) ? '#c98a00' : color()}
+          defaultValue={isName(color()) ? '#c98a00' : hexOf(color())}
           onValueChange={(next) => change(withStatus(look(), status, next), '', status)}
         />
       </Popover.Content>
@@ -257,7 +264,8 @@ export function Tools(props: { ref: (el: HTMLElement) => void }): Renderable {
               label={say.mainColor}
               value={look().color}
               onChange={(color) => change(withColor(look(), color))}
-              class="grid min-w-0 flex-1 grid-cols-8 gap-1.5 sm:gap-2 lg:grid-cols-16"
+              // Eight in a row, or fewer: with large text on a phone they would be too thin to press.
+              class="grid min-w-0 flex-1 grid-cols-[repeat(auto-fill,minmax(max(24px,calc((100%-3.6rem)/8)),1fr))] gap-1.5 sm:gap-2 lg:grid-cols-16"
             />
             <OwnColor />
           </div>
@@ -302,7 +310,7 @@ export function Tools(props: { ref: (el: HTMLElement) => void }): Renderable {
           <Choice of="radius" now={<Steps of="radius" />}>
             <Amount of="radius" />
           </Choice>
-          <Choice of="corner" now={look().corner >= look().radius ? say.round : look().unit}>
+          <Choice of="corner" now={look().radius > 0 && look().corner >= look().radius ? say.round : look().unit}>
             <Amount of="corner" />
           </Choice>
           <Choice of="size" now={<Steps of="size" />}>

@@ -247,9 +247,16 @@ const hovers = (values: ThemeValues) =>
     return [`--btn-${role}-hover`, `color-mix(in oklab, var(--color-${role}) ${mixed})`];
   });
 
-/** Values are written into a stylesheet, so nothing that could end the declaration gets in. */
+/** Values are written into a stylesheet, so nothing gets in that could end the declaration, or that stays open. */
 function safe(value: string, name: string): string {
-  if (typeof value !== 'string' || !value.trim() || /[;{}<>\\@]|\/\*/.test(value))
+  let open = String(value).replace(/'[^']*'|"[^"]*"/g, '');
+  for (let before = ''; before !== open; ) [before, open] = [open, open.replace(/\([^()[\]]*\)|\[[^()[\]]*\]/g, '')];
+  if (
+    typeof value !== 'string' ||
+    !value.trim() ||
+    /[;{}<>\\@\n\r\f]|\/\*|url\(/i.test(value) ||
+    /[()[\]'"]/.test(open)
+  )
     fail(`"${value}" cannot be used for ${name}.`);
   return value.trim();
 }

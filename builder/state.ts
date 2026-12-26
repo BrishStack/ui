@@ -15,6 +15,7 @@ import {
   shuffledFrom,
   start,
 } from './look.js';
+import { createPace } from './pace.js';
 import { say } from './words.js';
 
 export const toaster = createToaster();
@@ -60,36 +61,24 @@ export function fixAll(): void {
 export const complain = (toast: { title: string; description?: string }) =>
   toaster.add({ ...toast, variant: 'danger', duration: 12_000 });
 
+const pace = createPace(() => history.replaceState(history.state, '', `#${code()}`));
+
 /** Keeps the code in the address, and takes the theme of an address that a person opens, edits or goes back to. */
 export function followAddress(): void {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  let last = Number.NEGATIVE_INFINITY;
-  const cancel = () => {
-    clearTimeout(timer);
-    timer = undefined;
-  };
-  const write = () => {
-    cancel();
-    last = performance.now();
-    history.replaceState(history.state, '', `#${code()}`);
-  };
   // A wrong one stays in the address, to be corrected, until something changes.
   let wrong = opened && 'wrong' in opened ? opened.wrong : undefined;
   if (wrong) complain(say.wrong[wrong]);
   effect(() => {
     code();
-    cancel();
-    // Safari allows 100 in 30 seconds, and a slider makes more.
-    const wait = last + 400 - performance.now();
     if (wrong) wrong = undefined;
-    else if (wait > 0) timer = setTimeout(write, wait);
-    else write();
+    else pace.changed();
   });
-  addEventListener('pagehide', () => timer && write());
+  addEventListener('pagehide', pace.now);
+  document.addEventListener('visibilitychange', () => document.hidden && pace.now());
   addEventListener('hashchange', () => {
-    cancel();
+    pace.drop();
     const found = codeInAddress() ? readCode(codeInAddress()) : undefined;
-    if (!found) write();
+    if (!found) pace.changed();
     else if ('look' in found) change(found.look);
     else complain(say.wrong[found.wrong]);
   });
@@ -97,7 +86,15 @@ export function followAddress(): void {
 
 /** One press of a key or a button is one step to undo. */
 export function followPresses(): void {
-  addEventListener('pointerdown', theme.press, true);
-  addEventListener('keydown', (event) => event.repeat || theme.press(), true);
-  for (const end of ['pointerup', 'pointercancel', 'keyup']) addEventListener(end, theme.release, true);
+  const press = () => {
+    theme.press();
+    pace.hold(true);
+  };
+  const release = () => {
+    theme.release();
+    pace.hold(false);
+  };
+  addEventListener('pointerdown', press, true);
+  addEventListener('keydown', (event) => event.repeat || press(), true);
+  for (const end of ['pointerup', 'pointercancel', 'keyup']) addEventListener(end, release, true);
 }

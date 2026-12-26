@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { Display } from '../../docs/sample/display.js';
+import { VisuallyHidden } from '@brishstack/primitives/visually-hidden';
 import { Accordion, Avatar, NavigationMenu, Pagination, Splitter, Table, TreeView } from '../../src/index.js';
 import { $, accessible, mount, noSidewaysScroll, settled, style } from './setup.js';
 
@@ -79,6 +80,24 @@ test.each([
     await accessible();
   },
 );
+
+test('hidden words in a wide Table do not make the page wider', async () => {
+  await page.viewport(320, 600);
+  mount(() => (
+    <Table.Root aria-label="Orders">
+      <Table.Body>
+        <Table.Row>
+          <Table.Cell class="min-w-200">Sencha</Table.Cell>
+          <Table.Cell>
+            <VisuallyHidden>Sent</VisuallyHidden>
+          </Table.Cell>
+        </Table.Row>
+      </Table.Body>
+    </Table.Root>
+  ));
+  await settled();
+  expect(document.documentElement.scrollWidth).toBe(320);
+});
 
 test('a wide Table scrolls in its frame, by keyboard too, and a narrow one is no tab stop', async () => {
   await page.viewport(320, 700);

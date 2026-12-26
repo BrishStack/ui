@@ -227,6 +227,8 @@ it.each([
   ['a value that is none', crafted({ light: { constructor: '#fff' } }), /no theme value/],
   ['a value that ends the rule', crafted({ light: { ink: '#fff;} body{display:none' } }), /cannot be used/],
   ['a font that ends the rule', crafted({ font: 'x*/ @import "y"' }, headOf('black', [255, 0])), /cannot be used/],
+  ['a font with an open bracket', crafted({ font: 'x(' }, headOf('black', [255, 0])), /cannot be used/],
+  ['a value with an open bracket', crafted({ light: { ink: 'red(' } }), /cannot be used/],
 ])('refuses %s', (_, text, message) => {
   expect(() => decodeTheme(text)).toThrow(message);
 });

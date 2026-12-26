@@ -143,6 +143,13 @@ describe.each([
       const at = `${width}px at ${text}%`;
       await check(at);
       if (width >= 1024) continue;
+      const thin = await page
+        .getByRole('radiogroup', { name: 'Main colour' })
+        .getByRole('radio')
+        .evaluateAll((all) =>
+          all.filter((e) => e.getBoundingClientRect().width < 24).map((e) => e.getAttribute('aria-label')),
+        );
+      expect(thin, at).toEqual([]);
       for (const name of ['Grey', 'Status', 'Text', 'Headings', 'Roundness', 'Corner', 'Size', 'Colour']) {
         await page.getByRole('radiogroup', { name: 'What to change' }).getByRole('radio', { name }).click();
         await check(`${at}, ${name}`);
@@ -177,6 +184,66 @@ describe.each([
     } finally {
       await browser.close();
       browser = usual;
+    }
+  });
+
+  /** What is cut off, or lies outside of its box, in the preview: a control or a text wider than the room for it. */
+  const cut = () =>
+    inside.evaluate(() => {
+      const found: string[] = [];
+      const name = (e: Element) => `${e.localName} ${e.textContent?.trim().slice(0, 24)}`;
+      for (const e of document.querySelectorAll<HTMLElement>('button, a, h2, h3, p, label, th, td, [role=option]')) {
+        const box = e.getBoundingClientRect();
+        if (box.width < 2 || !e.clientWidth || !e.textContent?.trim() || e.closest('.sr-only, .truncate')) continue;
+        // Room to scroll is no fault.
+        let around = e.parentElement;
+        while (around && !['auto', 'scroll'].includes(getComputedStyle(around).overflowX))
+          around = around.parentElement;
+        if (!around && (box.left < -1 || box.right > document.documentElement.clientWidth + 1))
+          found.push(`${name(e)} is outside`);
+        // The names of the days are cut on purpose, and are whole for a screen reader.
+        if (e.matches('button, a, [role=option]') && e.scrollWidth > e.clientWidth + 1 && !e.querySelector('.truncate'))
+          found.push(`${name(e)} is wider than its box`);
+        if (e.matches('button') && e.scrollHeight > e.clientHeight + 1) found.push(`${name(e)} is higher than its box`);
+      }
+      return found;
+    });
+
+  test.each([
+    ['square and compact, in px', { radius: 0, corner: 0, size: 32, unit: 'px' }],
+    ['full and roomy, in rem', { radius: 24, corner: 24, size: 44, unit: 'rem' }],
+    ['full and roomy, in em', { radius: 24, corner: 2, size: 44, unit: 'em' }],
+    [
+      'a wide font',
+      { radius: 16, corner: 3, font: "'Montserrat', sans-serif", headingFont: "'Playfair Display', serif" },
+    ],
+  ] as const)('every view holds in every language, small and with large text: %s', async (_, options) => {
+    await open(encodeTheme(options));
+    for (const [width, text] of [
+      [320, 100],
+      [320, 200],
+      [1440, 100],
+    ] as const) {
+      await page.setViewportSize({ width, height: 800 });
+      for (const place of [page.mainFrame(), inside])
+        await place.evaluate((size) => document.documentElement.style.setProperty('font-size', size), `${text}%`);
+      for (const lang of ['বাংলা', 'العربية', 'Deutsch', 'English']) {
+        await page.getByRole('combobox', { name: 'Language of the preview' }).click();
+        await page.getByRole('option', { name: lang }).click();
+        for (const view of ['Screens', 'States', 'Components']) {
+          await radio(view).click();
+          await inside
+            .locator({ Screens: 'h3', States: 'thead', Components: '.finder' }[view] ?? '')
+            .first()
+            .waitFor();
+          await frames();
+          const at = `${view}, ${lang}, ${width}px at ${text}%`;
+          const wide = await inside.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+          // One long word in a row of a list has no room there at 320 px with text twice as large.
+          const inBoxes = view === 'Components' && text === 200 ? [] : await cut();
+          expect([wide, ...inBoxes], at).toEqual([0]);
+        }
+      }
     }
   });
 
@@ -313,6 +380,56 @@ describe.each([
     expect(await radio('iris').getAttribute('aria-checked')).toBe('true');
   });
 
+  test('a reload right after two quick changes, or a slider, keeps them', async () => {
+    await open(encodeTheme({}));
+    await radio('jade').click();
+    await radio('iris').click();
+    await page.reload();
+    await ready();
+    expect(await radio('iris').getAttribute('aria-checked')).toBe('true');
+
+    await page.getByRole('slider', { name: 'Roundness' }).focus();
+    for (let i = 0; i < 8; i++) await page.keyboard.down('ArrowRight');
+    await page.keyboard.up('ArrowRight');
+    const now = await field('Roundness').inputValue();
+    expect(now).not.toBe('0.625');
+    await page.reload();
+    await ready();
+    expect(await field('Roundness').inputValue()).toBe(now);
+  });
+
+  test('a page that is left while a slider still moves has the last theme when a person comes back', async () => {
+    await open(encodeTheme({}));
+    await page.getByRole('slider', { name: 'Roundness' }).focus();
+    for (let i = 0; i < 4; i++) await page.keyboard.down('ArrowRight');
+    const now = await field('Roundness').inputValue();
+    await page.goto(`${SITE}preview.html`);
+    await page.goBack();
+    await ready();
+    expect(await field('Roundness').inputValue()).toBe(now);
+  });
+
+  test('a slider that moves for long does not write the address each time', async () => {
+    await open(encodeTheme({}));
+    await page.evaluate(() => {
+      const real = history.replaceState.bind(history);
+      Object.assign(window, { written: 0 });
+      history.replaceState = (...args) => {
+        (window as unknown as { written: number }).written++;
+        real(...args);
+      };
+    });
+    const slider = page.getByRole('slider', { name: 'Roundness' });
+    await slider.focus();
+    const from = Date.now();
+    for (let i = 0; i < 90; i++) await page.keyboard.down(i % 30 < 15 ? 'ArrowRight' : 'ArrowLeft');
+    await page.keyboard.up('ArrowLeft');
+    const most = (Date.now() - from) / 400 + 3;
+    const written = await page.evaluate(() => (window as unknown as { written: number }).written);
+    expect(written).toBeGreaterThan(0);
+    expect(written).toBeLessThanOrEqual(most);
+  });
+
   test('an address that is opened, edited, wrong, or gone back to', async () => {
     const [jade, plum] = [encodeTheme({ color: 'jade' }), encodeTheme({ color: 'plum', unit: 'px' })];
     await open(jade);
@@ -392,11 +509,28 @@ describe.each([
     await own.fill('a; } b');
     await own.press('Enter');
     expect(await own.getAttribute('aria-invalid')).toBe('true');
+    await page.getByRole('alert').filter({ hasText: 'This is not a font name' }).waitFor();
     await codeIs({ font: "'Studio 54', sans-serif" });
     await button('Back to the list').click();
     await expect.poll(() => fonts.inputValue()).toBe('Device');
     expect(await fonts.evaluate((e) => e === document.activeElement)).toBe(true);
     await codeIs({});
+  });
+
+  test('the field says the font of the theme again after a search that chose nothing', async () => {
+    await open(encodeTheme({ font: "'Lato', sans-serif" }));
+    const fonts = page.getByRole('combobox', { name: 'Text font' });
+    await expect.poll(() => fonts.inputValue()).toBe('Lato');
+    await fonts.fill('zz');
+    await page.keyboard.press('Tab');
+    await expect.poll(() => fonts.inputValue()).toBe('Lato');
+    await codeIs({ font: "'Lato', sans-serif" });
+  });
+
+  test('an own colour in oklch opens in the picker as it is', async () => {
+    await open(encodeTheme({ color: 'oklch(62.8% 0.2577 29.23)' }));
+    await button('Any colour').click();
+    await expect.poll(() => page.getByRole('dialog').locator('input').first().inputValue()).toMatch(/^#ff0000$/i);
   });
 
   test('taking the theme along', async () => {
@@ -582,7 +716,7 @@ describe.each([
       await page.keyboard.press(tab);
       stops.push(await active());
     }
-    for (const name of ['Shuffle', 'rem', 'Use this theme', 'black', 'Any colour', 'ash', 'Text font', 'Roundness'])
+    for (const name of ['Undo', 'rem', 'Use this theme', 'black', 'Any colour', 'ash', 'Text font', 'Roundness'])
       expect(stops, stops.join(' > ')).toContain(name);
     expect(stops).toContain('Light');
     // From the last tool into the preview, and back out of it.
@@ -598,6 +732,327 @@ describe.each([
     await page.getByRole('radio', { name: 'black' }).focus();
     await page.keyboard.press('ArrowRight');
     await codeIs({ color: 'chili' });
+  });
+
+  test('the keyboard keeps its place when a button has done its work, and icons say what they do', async () => {
+    await open(encodeTheme({ color: 'plum', panelRadius: 4, values: { light: { 'warning-text': '#c98a00' } } }));
+    const active = () =>
+      page.evaluate(() => document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.textContent);
+    await radio('jade').click();
+    const undo = button('Undo');
+    await undo.focus();
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Enter');
+    expect([await active(), await undo.getAttribute('aria-disabled')]).toEqual(['Undo', 'true']);
+    await page.keyboard.press('ArrowRight');
+    expect(await active()).toBe('Redo');
+    await page.getByRole('tooltip').filter({ hasText: 'Redo' }).waitFor();
+    await page.keyboard.press('Enter');
+    expect(await radio('jade').getAttribute('aria-checked')).toBe('true');
+
+    await button('Fix').focus();
+    await page.keyboard.press('Enter');
+    await expect.poll(active).toBe('Everything is easy to read, in light and dark.');
+
+    await button(/^Roundness: /).click();
+    await button('Cards, dialogs and menus: follow again').focus();
+    await page.keyboard.press('Enter');
+    await expect.poll(active).toBe('Cards, dialogs and menus');
+    await page.keyboard.press('Escape');
+
+    await button('Keep grey when shuffling').hover();
+    await page.getByRole('tooltip').filter({ hasText: 'Keep grey when shuffling' }).waitFor();
+  });
+
+  test('a corner without roundness is not called round', async () => {
+    await open(encodeTheme({ radius: 0, corner: 0 }));
+    const now = page.getByRole('group', { name: 'Corner', exact: true });
+    expect(await now.getByText('rem', { exact: true }).count()).toBe(1);
+    await type_('Roundness', '1');
+    await type_('Corner', '1');
+    await now.getByText('round', { exact: true }).waitFor();
+  });
+
+  test('at 1024 px the tools of the preview are on one line', async () => {
+    await open('', { viewport: { width: 1024, height: 768 } });
+    const top = (name: string) => radio(name).evaluate((e) => e.parentElement?.getBoundingClientRect().top);
+    expect(await top('Light')).toBe(await top('Screens'));
+  });
+
+  describe('the view of all states', () => {
+    const table = () => inside.getByRole('table', { name: 'States' });
+    const script = /\/states-[^/]*\.js$/;
+    async function openStates(options: BrowserContextOptions = {}, code = encodeTheme({})) {
+      await open(code, options);
+      await radio('States').click();
+      await table().waitFor();
+    }
+    /** All that one sees of a part and what is in it. Not where it is, nor that it is only a picture. */
+    const styleOf = (e: Element) =>
+      [e, ...e.querySelectorAll('*')].flatMap((e, at) =>
+        ['', '::before', '::after'].flatMap((pseudo) => {
+          const style = getComputedStyle(e, pseudo);
+          return [...style]
+            .filter((name) => !/interactivity|inert|user-|origin/.test(name))
+            .map((name) => `${at} ${e.tagName}${pseudo} ${name}: ${style.getPropertyValue(name)}`);
+        }),
+      );
+    /** The example of a part in a column, by the name of the part. */
+    const cell = (row: string, column: string) =>
+      table()
+        .getByRole('row')
+        .filter({ has: inside.getByRole('rowheader', { name: row, exact: true }) })
+        .locator('> td')
+        .nth(['Normal', 'Hover', 'Keyboard focus', 'Disabled', 'Error', 'Loading', 'Chosen'].indexOf(column));
+    const drawn = (row: string, column: string) => cell(row, column).locator('[data-look]');
+    const rowNames = () => table().getByRole('rowheader').allTextContents();
+    const settle = async () => {
+      await frames();
+      await inside.evaluate(() =>
+        Promise.allSettled(
+          document
+            .getAnimations()
+            .filter((a) => a.effect?.getComputedTiming().endTime !== Infinity)
+            .map((a) => a.finished),
+        ),
+      );
+    };
+
+    test('it comes when it is asked for, between Screens and Components, and changes nothing else', async () => {
+      await open(encodeTheme({}));
+      const views = page.getByRole('radiogroup', { name: 'What the preview shows' }).getByRole('radio');
+      expect(await views.allTextContents()).toEqual(['Screens', 'States', 'Components']);
+      expect(asked.filter((url) => script.test(url))).toEqual([]);
+      const now = await code();
+      await radio('States').click();
+      await table().waitFor();
+      expect(asked.filter((url) => script.test(url))).toHaveLength(1);
+      expect(asked.filter((url) => /\/components-[^/]*\.js$/.test(url))).toEqual([]);
+      expect(await table().getByRole('columnheader').allTextContents()).toEqual([
+        ...['Part', 'Normal', 'Hover', 'Keyboard focus', 'Disabled', 'Error', 'Loading', 'Chosen'],
+      ]);
+      expect((await rowNames()).length).toBeGreaterThan(14);
+      expect(await code()).toBe(now);
+      expect(await button('Undo').isDisabled()).toBe(true);
+      await radio('Screens').click();
+      await inside.getByRole('table', { name: 'Repairs' }).waitFor();
+      expect(await table().count()).toBe(0);
+    });
+
+    test.each(['light', 'dark'] as const)('a drawn hover is what a real one looks like, in %s', async (colorScheme) => {
+      await openStates({ colorScheme }, encodeTheme({ color: 'jade' }));
+      let seen = 0;
+      for (const row of await rowNames()) {
+        if (!(await drawn(row, 'Hover').count())) continue;
+        const part = await drawn(row, 'Hover').evaluate((e) => {
+          const date = e.getAttribute('data-date');
+          return date ? `[data-date="${date}"]` : e.getAttribute('role') === 'option' ? '[role=option]' : e.localName;
+        });
+        const real = cell(row, 'Normal').locator(part).first();
+        await real.scrollIntoViewIfNeeded();
+        await page.mouse.move(2, 2);
+        await settle();
+        const before = await real.evaluate(styleOf);
+        await real.hover();
+        await settle();
+        const after = await real.evaluate(styleOf);
+        expect(after, `${row} changes`).not.toEqual(before);
+        expect(await drawn(row, 'Hover').evaluate(styleOf), row).toEqual(after);
+        seen++;
+      }
+      expect(seen).toBe(13);
+    });
+
+    test('a drawn focus is what a real one looks like, and only the normal parts can be reached', async () => {
+      await openStates();
+      const tab = engine === 'webkit' ? 'Alt+Tab' : 'Tab';
+      await inside.evaluate(() => {
+        document.body.tabIndex = -1;
+        document.body.focus();
+      });
+      const names = await rowNames();
+      const seen = new Set<string>();
+      for (let i = 0; i < names.length * 2 && seen.size < names.length; i++) {
+        await page.keyboard.press(tab);
+        const at = () =>
+          inside.evaluate(() => {
+            const e = document.activeElement as HTMLElement;
+            const row = e.closest('tr:has(> [scope=row])');
+            const cell = [...(row?.children ?? [])].find((part) => part.contains(e)) as
+              | HTMLTableCellElement
+              | undefined;
+            return [row?.querySelector('th')?.textContent ?? '', cell?.cellIndex, e.getAttribute('role')];
+          });
+        const [row, column, role] = (await at()) as [string, number, string];
+        // The frame of the table, when it scrolls, and the text under the tabs.
+        if (!row || role === 'tabpanel') continue;
+        expect(column, row).toBe(1);
+        // They start on the one that is chosen. The keyboard chooses the other.
+        if (row === 'Tabs' || row === 'SegmentedControl') await page.keyboard.press('ArrowLeft');
+        await settle();
+        const real = await inside.locator('*:focus').evaluate(styleOf);
+        expect(await drawn(row, 'Keyboard focus').evaluate(styleOf), row).toEqual(real);
+        seen.add(row);
+      }
+      expect([...seen]).toEqual(names);
+    });
+
+    test('every other state is there, and what does not exist is said', async () => {
+      await openStates();
+      expect(await cell('Button, primary', 'Loading').locator('[aria-busy=true]').count()).toBe(1);
+      expect(await cell('Button, primary', 'Disabled').locator('button:disabled').count()).toBe(1);
+      for (const name of ['Input', 'Textarea', 'Select', 'Checkbox'])
+        expect(await cell(name, 'Error').locator('[aria-invalid=true]').count(), name).toBe(1);
+      const boxes = cell('Checkbox', 'Chosen').locator('button');
+      expect(await boxes.evaluateAll((all) => all.map((e) => e.getAttribute('aria-checked')))).toEqual([
+        'true',
+        'mixed',
+      ]);
+      expect(await cell('Calendar, a day', 'Chosen').locator('button[data-selected]:visible').count()).toBe(1);
+      expect(await cell('Input', 'Hover').textContent()).toBe('–None');
+      // Each state that is drawn looks different from the normal one: no column promises what is not there.
+      const same = await table()
+        .locator('tbody tr')
+        .evaluateAll((all) =>
+          all.flatMap((row) => {
+            const html = (at: number) => row.querySelector(`td:nth-of-type(${at}) [inert]`)?.innerHTML;
+            return [4, 5, 6, 7]
+              .filter((at) => html(at) && html(at) === html(2))
+              .map((at) => `${row.textContent} ${at}`);
+          }),
+        );
+      expect(same).toEqual([]);
+      // Pictures say nothing more: a screen reader finds only the normal ones.
+      const read = await table()
+        .locator('tbody :is(button, input, textarea, a, [role=slider], [role=option], [role=tab])')
+        .evaluateAll((all) => all.filter((e) => !e.closest('[inert]')).map((e) => e.closest('tr > td:nth-child(2)')));
+      expect(read.length).toBeGreaterThan(20);
+      expect(read).not.toContain(null);
+      expect(await cell('Button, danger', 'Hover').textContent()).toContain('Picture');
+    });
+
+    test('no part has a look of its own while it is pressed, so there is no column for it', async () => {
+      await openStates();
+      const pressed = await inside.evaluate(() => {
+        const found: string[] = [];
+        const walk = (rules: CSSRuleList) => {
+          for (const rule of rules) {
+            if (rule instanceof CSSStyleRule && /(?<!\\):active\b/.test(rule.selectorText))
+              found.push(...[...rule.style].filter((name) => name !== 'cursor'));
+            if ('cssRules' in rule) walk(rule.cssRules as CSSRuleList);
+          }
+        };
+        for (const sheet of document.styleSheets) walk(sheet.cssRules);
+        return found;
+      });
+      expect(pressed).toEqual([]);
+    });
+
+    test('the normal parts can be used, and the theme reaches all while it shows', async () => {
+      await openStates();
+      await cell('Switch', 'Normal').getByRole('switch').click();
+      await cell('Select', 'Normal').getByRole('combobox').click();
+      await inside.getByRole('option', { name: 'Small' }).click();
+      expect(await cell('Select', 'Normal').getByRole('combobox').textContent()).toContain('Small');
+      await cell('Link', 'Normal').getByRole('link').click();
+      await type_('Roundness', '20px');
+      await radio('Dark').click();
+      const style = (at: string) =>
+        cell('Button, primary', at)
+          .locator('button')
+          .evaluate((e) => [getComputedStyle(e).borderTopLeftRadius, getComputedStyle(e).colorScheme]);
+      expect(await style('Hover')).toEqual(['20px', 'dark']);
+      expect(await cell('Switch', 'Normal').getByRole('switch').getAttribute('aria-checked')).toBe('true');
+    });
+
+    test.skipIf(engine === 'firefox')('a phone, which has no hover, shows the drawn one', async () => {
+      await openStates({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+      expect(await inside.evaluate(() => matchMedia('(hover: hover)').matches)).toBe(false);
+      const colors = (column: string) =>
+        cell('Listbox, a row', column)
+          .locator('[role=option]')
+          .evaluate((e) => getComputedStyle(e).backgroundColor);
+      expect(await colors('Hover')).not.toBe(await colors('Normal'));
+    });
+
+    test('its rules still do in Components what they did', async () => {
+      await openStates();
+      await radio('Components').click();
+      const day = inside.getByRole('group', { name: 'DateField', exact: true }).getByRole('spinbutton').first();
+      await day.waitFor();
+      const colour = () => day.evaluate((e) => getComputedStyle(e).backgroundColor);
+      const before = await colour();
+      await day.focus();
+      expect(await colour()).not.toBe(before);
+    });
+
+    test.each(['light', 'dark'] as const)('accessible in %s', async (colorScheme) => {
+      await openStates({ colorScheme }, encodeTheme({ color: 'mango' }));
+      await check('all states');
+    });
+
+    test('nothing moves when a normal part changes', async () => {
+      await openStates();
+      const places = () =>
+        table()
+          .locator('tbody :is(th, td, button, input)')
+          .evaluateAll((all) =>
+            all
+              .filter((e) => e.checkVisibility())
+              .map((e) => {
+                const { x, y, width, height } = e.getBoundingClientRect();
+                return [x, y + scrollY, width, height].map((n) => n.toFixed(2)).join();
+              }),
+          );
+      const before = await places();
+      for (const [name, part] of [
+        ['Checkbox', 'button'],
+        ['RadioGroup', 'button'],
+        ['Switch', 'button'],
+        ['Toggle', 'button'],
+        ['SegmentedControl', 'button'],
+        ['Tabs', 'button'],
+        ['Listbox, a row', '[role=option]'],
+        ['Calendar, a day', '[data-date="2026-12-09"]'],
+      ] as const) {
+        await cell(name, 'Normal').locator(part).first().click();
+        await settle();
+        expect(await places(), name).toEqual(before);
+      }
+    });
+
+    test('the names of the columns stay in view on a wide screen, and stand by each part on a phone', async () => {
+      await openStates();
+      const head = table().getByRole('columnheader', { name: 'Loading' });
+      // Nothing is cut off at the side, where the frame of the table does not scroll.
+      expect(await table().evaluate((e) => e.scrollWidth - (e.parentElement?.clientWidth ?? 0))).toBe(0);
+      expect(await cell('Link', 'Normal').getByText('Normal').isVisible()).toBe(false);
+      await page.evaluate(() => scrollTo(0, 500));
+      await expect.poll(() => inside.evaluate(() => scrollY)).toBeGreaterThan(100);
+      await expect.poll(() => head.evaluate((e) => Math.round(e.getBoundingClientRect().top))).toBe(0);
+      await page.setViewportSize({ width: 390, height: 844 });
+      expect(await cell('Link', 'Normal').getByText('Normal').isVisible()).toBe(true);
+      const name = table().getByRole('rowheader', { name: 'Link' });
+      const x = () => name.evaluate((e) => Math.round(e.getBoundingClientRect().left));
+      const at = await x();
+      await table().evaluate((e) => e.parentElement?.scrollTo(300, 0));
+      expect(await x()).toBe(at);
+    });
+
+    test('without a connection it says so, and the other views still work', async () => {
+      await open(encodeTheme({}));
+      await page.route(script, (route) => route.abort());
+      await radio('States').click();
+      const alert = inside.getByRole('alert');
+      await alert.waitFor();
+      expect(await alert.textContent()).toContain('The states could not be loaded');
+      await radio('Components').click();
+      await inside.getByRole('searchbox', { name: 'Find a component' }).waitFor();
+      expect(faults.filter((text) => !/ERR_FAILED|dynamically imported|Importing a module|states-/.test(text))).toEqual(
+        [],
+      );
+      faults = [];
+    });
   });
 
   describe('the view of all components', () => {

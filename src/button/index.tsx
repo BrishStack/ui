@@ -8,7 +8,8 @@ import { Spinner } from '../spinner/index.js';
 const looks = {
   variant: {
     primary: 'btn-primary',
-    outline: 'btn-outline border-edge bg-surface',
+    // With a fill of its own, the hover of `btn-outline` would never show.
+    outline: 'btn-outline bg-surface hover:bg-soft',
     soft: '',
     ghost: 'btn-ghost',
     danger: 'btn-danger',

@@ -373,6 +373,20 @@ test('Combobox: an item with more than text fills the field with its textValue, 
   expect(input().value).toBe('Mint পুদিনা');
 });
 
+test('Combobox: when the owner keeps the value, the field says it again after typing or emptying', async () => {
+  mount(() => <Teas value="cs" />);
+  expect(input().value).toBe('Cedar smoked');
+  type(input(), 'zz');
+  press(input(), 'Tab');
+  expect(input().value).toBe('Cedar smoked');
+  press(input(), 'Escape');
+  await Promise.resolve();
+  expect(input().value).toBe('Cedar smoked');
+  type(input(), '');
+  await Promise.resolve();
+  expect(input().value).toBe('');
+});
+
 test('Combobox: choosing fills the field, and opening again shows everything', () => {
   const onValueChange = vi.fn();
   mount(() => <Teas onValueChange={onValueChange} />);

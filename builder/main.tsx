@@ -1,7 +1,7 @@
 import { RedoIcon, ShuffleIcon, UndoIcon } from '@brishstack/icons/jsx';
 import { effect, type Renderable } from '@brishstack/js';
 import { render } from '@brishstack/web';
-import { Toaster, Toolbar } from '../src/index.js';
+import { Toaster, Toolbar, Tooltip } from '../src/index.js';
 import { Tools } from './choices.js';
 import { loadFonts } from './fonts.js';
 import { Preview } from './frame.js';
@@ -23,6 +23,24 @@ import { Take } from './take.js';
 import { say } from './words.js';
 import './app.css';
 
+/** Undo or redo. At the end of the way it keeps the focus, so it is not `disabled`. */
+function Step(props: { name: string; can: boolean; onClick: () => void; children: Renderable }): Renderable {
+  return (
+    <Tooltip.Root>
+      <Tooltip.Trigger
+        as={Toolbar.Button}
+        aria-label={props.name}
+        aria-disabled={props.can ? undefined : 'true'}
+        onClick={props.onClick}
+        class="aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:bg-transparent"
+      >
+        {props.children}
+      </Tooltip.Trigger>
+      <Tooltip.Content>{props.name}</Tooltip.Content>
+    </Tooltip.Root>
+  );
+}
+
 function Top(props: { onSkip: () => void }): Renderable {
   return (
     <header class="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line px-4 py-2 lg:px-6">
@@ -35,12 +53,12 @@ function Top(props: { onSkip: () => void }): Renderable {
       </button>
       <h1 class="text-base font-semibold max-lg:w-full lg:me-3">{say.title}</h1>
       <Toolbar.Root aria-label={say.changes} class="me-auto">
-        <Toolbar.Button aria-label={say.undo} disabled={!canUndo()} onClick={undo}>
+        <Step name={say.undo} can={canUndo()} onClick={undo}>
           <UndoIcon />
-        </Toolbar.Button>
-        <Toolbar.Button aria-label={say.redo} disabled={!canRedo()} onClick={redo}>
+        </Step>
+        <Step name={say.redo} can={canRedo()} onClick={redo}>
           <RedoIcon />
-        </Toolbar.Button>
+        </Step>
         <Toolbar.Separator />
         <Toolbar.Button aria-label={say.shuffle} onClick={shuffle}>
           <ShuffleIcon /> <span class="hidden sm:inline">{say.shuffle}</span>

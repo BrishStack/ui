@@ -137,6 +137,8 @@ test('Round parts follow the corner of the theme, and are all round when every c
     [16, 24],
     [10, 10],
     [4, 4],
+    [2, 2],
+    [0, 0],
     [10, 0],
   ] as const) {
     for (const [, name, value] of createTheme({ radius, corner }).css.matchAll(/--radius-(\w+): ([^;]+);/g))
