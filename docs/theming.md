@@ -116,14 +116,20 @@ const Roast = () => (
 
 export default () => (
   <>
-    <ThemeScope class="light rounded-panel p-6">
-      <Roast />
+    <ThemeScope class="light">
+      <div class="p-6">
+        <Roast />
+      </div>
     </ThemeScope>
-    <ThemeScope class="dark rounded-panel p-6">
-      <Roast />
+    <ThemeScope class="dark">
+      <div class="p-6">
+        <Roast />
+      </div>
     </ThemeScope>
   </>
 );
 ```
 
-Give it `dark`, `light`, or the class of a theme made with `selector`. That part then has the theme's colours, shape and `font`. Dialogs and lists opened inside keep that theme, although the browser draws them at the end of the page. A plain `<div class="dark">` cannot do that.
+Give it `dark`, `light`, or the class of a theme made with `selector`. That part then has the theme's colours, shape and `font`. Dialogs and lists opened inside get the same classes, and so keep that theme, although the browser draws them at the end of the page. A plain `<div class="dark">` cannot do that.
+
+So give it only the classes of the theme. Padding, columns and the like would reach those dialogs too: put them on an element inside.
