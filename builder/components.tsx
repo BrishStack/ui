@@ -5,7 +5,9 @@ import { Alert, Button, Heading, Link, SearchInput } from '../src/index.js';
 import { fits, type Group, groups, guideOf, nameOf } from './component-list.js';
 import { say } from './words.js';
 
-const examples = import.meta.glob<() => Renderable>(['../docs/*.md', '!../docs/commands.md', '!../docs/theming.md'], {
+const examples = import.meta.glob<() => Renderable>(
+  ['../docs/*.md', '!../docs/commands.md', '!../docs/releasing.md', '!../docs/theming.md'],
+  {
   query: '?example',
   import: 'default',
   eager: true,

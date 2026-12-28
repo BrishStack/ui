@@ -405,7 +405,7 @@
     "builder:preview": "vite preview --config builder/vite.config.ts",
     "builder:test": "npm run builder:build && vitest run --config builder/vitest.config.ts"
   },
-  "peerDependencies": {
+  "dependencies": {
     "@brishstack/css": ">=0.0.0 <1.0.0",
     "@brishstack/icons": ">=0.0.0 <1.0.0",
     "@brishstack/js": ">=0.0.0 <1.0.0",

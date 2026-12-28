@@ -11,6 +11,7 @@ export default mergeConfig(
   { resolve: tests.resolve, plugins: [guideExamples(), ...(tests.plugins ?? [])] },
   {
     root,
+    base: './',
     // The examples of the guides import from the package, as an app does.
     resolve: { alias: [{ find: /^@brishstack\/ui\//, replacement: `${resolve(root, '../src')}/` }] },
     server: { ...here, fs: { allow: [resolve(root, '../..')] } },

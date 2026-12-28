@@ -55,7 +55,7 @@ export function fontLink(...lists: string[]): string {
  * Montserrat, and must look here as it does in a project that does not load it.
  */
 export function loadFonts(...lists: string[]): void {
-  const wanted = googleFonts.filter(([, list]) => lists.includes(list)).map(([name]) => `/fonts/${idOf(name)}.css`);
+  const wanted = googleFonts.filter(([, list]) => lists.includes(list)).map(([name]) => `./fonts/${idOf(name)}.css`);
   const links = [...document.querySelectorAll('link[data-font]')];
   for (const link of links) if (!wanted.includes(link.getAttribute('href') ?? '')) link.remove();
   for (const href of wanted) {
