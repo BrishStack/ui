@@ -197,6 +197,18 @@ export async function run(argv: string[], context: Context): Promise<number> {
   }
 }
 
+/** Programmatic entry point for `@brishstack/cli` forwarding. */
+export async function runCli(
+  argv: string[],
+  options: { cwd?: string; print?: (text: string) => void; ask?: (question: string) => Promise<boolean> } = {},
+): Promise<number> {
+  return run(argv, {
+    cwd: options.cwd ?? process.cwd(),
+    print: options.print ?? ((text) => console.log(text)),
+    ask: options.ask ?? (async () => false),
+  });
+}
+
 /* v8 ignore start */
 // npm runs the command through a link named `bsui`, so compare the file it leads to.
 const script = process.argv[1];
