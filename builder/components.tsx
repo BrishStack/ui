@@ -8,10 +8,11 @@ import { say } from './words.js';
 const examples = import.meta.glob<() => Renderable>(
   ['../docs/*.md', '!../docs/commands.md', '!../docs/releasing.md', '!../docs/theming.md'],
   {
-  query: '?example',
-  import: 'default',
-  eager: true,
-});
+    query: '?example',
+    import: 'default',
+    eager: true,
+  },
+);
 
 /** Where the example of the guide leaves out a look that a theme changes. */
 const more: Record<string, () => Renderable> = {
