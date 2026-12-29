@@ -36,15 +36,31 @@ describe('help and mistakes', () => {
 });
 
 describe('init', () => {
-  it('makes a stylesheet and a theme when there is none, and names what is not installed', async () => {
+  it('makes a stylesheet and a theme when there is none', async () => {
     const { exitCode, out } = await bsui('init');
     expect(exitCode).toBe(0);
     expect(read('app.css')).toBe(
       '@import "@brishstack/css";\n@import "@brishstack/ui/theme.css";\n@import "./ui-theme.css";\n',
     );
     expect(read('ui-theme.css')).toContain(createTheme().css);
-    expect(out).toMatch(/npm install .*@brishstack\/primitives/);
-    expect(out).not.toMatch(/npm install .*@brishstack\/css/);
+    expect(out).not.toContain('npm install');
+  });
+  it('names only what its stylesheet needs and the project cannot find', async () => {
+    write('package.json', '{ "dependencies": { "@brishstack/ui": "*" } }');
+    write('app/package.json', '{}');
+    const init = async () => {
+      rmSync(join(cwd, 'app/app.css'), { force: true });
+      rmSync(join(cwd, 'app/ui-theme.css'), { force: true });
+      let out = '';
+      await run(['init'], { cwd: join(cwd, 'app'), ask: async () => false, print: (text) => (out += `${text}\n`) });
+      return out;
+    };
+    expect(await init()).toContain('npm install @brishstack/ui @brishstack/css\n');
+    // npm puts what ui brings along beside it, also in a folder above.
+    write('app/node_modules/@brishstack/ui/package.json', '{}');
+    expect(await init()).toContain('npm install @brishstack/css\n');
+    write('node_modules/@brishstack/css/package.json', '{}');
+    expect(await init()).not.toContain('npm install');
   });
   it("adds its imports after the app's last one, and keeps the rest", async () => {
     const fonts = '@import url("https://fonts.example/css2?family=A:wght@400;700&display=swap");';

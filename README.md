@@ -101,8 +101,10 @@ Under construction, and **not released**. All 84 planned components are ready, a
 ## Install
 
 ```sh
-npm install @brishstack/ui @brishstack/primitives @brishstack/icons @brishstack/css @brishstack/js @brishstack/web @brishstack/signals
+npm install @brishstack/ui
 ```
+
+It brings the packages it is made with along. pnpm and Yarn want those named that your own code imports.
 
 Load the theme after `@brishstack/css`, and build with its Vite plugin or its `bscss` command:
 

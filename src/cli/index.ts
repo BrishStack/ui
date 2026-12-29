@@ -21,7 +21,6 @@ const usage = `bsui, the commands of @brishstack/ui
   bsui import <file> [--css <file>]            use a shadcn theme, from its stylesheet
   bsui add <names> [--to <folder>] [--yes]     copy components into this project, to change them`;
 
-const PEERS = ['ui', 'primitives', 'icons', 'css', 'js', 'web', 'signals'].map((name) => `@brishstack/${name}`);
 const MARKED = /\/\* bsui theme [\w-]+: start \*\/[\s\S]*?\/\* bsui theme: end \*\//;
 const fail = (message: string): never => {
   throw new Error(message);
@@ -30,6 +29,13 @@ const save = (file: string, text: string) => {
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, text);
 };
+
+/** Whether files in this folder find the package, here or in a folder above. */
+function isInstalled(folder: string, name: string): boolean {
+  if (existsSync(join(folder, 'node_modules', name))) return true;
+  const above = dirname(folder);
+  return above !== folder && isInstalled(above, name);
+}
 
 /** The project's stylesheets that match. */
 function stylesheets(cwd: string, test: RegExp): string[] {
@@ -90,7 +96,10 @@ function init(context: Context, css: string | undefined, preset: string | undefi
   print(`Made ${relative(cwd, file)}`);
   if (made) print(`Load ${relative(cwd, app)} in your page.`);
   const pkg = JSON.parse(readFileSync(join(cwd, 'package.json'), 'utf8'));
-  const absent = PEERS.filter((name) => !pkg.dependencies?.[name] && !pkg.devDependencies?.[name]);
+  // What the stylesheet imports. With npm, `ui` brings `css` along; with pnpm, a project has to name it.
+  const absent = ['@brishstack/ui', '@brishstack/css'].filter(
+    (name) => !pkg.dependencies?.[name] && !pkg.devDependencies?.[name] && !isInstalled(cwd, name),
+  );
   if (absent.length) print(`Still to install:\n  npm install ${absent.join(' ')}`);
 }
 
