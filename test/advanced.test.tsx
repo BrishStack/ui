@@ -253,6 +253,10 @@ test('ColorPicker: every control has a name, and the screen picker is there only
   mount(() => <ColorPicker defaultValue="#336699" onValueChange={onValueChange} />);
   $('[aria-label="Pick from the screen"]').click();
   await expect.poll(() => onValueChange.mock.calls).toEqual([['#ff0000']]);
+  dispose();
+  mount(() => <ColorPicker defaultValue="#336699" disabled />);
+  expect(all('[role=slider]').map((el) => el.getAttribute('aria-disabled'))).toEqual(['true', 'true']);
+  expect(all('input, button').map((el) => el.matches(':disabled'))).toEqual([true, true]);
   vi.unstubAllGlobals();
 });
 

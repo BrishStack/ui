@@ -81,6 +81,7 @@ export default () => (
 | --- | --- | --- | --- |
 | `defaultValue` | `string` |  | The value at the start. It looks after itself from there. |
 | `onValueChange` | `(value: string) => void` |  | Runs with the new value. |
+| `disabled` | `boolean` |  | Whether it stands still: no key, pointer or typing changes it, and a form does not get it. |
 | `value` | `string` |  | The colour as `#rrggbb`, when you hold it yourself. Use it with `onValueChange`. |
 | `name` | `string` |  | Submits the hex value with the form. |
 | `labels` | `{ area, hue, input, screen }` |  | The words that it says itself, for another language. |
@@ -111,6 +112,14 @@ Its look comes from these. Set one in [your theme](theming.md#change-a-value) fo
 | `--color-ring` | the ring of the focus |
 | `--radius-control` | its round corners |
 | `--ui-control` | the height of a control |
+
+### States
+
+Put one of these before a class, and the class counts only then.
+
+| Before a class | Counts while |
+| --- | --- |
+| `aria-disabled:` | it cannot be used |
 
 ### Your own copy
 

@@ -1,5 +1,5 @@
 export const thumb =
-  'relative w-full cursor-pointer outline-none after:absolute after:start-(--bs-color-x) after:-ms-2.25 after:size-4.5 after:rounded-full after:border-3 after:border-white after:shadow-[0_0_0_1px_rgb(0_0_0/0.55)] focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-ring';
+  'relative w-full cursor-pointer outline-none aria-disabled:cursor-not-allowed aria-disabled:opacity-50 after:absolute after:start-(--bs-color-x) after:-ms-2.25 after:size-4.5 after:rounded-full after:border-3 after:border-white after:shadow-[0_0_0_1px_rgb(0_0_0/0.55)] focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-ring';
 
 export const root = 'grid w-full max-w-74 min-w-0 grid-cols-1 gap-3 text-sm text-ink';
 

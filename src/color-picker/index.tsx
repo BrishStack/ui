@@ -48,7 +48,11 @@ export function ColorPicker(props: ColorPickerProps): Renderable {
         <Primitive.Swatch class={look.swatch} />
         <Primitive.Input as={Input as never} aria-label={own.labels?.input ?? 'Colour code'} class={look.input} />
         <Show when={Dropper()}>
-          <IconButton label={own.labels?.screen ?? 'Pick from the screen'} onClick={pick}>
+          <IconButton
+            label={own.labels?.screen ?? 'Pick from the screen'}
+            disabled={Boolean(rest.disabled)}
+            onClick={pick}
+          >
             <PipetteIcon />
           </IconButton>
         </Show>
