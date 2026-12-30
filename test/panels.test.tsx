@@ -184,6 +184,17 @@ test('every panel keeps the theme it was opened from', async () => {
           <Combobox.Item value="e">e</Combobox.Item>
         </Combobox.Content>
       </Combobox.Root>
+    </ThemeScope>
+  ));
+  await tick();
+  expect(all('[data-panel]').length).toBe(4);
+  for (const panel of all('[data-panel]')) expect(panel.className).toContain('brand');
+});
+
+// By itself: a window takes the focus, and so closes an open menu.
+test('a Sheet keeps the theme it was opened from', async () => {
+  mount(() => (
+    <ThemeScope class="brand">
       <Sheet.Root defaultOpen>
         <Sheet.Content data-panel="">
           <Sheet.Title>f</Sheet.Title>
@@ -192,8 +203,7 @@ test('every panel keeps the theme it was opened from', async () => {
     </ThemeScope>
   ));
   await tick();
-  expect(all('[data-panel]').length).toBe(5);
-  for (const panel of all('[data-panel]')) expect(panel.className).toContain('brand');
+  expect($('[data-panel]').className).toContain('brand');
 });
 
 test('a Popover keeps the theme too, and is named by its button', async () => {

@@ -155,14 +155,14 @@ export default () => (
 | Prop | Takes | Default | What it does |
 | --- | --- | --- | --- |
 | `value` | `string` |  | The value, when you hold it yourself. Use it with `onValueChange`. |
-| `defaultValue` | `string` |  | The value at the start. It looks after itself from there. |
-| `onValueChange` | `(value: string) => void` |  | Runs with the new value. |
 | `open` | `boolean` |  | Whether it is open, when you hold that yourself. Use it with `onOpenChange`. |
-| `defaultOpen` | `boolean` | `false` | Whether it is open at the start. |
-| `onOpenChange` | `(open: boolean) => void` |  | Runs with `true` when it opens and `false` when it closes. |
 | `disabled` | `boolean` | `false` | Cannot be used, and is not sent with a form. |
 | `required` | `boolean` | `false` | The form is not sent while it is empty. |
 | `name` | `string` |  | Its name in a form. Give one, and it is sent. |
+| `defaultValue` | `string` |  | The value at the start. It looks after itself from there. |
+| `onValueChange` | `(value: string) => void` |  | Runs with the new value. |
+| `defaultOpen` | `boolean` | `false` | Whether it is open at the start. |
+| `onOpenChange` | `(open: boolean) => void` |  | Runs with `true` when it opens and `false` when it closes. |
 | `placement` | `top`, `right`, `bottom`, `left`, each also with `-start` or `-end` | `'bottom-start'` | Which side it opens on. It goes to the other side when there is no room. |
 | `offset` | `number` | `6` | The space between the button and the list, in pixels. |
 

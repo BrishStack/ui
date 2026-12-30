@@ -165,16 +165,16 @@ export default () => (
 | Prop | Takes | Default | What it does |
 | --- | --- | --- | --- |
 | `value` | `string` |  | The value, when you hold it yourself. Use it with `onValueChange`. |
-| `defaultValue` | `string` |  | The value at the start. It looks after itself from there. |
-| `onValueChange` | `(value: string) => void` |  | Runs with the new value. |
 | `inputValue` | `string` |  | The text in the field, when you hold it yourself. Use it with `onInputValueChange`. |
-| `defaultInputValue` | `string` | `''` | The text in the field at the start. |
-| `onInputValueChange` | `(text: string) => void` |  | The text as it is typed: filter your items with it. |
 | `open` | `boolean` |  | Whether it is open, when you hold that yourself. Use it with `onOpenChange`. |
-| `onOpenChange` | `(open: boolean) => void` |  | Runs with `true` when it opens and `false` when it closes. |
 | `disabled` | `boolean` | `false` | Cannot be used, and is not sent with a form. |
 | `required` | `boolean` |  | A form is not submitted while nothing is chosen. |
 | `name` | `string` |  | Its name in a form. Give one, and it is sent. |
+| `defaultValue` | `string` |  | The value at the start. It looks after itself from there. |
+| `onValueChange` | `(value: string) => void` |  | Runs with the new value. |
+| `defaultInputValue` | `string` | `''` | The text in the field at the start. |
+| `onInputValueChange` | `(text: string) => void` |  | The text as it is typed: filter your items with it. |
+| `onOpenChange` | `(open: boolean) => void` |  | Runs with `true` when it opens and `false` when it closes. |
 | `placement` | `top`, `right`, `bottom`, `left`, each also with `-start` or `-end` | `'bottom-start'` | Which side it opens on. It goes to the other side when there is no room. |
 | `offset` | `number` | `6` | The space between the field and the list, in pixels. |
 | `filter` | `false \| Filter` |  | Which items stay while typing. Default: those that contain the text. `false` when you choose them yourself. |
