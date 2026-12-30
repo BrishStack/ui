@@ -152,7 +152,7 @@ Left and Right swap in right-to-left.
 
 ## Change its look
 
-### Values of the theme
+### Values to change
 
 Its look comes from these. Set one in [your theme](theming.md#change-a-value) for all components, or on this one with a class such as `[--radius-control:0px]`.
 
@@ -166,7 +166,7 @@ Its look comes from these. Set one in [your theme](theming.md#change-a-value) fo
 | `--color-ring` | the ring of the focus |
 | `--color-soft` | quiet backgrounds, and what is under the pointer |
 | `--radius-control` | its round corners |
-| `--radius-corner` | its one pointed corner |
+| `--radius-corner` | its one corner with a point |
 
 ### States
 

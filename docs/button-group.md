@@ -95,7 +95,7 @@ It also takes `class`, and what the element it draws takes, such as `id` and `on
 
 ## Change its look
 
-### Values of the theme
+### Values to change
 
 Its look comes from these. Set one in [your theme](theming.md#change-a-value) for all components, or on this one with a class such as `[--radius-control:0px]`.
 
@@ -104,7 +104,7 @@ Its look comes from these. Set one in [your theme](theming.md#change-a-value) fo
 | `--color-on-danger` | text on red |
 | `--color-on-primary` | text on the main colour |
 | `--radius-control` | its round corners |
-| `--radius-corner` | its one pointed corner |
+| `--radius-corner` | its one corner with a point |
 
 ### Your own copy
 

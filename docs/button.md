@@ -179,7 +179,7 @@ It also takes `class`, and what the element it draws takes, such as `id` and `on
 
 ## Change its look
 
-### Values of the theme
+### Values to change
 
 Its look comes from these. Set one in [your theme](theming.md#change-a-value) for all components, or on this one with a class such as `[--radius-control:0px]`.
 
@@ -198,7 +198,7 @@ Its look comes from these. Set one in [your theme](theming.md#change-a-value) fo
 | `--color-soft` | quiet backgrounds, and what is under the pointer |
 | `--color-surface` | its background |
 | `--radius-control` | its round corners |
-| `--radius-corner` | its one pointed corner |
+| `--radius-corner` | its one corner with a point |
 | `--ui-control` | the height of a control |
 | `--ui-control-lg` | the height of a large one |
 | `--ui-control-sm` | the height of a small one |

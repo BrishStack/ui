@@ -94,7 +94,7 @@ function lookOf(name) {
   const theme = rows(values, words.values, (value, about) => [code(value), about]);
   if (theme.length)
     parts.push(
-      `### Values of the theme\n\nIts look comes from these. Set one in [your theme](theming.md#change-a-value) for all components, or on this one with a class such as ${code(`[${values.find((value) => value.startsWith('--radius')) ?? values[0]}:${values.some((value) => value.startsWith('--radius')) ? '0px' : 'teal'}]`)}.\n\n${table(['Value', 'What it is here'], theme)}`,
+      `### Values to change\n\nIts look comes from these. Set one in [your theme](theming.md#change-a-value) for all components, or on this one with a class such as ${code(`[${values.find((value) => value.startsWith('--radius')) ?? values[0]}:${values.some((value) => value.startsWith('--radius')) ? '0px' : 'teal'}]`)}.\n\n${table(['Value', 'What it is here'], theme)}`,
     );
   const variants = rows(states, words.states, (state, about) => [code(`${state}:`), about]);
   if (variants.length)

@@ -340,7 +340,7 @@ export const values = {
   '--btn-primary-hover': 'the main button under the pointer',
   '--btn-danger-hover': 'the red button under the pointer',
   '--radius-control': 'its round corners',
-  '--radius-corner': 'its one pointed corner',
+  '--radius-corner': 'its one corner with a point',
   '--radius-panel': 'the corners of a panel',
   '--radius-row': 'the corners of a row',
   '--ui-control': 'the height of a control',

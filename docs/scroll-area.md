@@ -83,7 +83,7 @@ It also takes `class`, and what the element it draws takes, such as `id` and `on
 
 ## Change its look
 
-### Values of the theme
+### Values to change
 
 Its look comes from these. Set one in [your theme](theming.md#change-a-value) for all components, or on this one with a class such as `[--radius-panel:0px]`.
 
