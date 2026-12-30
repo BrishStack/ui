@@ -1,7 +1,7 @@
 import { render } from '@brishstack/web';
 import { afterEach, expect, test, vi } from 'vitest';
-import { Select } from '../src/select/index.js';
-import { ThemeScope } from '../src/theme-scope/index.js';
+import { Select } from '../src/libraries/brishstack/select/index.js';
+import { ThemeScope } from '../src/libraries/brishstack/theme-scope/index.js';
 
 let dispose: () => void;
 afterEach(() => {

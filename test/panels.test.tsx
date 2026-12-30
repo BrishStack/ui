@@ -23,7 +23,7 @@ import {
   Toast,
   Toaster,
   Tooltip,
-} from '../src/index.js';
+} from '../src/libraries/brishstack/index.js';
 
 let dispose: () => void;
 afterEach(() => {

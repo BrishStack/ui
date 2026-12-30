@@ -18,7 +18,7 @@ import {
   Tabs,
   Textarea,
   Toggle,
-} from '../src/index.js';
+} from '../src/libraries/brishstack/index.js';
 import { drawStates, looks } from './draw-states.js';
 import { say } from './words.js';
 

@@ -121,8 +121,9 @@ function apply(context: Context, css: string | undefined, options: ThemeOptions)
 
 async function add({ cwd, print, ask }: Context, names: string[], to: string | undefined, yes: boolean) {
   const source = fileURLToPath(new URL('../../src/', import.meta.url));
-  const known = readdirSync(source).filter(
-    (name) => !['internal', 'theme-scope'].includes(name) && existsSync(join(source, name, 'index.tsx')),
+  const library = 'libraries/brishstack';
+  const known = readdirSync(join(source, library)).filter(
+    (name) => name !== 'theme-scope' && existsSync(join(source, library, name, 'index.tsx')),
   );
   const wanted = names.map((name) => name.replace(/([a-z\d])([A-Z])/g, '$1-$2').toLowerCase());
   const unknown = wanted.filter((name) => !known.includes(name));
@@ -131,27 +132,26 @@ async function add({ cwd, print, ask }: Context, names: string[], to: string | u
 
   const target = resolve(cwd, to ?? (existsSync(join(cwd, 'src')) ? 'src/components/ui' : 'components/ui'));
   const files = new Map<string, string>();
+  /** A project has one library, so there `button/index.tsx` and `button/look.ts` are together. */
+  const place = (path: string) => path.replace(/^(?:libraries\/brishstack|components)\//, '');
   const take = (path: string) => {
-    if (files.has(path)) return;
+    if (files.has(place(path))) return;
     const helpers: string[] = [];
-    const text = readFileSync(join(source, path), 'utf8').replace(
-      /(from ')(\.\.?)\/([^']+)\.js'/g,
-      (all, from, up, rest) => {
-        const other = /^([\w-]+)\/index$/.exec(rest)?.[1];
-        if (up === '..' && other) {
-          // Another component stays in the package, unless it is in this folder too.
-          const here = wanted.includes(other) || existsSync(join(target, other, 'index.tsx'));
-          return here ? all : `${from}@brishstack/ui/${other}'`;
-        }
-        const helper = up === '..' ? rest : `${dirname(path)}/${rest}`;
-        helpers.push(existsSync(join(source, `${helper}.tsx`)) ? `${helper}.tsx` : `${helper}.ts`);
-        return all;
-      },
-    );
-    files.set(path, text);
+    const text = readFileSync(join(source, path), 'utf8').replace(/from '(\.[^']+)\.js'/g, (_, from) => {
+      const helper = join(dirname(path), from);
+      const to = place(helper);
+      const [, other = ''] = /^([\w-]+)\/index$/.exec(to) ?? [];
+      // Another component stays in the package, unless it is in this folder too.
+      if (other && !wanted.includes(other) && !existsSync(join(target, other, 'index.tsx')))
+        return `from '@brishstack/ui/${other}'`;
+      if (!other) helpers.push(existsSync(join(source, `${helper}.tsx`)) ? `${helper}.tsx` : `${helper}.ts`);
+      const near = relative(dirname(place(path)), to);
+      return `from '${near.startsWith('.') ? near : `./${near}`}.js'`;
+    });
+    files.set(place(path), text);
     for (const helper of helpers) take(helper);
   };
-  for (const name of wanted) take(`${name}/index.tsx`);
+  for (const name of wanted) take(`${library}/${name}/index.tsx`);
 
   const kept: string[] = [];
   for (const [path, text] of files) {

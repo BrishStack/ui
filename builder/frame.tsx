@@ -1,7 +1,7 @@
 import { lockScroll } from '@brishstack/primitives/internal';
 import { AlertTriangleIcon, CheckCircleIcon, MoonIcon, SunIcon } from '@brishstack/icons/jsx';
 import { createUniqueId, effect, For, onCleanup, type Renderable, Show, signal } from '@brishstack/js';
-import { Button, SegmentedControl, Select } from '../src/index.js';
+import { Button, SegmentedControl, Select } from '../src/libraries/brishstack/index.js';
 import type { PreviewWindow, Shown } from './preview.js';
 import { keptSignal } from './kept.js';
 import { type Lang, languages } from './shop-words.js';

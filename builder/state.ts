@@ -1,7 +1,7 @@
 // What the page knows. The theme is in the address, and this browser keeps it with the locks. Undo is only for this visit.
 import { effect, memo, signal } from '@brishstack/js';
 import { createTheme, encodeTheme } from '../src/theme/index.js';
-import { createToaster } from '../src/toast/index.js';
+import { createToaster } from '../src/libraries/brishstack/toast/index.js';
 import { createHistory } from './history.js';
 import { keep, read } from './kept.js';
 import {

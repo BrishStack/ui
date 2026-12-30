@@ -7,10 +7,10 @@ import { gzipSync } from 'node:zlib';
 import { build } from 'esbuild';
 
 const budgets = JSON.parse(readFileSync(new URL('../size-budget.json', import.meta.url), 'utf8'));
-const entries = {
-  '.': 'dist/index.js',
-  ...Object.fromEntries(Object.keys(budgets).map((name) => [name, `dist/${name}/index.js`])),
-};
+const { exports } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+const entries = Object.fromEntries(
+  ['.', ...Object.keys(budgets)].map((name) => [name, exports[name === '.' ? name : `./${name}`].default]),
+);
 let failed = false;
 
 for (const [name, file] of Object.entries(entries)) {

@@ -1,7 +1,15 @@
 import { expect, test } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { Panels } from '../../docs/sample/panels.js';
-import { Button, createToaster, Drawer, MultiSelect, Sheet, ThemeScope, Toaster } from '../../src/index.js';
+import {
+  Button,
+  createToaster,
+  Drawer,
+  MultiSelect,
+  Sheet,
+  ThemeScope,
+  Toaster,
+} from '../../src/libraries/brishstack/index.js';
 import { $, accessible, mount, noSidewaysScroll, settled, style } from './setup.js';
 
 const button = (name: string) =>

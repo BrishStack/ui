@@ -1,7 +1,7 @@
 import { signal } from '@brishstack/js';
 import { render } from '@brishstack/web';
 import { afterEach, expect, test, vi } from 'vitest';
-import { Button } from '../src/button/index.js';
+import { Button } from '../src/libraries/brishstack/button/index.js';
 
 let dispose: () => void;
 afterEach(() => {

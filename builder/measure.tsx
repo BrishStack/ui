@@ -1,6 +1,6 @@
 import { ChevronDownIcon } from '@brishstack/icons/jsx';
 import { For, type Renderable, Show } from '@brishstack/js';
-import { Button, Input, Popover, SegmentedControl, Slider } from '../src/index.js';
+import { Button, Input, Popover, SegmentedControl, Slider } from '../src/libraries/brishstack/index.js';
 import { type Look, parts } from './look.js';
 import {
   type Amounts,

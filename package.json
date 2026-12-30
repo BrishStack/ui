@@ -29,9 +29,9 @@
   },
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "brishstack-server": "./dist/server/index.js",
-      "default": "./dist/index.js"
+      "types": "./dist/libraries/brishstack/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/index.js",
+      "default": "./dist/libraries/brishstack/index.js"
     },
     "./theme": {
       "types": "./dist/theme/index.d.ts",
@@ -39,429 +39,429 @@
       "default": "./dist/theme/index.js"
     },
     "./accordion": {
-      "types": "./dist/accordion/index.d.ts",
-      "brishstack-server": "./dist/server/accordion/index.js",
-      "default": "./dist/accordion/index.js"
+      "types": "./dist/libraries/brishstack/accordion/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/accordion/index.js",
+      "default": "./dist/libraries/brishstack/accordion/index.js"
     },
     "./alert": {
-      "types": "./dist/alert/index.d.ts",
-      "brishstack-server": "./dist/server/alert/index.js",
-      "default": "./dist/alert/index.js"
+      "types": "./dist/libraries/brishstack/alert/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/alert/index.js",
+      "default": "./dist/libraries/brishstack/alert/index.js"
     },
     "./alert-dialog": {
-      "types": "./dist/alert-dialog/index.d.ts",
-      "brishstack-server": "./dist/server/alert-dialog/index.js",
-      "default": "./dist/alert-dialog/index.js"
+      "types": "./dist/libraries/brishstack/alert-dialog/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/alert-dialog/index.js",
+      "default": "./dist/libraries/brishstack/alert-dialog/index.js"
     },
     "./aspect-ratio": {
-      "types": "./dist/aspect-ratio/index.d.ts",
-      "brishstack-server": "./dist/server/aspect-ratio/index.js",
-      "default": "./dist/aspect-ratio/index.js"
+      "types": "./dist/libraries/brishstack/aspect-ratio/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/aspect-ratio/index.js",
+      "default": "./dist/libraries/brishstack/aspect-ratio/index.js"
     },
     "./avatar": {
-      "types": "./dist/avatar/index.d.ts",
-      "brishstack-server": "./dist/server/avatar/index.js",
-      "default": "./dist/avatar/index.js"
+      "types": "./dist/libraries/brishstack/avatar/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/avatar/index.js",
+      "default": "./dist/libraries/brishstack/avatar/index.js"
     },
     "./avatar-group": {
-      "types": "./dist/avatar-group/index.d.ts",
-      "brishstack-server": "./dist/server/avatar-group/index.js",
-      "default": "./dist/avatar-group/index.js"
+      "types": "./dist/libraries/brishstack/avatar-group/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/avatar-group/index.js",
+      "default": "./dist/libraries/brishstack/avatar-group/index.js"
     },
     "./badge": {
-      "types": "./dist/badge/index.d.ts",
-      "brishstack-server": "./dist/server/badge/index.js",
-      "default": "./dist/badge/index.js"
+      "types": "./dist/libraries/brishstack/badge/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/badge/index.js",
+      "default": "./dist/libraries/brishstack/badge/index.js"
     },
     "./breadcrumb": {
-      "types": "./dist/breadcrumb/index.d.ts",
-      "brishstack-server": "./dist/server/breadcrumb/index.js",
-      "default": "./dist/breadcrumb/index.js"
+      "types": "./dist/libraries/brishstack/breadcrumb/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/breadcrumb/index.js",
+      "default": "./dist/libraries/brishstack/breadcrumb/index.js"
     },
     "./button": {
-      "types": "./dist/button/index.d.ts",
-      "brishstack-server": "./dist/server/button/index.js",
-      "default": "./dist/button/index.js"
+      "types": "./dist/libraries/brishstack/button/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/button/index.js",
+      "default": "./dist/libraries/brishstack/button/index.js"
     },
     "./button-group": {
-      "types": "./dist/button-group/index.d.ts",
-      "brishstack-server": "./dist/server/button-group/index.js",
-      "default": "./dist/button-group/index.js"
+      "types": "./dist/libraries/brishstack/button-group/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/button-group/index.js",
+      "default": "./dist/libraries/brishstack/button-group/index.js"
     },
     "./calendar": {
-      "types": "./dist/calendar/index.d.ts",
-      "brishstack-server": "./dist/server/calendar/index.js",
-      "default": "./dist/calendar/index.js"
+      "types": "./dist/libraries/brishstack/calendar/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/calendar/index.js",
+      "default": "./dist/libraries/brishstack/calendar/index.js"
     },
     "./card": {
-      "types": "./dist/card/index.d.ts",
-      "brishstack-server": "./dist/server/card/index.js",
-      "default": "./dist/card/index.js"
+      "types": "./dist/libraries/brishstack/card/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/card/index.js",
+      "default": "./dist/libraries/brishstack/card/index.js"
     },
     "./carousel": {
-      "types": "./dist/carousel/index.d.ts",
-      "brishstack-server": "./dist/server/carousel/index.js",
-      "default": "./dist/carousel/index.js"
+      "types": "./dist/libraries/brishstack/carousel/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/carousel/index.js",
+      "default": "./dist/libraries/brishstack/carousel/index.js"
     },
     "./checkbox": {
-      "types": "./dist/checkbox/index.d.ts",
-      "brishstack-server": "./dist/server/checkbox/index.js",
-      "default": "./dist/checkbox/index.js"
+      "types": "./dist/libraries/brishstack/checkbox/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/checkbox/index.js",
+      "default": "./dist/libraries/brishstack/checkbox/index.js"
     },
     "./collapsible": {
-      "types": "./dist/collapsible/index.d.ts",
-      "brishstack-server": "./dist/server/collapsible/index.js",
-      "default": "./dist/collapsible/index.js"
+      "types": "./dist/libraries/brishstack/collapsible/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/collapsible/index.js",
+      "default": "./dist/libraries/brishstack/collapsible/index.js"
     },
     "./color-picker": {
-      "types": "./dist/color-picker/index.d.ts",
-      "brishstack-server": "./dist/server/color-picker/index.js",
-      "default": "./dist/color-picker/index.js"
+      "types": "./dist/libraries/brishstack/color-picker/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/color-picker/index.js",
+      "default": "./dist/libraries/brishstack/color-picker/index.js"
     },
     "./combobox": {
-      "types": "./dist/combobox/index.d.ts",
-      "brishstack-server": "./dist/server/combobox/index.js",
-      "default": "./dist/combobox/index.js"
+      "types": "./dist/libraries/brishstack/combobox/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/combobox/index.js",
+      "default": "./dist/libraries/brishstack/combobox/index.js"
     },
     "./command": {
-      "types": "./dist/command/index.d.ts",
-      "brishstack-server": "./dist/server/command/index.js",
-      "default": "./dist/command/index.js"
+      "types": "./dist/libraries/brishstack/command/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/command/index.js",
+      "default": "./dist/libraries/brishstack/command/index.js"
     },
     "./command-dialog": {
-      "types": "./dist/command-dialog/index.d.ts",
-      "brishstack-server": "./dist/server/command-dialog/index.js",
-      "default": "./dist/command-dialog/index.js"
+      "types": "./dist/libraries/brishstack/command-dialog/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/command-dialog/index.js",
+      "default": "./dist/libraries/brishstack/command-dialog/index.js"
     },
     "./confirm-dialog": {
-      "types": "./dist/confirm-dialog/index.d.ts",
-      "brishstack-server": "./dist/server/confirm-dialog/index.js",
-      "default": "./dist/confirm-dialog/index.js"
+      "types": "./dist/libraries/brishstack/confirm-dialog/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/confirm-dialog/index.js",
+      "default": "./dist/libraries/brishstack/confirm-dialog/index.js"
     },
     "./context-menu": {
-      "types": "./dist/context-menu/index.d.ts",
-      "brishstack-server": "./dist/server/context-menu/index.js",
-      "default": "./dist/context-menu/index.js"
+      "types": "./dist/libraries/brishstack/context-menu/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/context-menu/index.js",
+      "default": "./dist/libraries/brishstack/context-menu/index.js"
     },
     "./date-field": {
-      "types": "./dist/date-field/index.d.ts",
-      "brishstack-server": "./dist/server/date-field/index.js",
-      "default": "./dist/date-field/index.js"
+      "types": "./dist/libraries/brishstack/date-field/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/date-field/index.js",
+      "default": "./dist/libraries/brishstack/date-field/index.js"
     },
     "./date-picker": {
-      "types": "./dist/date-picker/index.d.ts",
-      "brishstack-server": "./dist/server/date-picker/index.js",
-      "default": "./dist/date-picker/index.js"
+      "types": "./dist/libraries/brishstack/date-picker/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/date-picker/index.js",
+      "default": "./dist/libraries/brishstack/date-picker/index.js"
     },
     "./date-range-picker": {
-      "types": "./dist/date-range-picker/index.d.ts",
-      "brishstack-server": "./dist/server/date-range-picker/index.js",
-      "default": "./dist/date-range-picker/index.js"
+      "types": "./dist/libraries/brishstack/date-range-picker/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/date-range-picker/index.js",
+      "default": "./dist/libraries/brishstack/date-range-picker/index.js"
     },
     "./date-time-picker": {
-      "types": "./dist/date-time-picker/index.d.ts",
-      "brishstack-server": "./dist/server/date-time-picker/index.js",
-      "default": "./dist/date-time-picker/index.js"
+      "types": "./dist/libraries/brishstack/date-time-picker/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/date-time-picker/index.js",
+      "default": "./dist/libraries/brishstack/date-time-picker/index.js"
     },
     "./description-list": {
-      "types": "./dist/description-list/index.d.ts",
-      "brishstack-server": "./dist/server/description-list/index.js",
-      "default": "./dist/description-list/index.js"
+      "types": "./dist/libraries/brishstack/description-list/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/description-list/index.js",
+      "default": "./dist/libraries/brishstack/description-list/index.js"
     },
     "./dialog": {
-      "types": "./dist/dialog/index.d.ts",
-      "brishstack-server": "./dist/server/dialog/index.js",
-      "default": "./dist/dialog/index.js"
+      "types": "./dist/libraries/brishstack/dialog/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/dialog/index.js",
+      "default": "./dist/libraries/brishstack/dialog/index.js"
     },
     "./drawer": {
-      "types": "./dist/drawer/index.d.ts",
-      "brishstack-server": "./dist/server/drawer/index.js",
-      "default": "./dist/drawer/index.js"
+      "types": "./dist/libraries/brishstack/drawer/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/drawer/index.js",
+      "default": "./dist/libraries/brishstack/drawer/index.js"
     },
     "./dropdown-menu": {
-      "types": "./dist/dropdown-menu/index.d.ts",
-      "brishstack-server": "./dist/server/dropdown-menu/index.js",
-      "default": "./dist/dropdown-menu/index.js"
+      "types": "./dist/libraries/brishstack/dropdown-menu/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/dropdown-menu/index.js",
+      "default": "./dist/libraries/brishstack/dropdown-menu/index.js"
     },
     "./empty-state": {
-      "types": "./dist/empty-state/index.d.ts",
-      "brishstack-server": "./dist/server/empty-state/index.js",
-      "default": "./dist/empty-state/index.js"
+      "types": "./dist/libraries/brishstack/empty-state/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/empty-state/index.js",
+      "default": "./dist/libraries/brishstack/empty-state/index.js"
     },
     "./field": {
-      "types": "./dist/field/index.d.ts",
-      "brishstack-server": "./dist/server/field/index.js",
-      "default": "./dist/field/index.js"
+      "types": "./dist/libraries/brishstack/field/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/field/index.js",
+      "default": "./dist/libraries/brishstack/field/index.js"
     },
     "./file-upload": {
-      "types": "./dist/file-upload/index.d.ts",
-      "brishstack-server": "./dist/server/file-upload/index.js",
-      "default": "./dist/file-upload/index.js"
+      "types": "./dist/libraries/brishstack/file-upload/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/file-upload/index.js",
+      "default": "./dist/libraries/brishstack/file-upload/index.js"
     },
     "./form": {
-      "types": "./dist/form/index.d.ts",
-      "brishstack-server": "./dist/server/form/index.js",
-      "default": "./dist/form/index.js"
+      "types": "./dist/libraries/brishstack/form/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/form/index.js",
+      "default": "./dist/libraries/brishstack/form/index.js"
     },
     "./form-field": {
-      "types": "./dist/form-field/index.d.ts",
-      "brishstack-server": "./dist/server/form-field/index.js",
-      "default": "./dist/form-field/index.js"
+      "types": "./dist/libraries/brishstack/form-field/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/form-field/index.js",
+      "default": "./dist/libraries/brishstack/form-field/index.js"
     },
     "./heading": {
-      "types": "./dist/heading/index.d.ts",
-      "brishstack-server": "./dist/server/heading/index.js",
-      "default": "./dist/heading/index.js"
+      "types": "./dist/libraries/brishstack/heading/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/heading/index.js",
+      "default": "./dist/libraries/brishstack/heading/index.js"
     },
     "./hover-card": {
-      "types": "./dist/hover-card/index.d.ts",
-      "brishstack-server": "./dist/server/hover-card/index.js",
-      "default": "./dist/hover-card/index.js"
+      "types": "./dist/libraries/brishstack/hover-card/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/hover-card/index.js",
+      "default": "./dist/libraries/brishstack/hover-card/index.js"
     },
     "./icon-button": {
-      "types": "./dist/icon-button/index.d.ts",
-      "brishstack-server": "./dist/server/icon-button/index.js",
-      "default": "./dist/icon-button/index.js"
+      "types": "./dist/libraries/brishstack/icon-button/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/icon-button/index.js",
+      "default": "./dist/libraries/brishstack/icon-button/index.js"
     },
     "./input": {
-      "types": "./dist/input/index.d.ts",
-      "brishstack-server": "./dist/server/input/index.js",
-      "default": "./dist/input/index.js"
+      "types": "./dist/libraries/brishstack/input/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/input/index.js",
+      "default": "./dist/libraries/brishstack/input/index.js"
     },
     "./input-group": {
-      "types": "./dist/input-group/index.d.ts",
-      "brishstack-server": "./dist/server/input-group/index.js",
-      "default": "./dist/input-group/index.js"
+      "types": "./dist/libraries/brishstack/input-group/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/input-group/index.js",
+      "default": "./dist/libraries/brishstack/input-group/index.js"
     },
     "./kbd": {
-      "types": "./dist/kbd/index.d.ts",
-      "brishstack-server": "./dist/server/kbd/index.js",
-      "default": "./dist/kbd/index.js"
+      "types": "./dist/libraries/brishstack/kbd/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/kbd/index.js",
+      "default": "./dist/libraries/brishstack/kbd/index.js"
     },
     "./label": {
-      "types": "./dist/label/index.d.ts",
-      "brishstack-server": "./dist/server/label/index.js",
-      "default": "./dist/label/index.js"
+      "types": "./dist/libraries/brishstack/label/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/label/index.js",
+      "default": "./dist/libraries/brishstack/label/index.js"
     },
     "./link": {
-      "types": "./dist/link/index.d.ts",
-      "brishstack-server": "./dist/server/link/index.js",
-      "default": "./dist/link/index.js"
+      "types": "./dist/libraries/brishstack/link/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/link/index.js",
+      "default": "./dist/libraries/brishstack/link/index.js"
     },
     "./list": {
-      "types": "./dist/list/index.d.ts",
-      "brishstack-server": "./dist/server/list/index.js",
-      "default": "./dist/list/index.js"
+      "types": "./dist/libraries/brishstack/list/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/list/index.js",
+      "default": "./dist/libraries/brishstack/list/index.js"
     },
     "./listbox": {
-      "types": "./dist/listbox/index.d.ts",
-      "brishstack-server": "./dist/server/listbox/index.js",
-      "default": "./dist/listbox/index.js"
+      "types": "./dist/libraries/brishstack/listbox/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/listbox/index.js",
+      "default": "./dist/libraries/brishstack/listbox/index.js"
     },
     "./menubar": {
-      "types": "./dist/menubar/index.d.ts",
-      "brishstack-server": "./dist/server/menubar/index.js",
-      "default": "./dist/menubar/index.js"
+      "types": "./dist/libraries/brishstack/menubar/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/menubar/index.js",
+      "default": "./dist/libraries/brishstack/menubar/index.js"
     },
     "./multi-select": {
-      "types": "./dist/multi-select/index.d.ts",
-      "brishstack-server": "./dist/server/multi-select/index.js",
-      "default": "./dist/multi-select/index.js"
+      "types": "./dist/libraries/brishstack/multi-select/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/multi-select/index.js",
+      "default": "./dist/libraries/brishstack/multi-select/index.js"
     },
     "./native-select": {
-      "types": "./dist/native-select/index.d.ts",
-      "brishstack-server": "./dist/server/native-select/index.js",
-      "default": "./dist/native-select/index.js"
+      "types": "./dist/libraries/brishstack/native-select/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/native-select/index.js",
+      "default": "./dist/libraries/brishstack/native-select/index.js"
     },
     "./navigation-menu": {
-      "types": "./dist/navigation-menu/index.d.ts",
-      "brishstack-server": "./dist/server/navigation-menu/index.js",
-      "default": "./dist/navigation-menu/index.js"
+      "types": "./dist/libraries/brishstack/navigation-menu/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/navigation-menu/index.js",
+      "default": "./dist/libraries/brishstack/navigation-menu/index.js"
     },
     "./number-input": {
-      "types": "./dist/number-input/index.d.ts",
-      "brishstack-server": "./dist/server/number-input/index.js",
-      "default": "./dist/number-input/index.js"
+      "types": "./dist/libraries/brishstack/number-input/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/number-input/index.js",
+      "default": "./dist/libraries/brishstack/number-input/index.js"
     },
     "./pagination": {
-      "types": "./dist/pagination/index.d.ts",
-      "brishstack-server": "./dist/server/pagination/index.js",
-      "default": "./dist/pagination/index.js"
+      "types": "./dist/libraries/brishstack/pagination/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/pagination/index.js",
+      "default": "./dist/libraries/brishstack/pagination/index.js"
     },
     "./password-input": {
-      "types": "./dist/password-input/index.d.ts",
-      "brishstack-server": "./dist/server/password-input/index.js",
-      "default": "./dist/password-input/index.js"
+      "types": "./dist/libraries/brishstack/password-input/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/password-input/index.js",
+      "default": "./dist/libraries/brishstack/password-input/index.js"
     },
     "./pin-input": {
-      "types": "./dist/pin-input/index.d.ts",
-      "brishstack-server": "./dist/server/pin-input/index.js",
-      "default": "./dist/pin-input/index.js"
+      "types": "./dist/libraries/brishstack/pin-input/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/pin-input/index.js",
+      "default": "./dist/libraries/brishstack/pin-input/index.js"
     },
     "./popover": {
-      "types": "./dist/popover/index.d.ts",
-      "brishstack-server": "./dist/server/popover/index.js",
-      "default": "./dist/popover/index.js"
+      "types": "./dist/libraries/brishstack/popover/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/popover/index.js",
+      "default": "./dist/libraries/brishstack/popover/index.js"
     },
     "./progress": {
-      "types": "./dist/progress/index.d.ts",
-      "brishstack-server": "./dist/server/progress/index.js",
-      "default": "./dist/progress/index.js"
+      "types": "./dist/libraries/brishstack/progress/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/progress/index.js",
+      "default": "./dist/libraries/brishstack/progress/index.js"
     },
     "./radio-group": {
-      "types": "./dist/radio-group/index.d.ts",
-      "brishstack-server": "./dist/server/radio-group/index.js",
-      "default": "./dist/radio-group/index.js"
+      "types": "./dist/libraries/brishstack/radio-group/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/radio-group/index.js",
+      "default": "./dist/libraries/brishstack/radio-group/index.js"
     },
     "./scroll-area": {
-      "types": "./dist/scroll-area/index.d.ts",
-      "brishstack-server": "./dist/server/scroll-area/index.js",
-      "default": "./dist/scroll-area/index.js"
+      "types": "./dist/libraries/brishstack/scroll-area/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/scroll-area/index.js",
+      "default": "./dist/libraries/brishstack/scroll-area/index.js"
     },
     "./search-input": {
-      "types": "./dist/search-input/index.d.ts",
-      "brishstack-server": "./dist/server/search-input/index.js",
-      "default": "./dist/search-input/index.js"
+      "types": "./dist/libraries/brishstack/search-input/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/search-input/index.js",
+      "default": "./dist/libraries/brishstack/search-input/index.js"
     },
     "./segmented-control": {
-      "types": "./dist/segmented-control/index.d.ts",
-      "brishstack-server": "./dist/server/segmented-control/index.js",
-      "default": "./dist/segmented-control/index.js"
+      "types": "./dist/libraries/brishstack/segmented-control/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/segmented-control/index.js",
+      "default": "./dist/libraries/brishstack/segmented-control/index.js"
     },
     "./select": {
-      "types": "./dist/select/index.d.ts",
-      "brishstack-server": "./dist/server/select/index.js",
-      "default": "./dist/select/index.js"
+      "types": "./dist/libraries/brishstack/select/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/select/index.js",
+      "default": "./dist/libraries/brishstack/select/index.js"
     },
     "./separator": {
-      "types": "./dist/separator/index.d.ts",
-      "brishstack-server": "./dist/server/separator/index.js",
-      "default": "./dist/separator/index.js"
+      "types": "./dist/libraries/brishstack/separator/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/separator/index.js",
+      "default": "./dist/libraries/brishstack/separator/index.js"
     },
     "./sheet": {
-      "types": "./dist/sheet/index.d.ts",
-      "brishstack-server": "./dist/server/sheet/index.js",
-      "default": "./dist/sheet/index.js"
+      "types": "./dist/libraries/brishstack/sheet/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/sheet/index.js",
+      "default": "./dist/libraries/brishstack/sheet/index.js"
     },
     "./sidebar": {
-      "types": "./dist/sidebar/index.d.ts",
-      "brishstack-server": "./dist/server/sidebar/index.js",
-      "default": "./dist/sidebar/index.js"
+      "types": "./dist/libraries/brishstack/sidebar/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/sidebar/index.js",
+      "default": "./dist/libraries/brishstack/sidebar/index.js"
     },
     "./skeleton": {
-      "types": "./dist/skeleton/index.d.ts",
-      "brishstack-server": "./dist/server/skeleton/index.js",
-      "default": "./dist/skeleton/index.js"
+      "types": "./dist/libraries/brishstack/skeleton/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/skeleton/index.js",
+      "default": "./dist/libraries/brishstack/skeleton/index.js"
     },
     "./slider": {
-      "types": "./dist/slider/index.d.ts",
-      "brishstack-server": "./dist/server/slider/index.js",
-      "default": "./dist/slider/index.js"
+      "types": "./dist/libraries/brishstack/slider/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/slider/index.js",
+      "default": "./dist/libraries/brishstack/slider/index.js"
     },
     "./spinner": {
-      "types": "./dist/spinner/index.d.ts",
-      "brishstack-server": "./dist/server/spinner/index.js",
-      "default": "./dist/spinner/index.js"
+      "types": "./dist/libraries/brishstack/spinner/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/spinner/index.js",
+      "default": "./dist/libraries/brishstack/spinner/index.js"
     },
     "./split-button": {
-      "types": "./dist/split-button/index.d.ts",
-      "brishstack-server": "./dist/server/split-button/index.js",
-      "default": "./dist/split-button/index.js"
+      "types": "./dist/libraries/brishstack/split-button/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/split-button/index.js",
+      "default": "./dist/libraries/brishstack/split-button/index.js"
     },
     "./splitter": {
-      "types": "./dist/splitter/index.d.ts",
-      "brishstack-server": "./dist/server/splitter/index.js",
-      "default": "./dist/splitter/index.js"
+      "types": "./dist/libraries/brishstack/splitter/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/splitter/index.js",
+      "default": "./dist/libraries/brishstack/splitter/index.js"
     },
     "./stat": {
-      "types": "./dist/stat/index.d.ts",
-      "brishstack-server": "./dist/server/stat/index.js",
-      "default": "./dist/stat/index.js"
+      "types": "./dist/libraries/brishstack/stat/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/stat/index.js",
+      "default": "./dist/libraries/brishstack/stat/index.js"
     },
     "./stepper": {
-      "types": "./dist/stepper/index.d.ts",
-      "brishstack-server": "./dist/server/stepper/index.js",
-      "default": "./dist/stepper/index.js"
+      "types": "./dist/libraries/brishstack/stepper/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/stepper/index.js",
+      "default": "./dist/libraries/brishstack/stepper/index.js"
     },
     "./switch": {
-      "types": "./dist/switch/index.d.ts",
-      "brishstack-server": "./dist/server/switch/index.js",
-      "default": "./dist/switch/index.js"
+      "types": "./dist/libraries/brishstack/switch/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/switch/index.js",
+      "default": "./dist/libraries/brishstack/switch/index.js"
     },
     "./table": {
-      "types": "./dist/table/index.d.ts",
-      "brishstack-server": "./dist/server/table/index.js",
-      "default": "./dist/table/index.js"
+      "types": "./dist/libraries/brishstack/table/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/table/index.js",
+      "default": "./dist/libraries/brishstack/table/index.js"
     },
     "./tabs": {
-      "types": "./dist/tabs/index.d.ts",
-      "brishstack-server": "./dist/server/tabs/index.js",
-      "default": "./dist/tabs/index.js"
+      "types": "./dist/libraries/brishstack/tabs/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/tabs/index.js",
+      "default": "./dist/libraries/brishstack/tabs/index.js"
     },
     "./tags-input": {
-      "types": "./dist/tags-input/index.d.ts",
-      "brishstack-server": "./dist/server/tags-input/index.js",
-      "default": "./dist/tags-input/index.js"
+      "types": "./dist/libraries/brishstack/tags-input/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/tags-input/index.js",
+      "default": "./dist/libraries/brishstack/tags-input/index.js"
     },
     "./text": {
-      "types": "./dist/text/index.d.ts",
-      "brishstack-server": "./dist/server/text/index.js",
-      "default": "./dist/text/index.js"
+      "types": "./dist/libraries/brishstack/text/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/text/index.js",
+      "default": "./dist/libraries/brishstack/text/index.js"
     },
     "./textarea": {
-      "types": "./dist/textarea/index.d.ts",
-      "brishstack-server": "./dist/server/textarea/index.js",
-      "default": "./dist/textarea/index.js"
+      "types": "./dist/libraries/brishstack/textarea/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/textarea/index.js",
+      "default": "./dist/libraries/brishstack/textarea/index.js"
     },
     "./theme-scope": {
-      "types": "./dist/theme-scope/index.d.ts",
-      "brishstack-server": "./dist/server/theme-scope/index.js",
-      "default": "./dist/theme-scope/index.js"
+      "types": "./dist/libraries/brishstack/theme-scope/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/theme-scope/index.js",
+      "default": "./dist/libraries/brishstack/theme-scope/index.js"
     },
     "./time-field": {
-      "types": "./dist/time-field/index.d.ts",
-      "brishstack-server": "./dist/server/time-field/index.js",
-      "default": "./dist/time-field/index.js"
+      "types": "./dist/libraries/brishstack/time-field/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/time-field/index.js",
+      "default": "./dist/libraries/brishstack/time-field/index.js"
     },
     "./timeline": {
-      "types": "./dist/timeline/index.d.ts",
-      "brishstack-server": "./dist/server/timeline/index.js",
-      "default": "./dist/timeline/index.js"
+      "types": "./dist/libraries/brishstack/timeline/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/timeline/index.js",
+      "default": "./dist/libraries/brishstack/timeline/index.js"
     },
     "./toast": {
-      "types": "./dist/toast/index.d.ts",
-      "brishstack-server": "./dist/server/toast/index.js",
-      "default": "./dist/toast/index.js"
+      "types": "./dist/libraries/brishstack/toast/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/toast/index.js",
+      "default": "./dist/libraries/brishstack/toast/index.js"
     },
     "./toggle": {
-      "types": "./dist/toggle/index.d.ts",
-      "brishstack-server": "./dist/server/toggle/index.js",
-      "default": "./dist/toggle/index.js"
+      "types": "./dist/libraries/brishstack/toggle/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/toggle/index.js",
+      "default": "./dist/libraries/brishstack/toggle/index.js"
     },
     "./toggle-group": {
-      "types": "./dist/toggle-group/index.d.ts",
-      "brishstack-server": "./dist/server/toggle-group/index.js",
-      "default": "./dist/toggle-group/index.js"
+      "types": "./dist/libraries/brishstack/toggle-group/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/toggle-group/index.js",
+      "default": "./dist/libraries/brishstack/toggle-group/index.js"
     },
     "./toolbar": {
-      "types": "./dist/toolbar/index.d.ts",
-      "brishstack-server": "./dist/server/toolbar/index.js",
-      "default": "./dist/toolbar/index.js"
+      "types": "./dist/libraries/brishstack/toolbar/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/toolbar/index.js",
+      "default": "./dist/libraries/brishstack/toolbar/index.js"
     },
     "./tooltip": {
-      "types": "./dist/tooltip/index.d.ts",
-      "brishstack-server": "./dist/server/tooltip/index.js",
-      "default": "./dist/tooltip/index.js"
+      "types": "./dist/libraries/brishstack/tooltip/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/tooltip/index.js",
+      "default": "./dist/libraries/brishstack/tooltip/index.js"
     },
     "./tree-view": {
-      "types": "./dist/tree-view/index.d.ts",
-      "brishstack-server": "./dist/server/tree-view/index.js",
-      "default": "./dist/tree-view/index.js"
+      "types": "./dist/libraries/brishstack/tree-view/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/tree-view/index.js",
+      "default": "./dist/libraries/brishstack/tree-view/index.js"
     },
     "./virtual-list": {
-      "types": "./dist/virtual-list/index.d.ts",
-      "brishstack-server": "./dist/server/virtual-list/index.js",
-      "default": "./dist/virtual-list/index.js"
+      "types": "./dist/libraries/brishstack/virtual-list/index.d.ts",
+      "brishstack-server": "./dist/server/libraries/brishstack/virtual-list/index.js",
+      "default": "./dist/libraries/brishstack/virtual-list/index.js"
     },
     "./theme.css": "./theme.css",
     "./package.json": "./package.json"

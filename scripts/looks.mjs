@@ -4,7 +4,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { compile, scanText } from '@brishstack/css';
 
-const src = fileURLToPath(new URL('../src', import.meta.url));
+const src = fileURLToPath(new URL('../src/libraries/brishstack', import.meta.url));
 const real = (path) => [path.replace(/\.js$/, '.ts'), path.replace(/\.js$/, '.tsx')].find(existsSync);
 
 /** The code of a component, with only those lines of our shared files that it uses. */

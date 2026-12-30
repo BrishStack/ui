@@ -9,7 +9,7 @@ import * as words from './words.mjs';
 
 const at = (path) => fileURLToPath(new URL(path, import.meta.url));
 const MARK = '<!-- Written by `npm run guides`. Change `scripts/words.mjs`, or the comments in the source. -->';
-const SOURCE = 'https://github.com/BrishStack/ui/blob/main/src';
+const SOURCE = 'https://github.com/BrishStack/ui/blob/main/src/libraries/brishstack';
 /** Every part has these. A sentence says so once. */
 const COMMON = new Set(['as', 'render', 'class']);
 const SIZES = ['sm', 'md', 'lg', 'xl'];

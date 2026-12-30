@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
-import { Select } from '../../src/select/index.js';
+import { Select } from '../../src/libraries/brishstack/select/index.js';
 import { $, accessible, mount, noSidewaysScroll, settled, style } from './setup.js';
 
 const Roast = (props: { class?: string; long?: boolean }) => (

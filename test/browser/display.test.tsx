@@ -2,7 +2,16 @@ import { expect, test } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { Display } from '../../docs/sample/display.js';
 import { VisuallyHidden } from '@brishstack/primitives/visually-hidden';
-import { Accordion, Avatar, NavigationMenu, Pagination, Sidebar, Splitter, Table, TreeView } from '../../src/index.js';
+import {
+  Accordion,
+  Avatar,
+  NavigationMenu,
+  Pagination,
+  Sidebar,
+  Splitter,
+  Table,
+  TreeView,
+} from '../../src/libraries/brishstack/index.js';
 import { $, accessible, mount, noSidewaysScroll, settled, style } from './setup.js';
 
 const box = (el: Element) => el.getBoundingClientRect();

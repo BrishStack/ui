@@ -1,8 +1,8 @@
 import { signal } from '@brishstack/js';
 import { expect, test } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
-import { Button } from '../../src/button/index.js';
-import { IconButton } from '../../src/icon-button/index.js';
+import { Button } from '../../src/libraries/brishstack/button/index.js';
+import { IconButton } from '../../src/libraries/brishstack/icon-button/index.js';
 import { $, accessible, mount, noSidewaysScroll, style } from './setup.js';
 
 const variants = ['primary', 'outline', 'soft', 'ghost', 'danger'] as const;

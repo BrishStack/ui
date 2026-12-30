@@ -1,8 +1,8 @@
 import { expect, test } from 'vitest';
-import { Button } from '../../src/button/index.js';
-import { Dialog } from '../../src/dialog/index.js';
+import { Button } from '../../src/libraries/brishstack/button/index.js';
+import { Dialog } from '../../src/libraries/brishstack/dialog/index.js';
 import { createTheme } from '../../src/theme/index.js';
-import { ThemeScope } from '../../src/theme-scope/index.js';
+import { ThemeScope } from '../../src/libraries/brishstack/theme-scope/index.js';
 import { $, accessible, mount, settled, style } from './setup.js';
 
 test.each([

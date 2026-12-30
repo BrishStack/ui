@@ -126,7 +126,7 @@ Its look comes from these. Set one in [your theme](theming.md#change-a-value) fo
 
 ### Your own copy
 
-When classes and the theme are not enough, take the source into your project and change every line of it. See [what that means](commands.md#own-a-component), or [read it first](https://github.com/BrishStack/ui/blob/main/src/breadcrumb/index.tsx).
+When classes and the theme are not enough, take the source into your project and change every line of it. See [what that means](commands.md#own-a-component), or [read it first](https://github.com/BrishStack/ui/blob/main/src/libraries/brishstack/breadcrumb/index.tsx).
 
 ```sh
 npx bsui add breadcrumb

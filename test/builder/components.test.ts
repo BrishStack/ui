@@ -4,13 +4,13 @@ import { fits, groups, nameOf } from '../../builder/component-list.js';
 import { exampleIn } from '../../builder/examples.js';
 
 const root = new URL('../../', import.meta.url);
-/** What is in `src` and is not a component to look at. */
-const others = ['cli', 'internal', 'theme', 'theme-scope'];
+/** What is there and is not a component to look at. */
+const others = ['internal', 'theme-scope'];
 const listed = Object.values(groups).flat();
 const guide = (component: string) => readFileSync(new URL(`docs/${component}.md`, root), 'utf8');
 
 test('the view has every component of `src`, once', () => {
-  const folders = readdirSync(new URL('src', root), { withFileTypes: true })
+  const folders = readdirSync(new URL('src/libraries/brishstack', root), { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name);
   for (const other of others) expect(folders).toContain(other);

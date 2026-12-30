@@ -2,7 +2,7 @@
 import { type Component, For, type Renderable, Show, signal } from '@brishstack/js';
 import { ErrorBoundary, lazy, Suspense } from '@brishstack/js/async';
 import { render } from '@brishstack/web';
-import { Spinner } from '../src/spinner/index.js';
+import { Spinner } from '../src/libraries/brishstack/spinner/index.js';
 import { loadFonts } from './fonts.js';
 import { Screens } from './screens.js';
 import type { Lang } from './shop-words.js';

@@ -28,9 +28,9 @@ import {
   TagsInput,
   Textarea,
   TimeField,
-} from '../../src/index.js';
+} from '../../src/libraries/brishstack/index.js';
 import { createTheme } from '../../src/theme/index.js';
-import { ThemeScope } from '../../src/theme-scope/index.js';
+import { ThemeScope } from '../../src/libraries/brishstack/theme-scope/index.js';
 import { $, accessible, mount, noSidewaysScroll, settled, style } from './setup.js';
 
 const views = { Basics, Panels, Display, Advanced };

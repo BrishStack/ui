@@ -1,9 +1,9 @@
 import { SearchIcon } from '@brishstack/icons/jsx';
 import { render } from '@brishstack/web';
-import { Button } from '../../src/button/index.js';
-import { Dialog } from '../../src/dialog/index.js';
-import { Select } from '../../src/select/index.js';
-import { ThemeScope } from '../../src/theme-scope/index.js';
+import { Button } from '../../src/libraries/brishstack/button/index.js';
+import { Dialog } from '../../src/libraries/brishstack/dialog/index.js';
+import { Select } from '../../src/libraries/brishstack/select/index.js';
+import { ThemeScope } from '../../src/libraries/brishstack/theme-scope/index.js';
 import { Advanced } from './advanced.js';
 import { Basics } from './basics.js';
 import { Display } from './display.js';

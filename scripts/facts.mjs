@@ -11,8 +11,9 @@ const CALL = 0;
 /** Whole types, with 'one quote'. */
 const FLAGS = 1 | (2 ** 28);
 
-export const folders = readdirSync(`${root}src`, { withFileTypes: true })
-  .filter((each) => each.isDirectory() && !['internal', 'theme', 'cli', 'theme-scope'].includes(each.name))
+const OURS = `${root}src/libraries/brishstack`;
+export const folders = readdirSync(OURS, { withFileTypes: true })
+  .filter((each) => each.isDirectory() && !['internal', 'theme-scope'].includes(each.name))
   .map(({ name }) => name);
 
 export function readFacts() {
@@ -42,8 +43,7 @@ export function readFacts() {
     return signature && (first ? props(checker.getTypeOfSymbol(first)) : []);
   };
   const facts = folders.map((name) => {
-    const source =
-      program.getSourceFile(`${root}src/${name}/index.tsx`) ?? program.getSourceFile(`${root}src/${name}/index.ts`);
+    const source = program.getSourceFile(`${OURS}/${name}/index.tsx`);
     const parts = [];
     for (const symbol of checker.getExportsOfModule(checker.getSymbolAtLocation(source))) {
       if (!/^[A-Z]/.test(symbol.name)) continue;

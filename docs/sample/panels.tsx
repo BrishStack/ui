@@ -24,7 +24,7 @@ import {
   Text,
   Toaster,
   Tooltip,
-} from '../../src/index.js';
+} from '../../src/libraries/brishstack/index.js';
 
 const later = () => new Promise((resolve) => setTimeout(resolve, 800));
 

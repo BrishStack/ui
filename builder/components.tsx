@@ -1,7 +1,7 @@
 // Every component of `ui`, ready to use. The examples are those of the guides, in docs/. Loaded when it is first shown.
 /// <reference types="vite/client" />
 import { For, type Renderable, signal } from '@brishstack/js';
-import { Alert, Button, Heading, Link, SearchInput } from '../src/index.js';
+import { Alert, Button, Heading, Link, SearchInput } from '../src/libraries/brishstack/index.js';
 import { fits, type Group, groups, guideOf, nameOf } from './component-list.js';
 import { say } from './words.js';
 

@@ -2,7 +2,16 @@ import { CheckIcon, CloseIcon, LockIcon, PlusIcon, UnlockIcon } from '@brishstac
 import { createUniqueId, effect, For, type Renderable, Show, signal } from '@brishstack/js';
 import { RadioGroup as Choices } from '@brishstack/primitives/radio-group';
 import { colors } from '@brishstack/css/colors';
-import { Button, ColorPicker, Combobox, IconButton, Input, Popover, SegmentedControl, Tooltip } from '../src/index.js';
+import {
+  Button,
+  ColorPicker,
+  Combobox,
+  IconButton,
+  Input,
+  Popover,
+  SegmentedControl,
+  Tooltip,
+} from '../src/libraries/brishstack/index.js';
 import { type GreyName, greyNames, mainNames } from '../src/theme/index.js';
 import { fontFrom, fontName, fonts, isListed } from './fonts.js';
 import { hexOf, isName, type Key, type Status, statuses, withColor, withGrey, withStatus } from './look.js';

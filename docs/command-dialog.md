@@ -147,7 +147,7 @@ It also takes `class`, and what the element it draws takes, such as `id` and `on
 
 ### Your own copy
 
-When classes and the theme are not enough, take the source into your project and change every line of it. See [what that means](commands.md#own-a-component), or [read it first](https://github.com/BrishStack/ui/blob/main/src/command-dialog/index.tsx).
+When classes and the theme are not enough, take the source into your project and change every line of it. See [what that means](commands.md#own-a-component), or [read it first](https://github.com/BrishStack/ui/blob/main/src/libraries/brishstack/command-dialog/index.tsx).
 
 ```sh
 npx bsui add command-dialog

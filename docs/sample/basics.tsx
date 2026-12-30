@@ -27,7 +27,7 @@ import {
   Text,
   Toggle,
   ToggleGroup,
-} from '../../src/index.js';
+} from '../../src/libraries/brishstack/index.js';
 
 /** Every basic and form component, on one page. The browser tests check this page. */
 export const Basics = () => (

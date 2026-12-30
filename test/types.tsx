@@ -1,5 +1,5 @@
-import { Button } from '../src/button/index.js';
-import { Dialog } from '../src/dialog/index.js';
+import { Button } from '../src/libraries/brishstack/button/index.js';
+import { Dialog } from '../src/libraries/brishstack/dialog/index.js';
 import { createTheme, type ThemeValues } from '../src/theme/index.js';
 
 // Checked by `npm run typecheck`: each line below must be an error, or the comment above it is one.

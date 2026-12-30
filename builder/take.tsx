@@ -1,6 +1,6 @@
 import { CheckIcon, CopyIcon } from '@brishstack/icons/jsx';
 import { type Renderable, Show, signal } from '@brishstack/js';
-import { Button, Input, Popover } from '../src/index.js';
+import { Button, Input, Popover } from '../src/libraries/brishstack/index.js';
 import { createTheme } from '../src/theme/index.js';
 import { fontLink } from './fonts.js';
 import { code, complain, look, options, tell } from './state.js';

@@ -1,0 +1,21 @@
+import { bx } from '@brishstack/css/merge';
+import { type Renderable, splitProps } from '@brishstack/js';
+import { VirtualList as Primitive, type VirtualListProps as PrimitiveProps } from '@brishstack/primitives/virtual-list';
+import * as look from '../../../components/virtual-list/look.js';
+
+export type VirtualListProps = Omit<PrimitiveProps, 'height' | 'itemSize'> & {
+  /** In pixels. Default: 320. */
+  height?: number | undefined;
+  /** The height of a row in pixels, or of each by its index. Default: 44. */
+  itemSize?: PrimitiveProps['itemSize'] | undefined;
+};
+
+/** A very long list: only the rows that show are on the page. Name it with `aria-label`. */
+export function VirtualList(props: VirtualListProps): Renderable {
+  const [own, rest] = splitProps(props, ['height', 'itemSize', 'class', 'children']);
+  return (
+    <Primitive {...rest} height={own.height ?? 320} itemSize={own.itemSize ?? 44} class={bx(look.root, own.class)}>
+      {(index) => <div class={look.row}>{own.children(index)}</div>}
+    </Primitive>
+  );
+}

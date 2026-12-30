@@ -11,6 +11,7 @@ import brishstack from '../js/packages/compiler/src/vite.ts';
 // plain string alias would also catch the subpaths.
 const source = (path: string) =>
   fileURLToPath(new URL(path.startsWith('..') ? path : `../js/packages/${path}`, import.meta.url));
+const ours = fileURLToPath(new URL('src', import.meta.url));
 const alias = Object.entries({
   '@brishstack/signals': 'signals/src/index.ts',
   // Tests run with the development warnings on.
@@ -31,8 +32,12 @@ const alias = Object.entries({
 })
   .map(([name, path]) => ({ find: new RegExp(`^${name}$`), replacement: source(path) }))
   .concat(
-    { find: /^@brishstack\/primitives\/(.+)$/, replacement: `${source('../primitives/src')}/$1/index.ts` },
-    { find: /^@brishstack\/ui\/(.+)$/, replacement: `${fileURLToPath(new URL('src', import.meta.url))}/$1/index` },
+    {
+      find: /^@brishstack\/primitives\/(.+)$/,
+      replacement: `${source('../primitives/src/libraries/brishstack')}/$1/index.ts`,
+    },
+    { find: /^@brishstack\/ui\/theme$/, replacement: `${ours}/theme/index` },
+    { find: /^@brishstack\/ui\/(.+)$/, replacement: `${ours}/libraries/brishstack/$1/index` },
   );
 
 // A module imported with `?server` is compiled for the server, and so is what it imports of ours: a browser test can

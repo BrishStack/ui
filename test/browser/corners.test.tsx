@@ -1,16 +1,16 @@
 import { expect, test } from 'vitest';
-import { Carousel } from '../../src/carousel/index.js';
-import { Checkbox } from '../../src/checkbox/index.js';
+import { Carousel } from '../../src/libraries/brishstack/carousel/index.js';
+import { Checkbox } from '../../src/libraries/brishstack/checkbox/index.js';
 import { panel } from '../../src/internal/pointing.js';
-import { Listbox } from '../../src/listbox/index.js';
-import { NavigationMenu } from '../../src/navigation-menu/index.js';
-import { RadioGroup } from '../../src/radio-group/index.js';
-import { SegmentedControl } from '../../src/segmented-control/index.js';
-import { Stepper } from '../../src/stepper/index.js';
-import { Switch } from '../../src/switch/index.js';
-import { Tabs } from '../../src/tabs/index.js';
+import { Listbox } from '../../src/libraries/brishstack/listbox/index.js';
+import { NavigationMenu } from '../../src/libraries/brishstack/navigation-menu/index.js';
+import { RadioGroup } from '../../src/libraries/brishstack/radio-group/index.js';
+import { SegmentedControl } from '../../src/libraries/brishstack/segmented-control/index.js';
+import { Stepper } from '../../src/libraries/brishstack/stepper/index.js';
+import { Switch } from '../../src/libraries/brishstack/switch/index.js';
+import { Tabs } from '../../src/libraries/brishstack/tabs/index.js';
 import { createTheme } from '../../src/theme/index.js';
-import { Toolbar } from '../../src/toolbar/index.js';
+import { Toolbar } from '../../src/libraries/brishstack/toolbar/index.js';
 import { $, mount, settled, style } from './setup.js';
 
 /** Where a panel opens, and the corner nearest to its control. */

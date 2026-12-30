@@ -20,7 +20,7 @@ import {
   Table,
   Textarea,
   Toaster,
-} from '../src/index.js';
+} from '../src/libraries/brishstack/index.js';
 import { type Lang, languages, words } from './shop-words.js';
 
 /** Press it to see the loading icon, for 4 seconds. */

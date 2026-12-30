@@ -136,7 +136,7 @@ Put one of these before a class, and the class counts only then.
 
 ### Your own copy
 
-When classes and the theme are not enough, take the source into your project and change every line of it. See [what that means](commands.md#own-a-component), or [read it first](https://github.com/BrishStack/ui/blob/main/src/hover-card/index.tsx).
+When classes and the theme are not enough, take the source into your project and change every line of it. See [what that means](commands.md#own-a-component), or [read it first](https://github.com/BrishStack/ui/blob/main/src/libraries/brishstack/hover-card/index.tsx).
 
 ```sh
 npx bsui add hover-card

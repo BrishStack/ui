@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
-import { Button } from '../../src/button/index.js';
-import { IconButton } from '../../src/icon-button/index.js';
-import { Spinner } from '../../src/spinner/index.js';
+import { Button } from '../../src/libraries/brishstack/button/index.js';
+import { IconButton } from '../../src/libraries/brishstack/icon-button/index.js';
+import { Spinner } from '../../src/libraries/brishstack/spinner/index.js';
 import { $, accessible, mount, style } from './setup.js';
 
 const frames = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));

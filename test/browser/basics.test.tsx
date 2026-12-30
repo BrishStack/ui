@@ -2,7 +2,7 @@ import { PlusIcon } from '@brishstack/icons/jsx';
 import { expect, test } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { Basics } from '../../docs/sample/basics.js';
-import * as ui from '../../src/index.js';
+import * as ui from '../../src/libraries/brishstack/index.js';
 import { $, accessible, mount, noSidewaysScroll, settled, style } from './setup.js';
 
 const {

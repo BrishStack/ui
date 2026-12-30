@@ -1,7 +1,7 @@
 import { RedoIcon, ShuffleIcon, UndoIcon } from '@brishstack/icons/jsx';
 import { effect, type Renderable } from '@brishstack/js';
 import { render } from '@brishstack/web';
-import { Toaster, Toolbar, Tooltip } from '../src/index.js';
+import { Toaster, Toolbar, Tooltip } from '../src/libraries/brishstack/index.js';
 import { Tools } from './choices.js';
 import { loadFonts } from './fonts.js';
 import { Preview } from './frame.js';

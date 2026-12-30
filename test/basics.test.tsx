@@ -1,7 +1,7 @@
 import { signal } from '@brishstack/js';
 import { render } from '@brishstack/web';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import * as ui from '../src/index.js';
+import * as ui from '../src/libraries/brishstack/index.js';
 
 const {
   Alert,

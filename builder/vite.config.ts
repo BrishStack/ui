@@ -12,8 +12,6 @@ export default mergeConfig(
   {
     root,
     base: './',
-    // The examples of the guides import from the package, as an app does.
-    resolve: { alias: [{ find: /^@brishstack\/ui\//, replacement: `${resolve(root, '../src')}/` }] },
     server: { ...here, fs: { allow: [resolve(root, '../..')] } },
     preview: here,
     build: { rolldownOptions: { input: [resolve(root, 'index.html'), resolve(root, 'preview.html')] } },

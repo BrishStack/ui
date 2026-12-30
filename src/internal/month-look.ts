@@ -1,4 +1,4 @@
-import { buttonClass } from '../button/look.js';
+import { buttonClass } from '../components/button/look.js';
 
 export const monthClass = 'grid w-full min-w-0 grid-cols-1 gap-2 text-sm text-ink';
 

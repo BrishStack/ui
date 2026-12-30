@@ -19,7 +19,7 @@ import {
   TagsInput,
   TimeField,
   VirtualList,
-} from '../src/index.js';
+} from '../src/libraries/brishstack/index.js';
 
 let dispose: () => void;
 afterEach(() => {

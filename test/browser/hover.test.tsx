@@ -1,10 +1,10 @@
 import { signal } from '@brishstack/js';
 import { expect, test } from 'vitest';
 import { userEvent } from 'vitest/browser';
-import { Button } from '../../src/button/index.js';
+import { Button } from '../../src/libraries/brishstack/button/index.js';
 import { contrast, createTheme, greyNames, mainNames, type ThemeOptions } from '../../src/theme/index.js';
-import { ThemeScope } from '../../src/theme-scope/index.js';
-import { Toggle } from '../../src/toggle/index.js';
+import { ThemeScope } from '../../src/libraries/brishstack/theme-scope/index.js';
+import { Toggle } from '../../src/libraries/brishstack/toggle/index.js';
 import { $, mount, settled, style } from './setup.js';
 
 const canvas = document

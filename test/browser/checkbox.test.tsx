@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { Checkbox } from '../../src/checkbox/index.js';
+import { Checkbox } from '../../src/libraries/brishstack/checkbox/index.js';
 import { mount } from './setup.js';
 
 const places = () =>

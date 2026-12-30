@@ -19,7 +19,7 @@ import {
   TagsInput,
   TimeField,
   VirtualList,
-} from '../../src/index.js';
+} from '../../src/libraries/brishstack/index.js';
 
 const Part = (props: { name: string; children: Renderable }) => (
   <section class="grid min-w-0 grid-cols-1 content-start justify-items-start gap-3">

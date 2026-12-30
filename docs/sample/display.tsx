@@ -35,7 +35,7 @@ import {
   Timeline,
   Toolbar,
   TreeView,
-} from '../../src/index.js';
+} from '../../src/libraries/brishstack/index.js';
 
 const Part = (props: { name: string; wide?: boolean; children: Renderable }) => (
   <section
