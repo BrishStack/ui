@@ -97,16 +97,16 @@ export default () => (
 
 | Prop | Takes | Default | What it does |
 | --- | --- | --- | --- |
-| `value` | `TimeValue` |  | The time as `{ hour, minute }`, or `null`. Use it with `onValueChange`. |
 | `defaultValue` | `TimeValue` |  | The value at the start. It looks after itself from there. |
 | `onValueChange` | `(value: TimeValue \| null) => void` |  | Runs with the new value. |
 | `locale` | `string` | the browser's | The language of names, digits and order, such as `'de'`. |
 | `hourCycle` | `12 \| 24` |  | 12 or 24. By default the locale's. |
 | `showSeconds` | `boolean` | `false` | Asks for the seconds too. |
 | `disabled` | `boolean` | `false` | Cannot be used, and is not sent with a form. |
+| `labels` | `{ dayPeriod, hour, minute, second }` |  | Names for the parts, in place of the locale's. |
+| `value` | `TimeValue` |  | The time as `{ hour, minute }`, or `null`. Use it with `onValueChange`. |
 | `name` | `string` |  | Submits the time as `HH:MM:SS` with the form. |
 | `required` | `boolean` |  | With a name: the form is not sent while it is empty. |
-| `labels` | `{ dayPeriod, hour, minute, second }` |  | The words that it says itself, for another language. |
 
 It also takes `class`, and what the element it draws takes, such as `id` and `onClick`.
 

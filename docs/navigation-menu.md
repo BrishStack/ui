@@ -116,9 +116,9 @@ export default () => (
 
 | Prop | Takes | Default | What it does |
 | --- | --- | --- | --- |
-| `value` | `string` |  | The name of the open item, when you hold it yourself. Use it with `onValueChange`. |
 | `defaultValue` | `string` |  | The value at the start. It looks after itself from there. |
-| `onValueChange` | `(value: string) => void` |  | Runs with the new value. |
+| `onValueChange` | `(value: string) => void` |  | `''` when everything is closed. |
+| `value` | `string` |  | The name of the open item, when you hold it yourself. Use it with `onValueChange`. |
 
 ### NavigationMenu.Item
 

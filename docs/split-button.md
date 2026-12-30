@@ -140,8 +140,8 @@ export default () => (
 
 | Prop | Takes | Default | What it does |
 | --- | --- | --- | --- |
-| `onSelect` | a function |  | Chosen, by click or keyboard. `event.preventDefault()` keeps the menu open. |
 | `disabled` | `boolean` | `false` | It is shown, and cannot be chosen. |
+| `onSelect` | `(event: Event) => void` |  | Chosen, by click or keyboard. `event.preventDefault()` keeps the menu open. |
 | `variant` | `'danger'` |  | `danger` for what destroys something. |
 
 Every part also takes `class`, and what the element it draws takes, such as `id` and `onClick`.

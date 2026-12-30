@@ -25,7 +25,7 @@ export type ToastOptions = {
   duration?: number | undefined;
 };
 export type ToastData = PrimitiveData & Pick<ToastOptions, 'variant' | 'action'>;
-export type ToasterApi = ReturnType<typeof createToaster>;
+export interface ToasterApi extends ReturnType<typeof createToaster> {}
 
 /** The toasts of an application. Create it once, show it with `<Toaster>`, and `add` from anywhere. */
 export function createToaster(options?: ToasterOptions) {

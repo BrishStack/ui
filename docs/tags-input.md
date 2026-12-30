@@ -76,12 +76,12 @@ export default () => (
 
 | Prop | Takes | Default | What it does |
 | --- | --- | --- | --- |
-| `value` | `string[]` |  | The tags, a list of texts. Use it with `onValueChange`. |
 | `defaultValue` | `string[]` |  | The value at the start. It looks after itself from there. |
 | `onValueChange` | `(value: string[]) => void` |  | Runs with the new value. |
-| `max` | `number` |  | The most tags. |
 | `delimiter` | `string` | `','` | Typing or pasting this ends a tag. |
 | `disabled` | `boolean` | `false` | Cannot be used, and is not sent with a form. |
+| `value` | `string[]` |  | The tags, a list of texts. Use it with `onValueChange`. |
+| `max` | `number` |  | The most tags. |
 | `name` | `string` |  | Its name in a form. Give one, and it is sent. |
 | `required` | `boolean` |  | With a name: the form is not sent while there is no tag. |
 | `labels` | `{ remove }` |  | The words that it says itself, for another language. |

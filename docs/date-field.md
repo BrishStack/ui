@@ -87,16 +87,16 @@ export default () => (
 
 | Prop | Takes | Default | What it does |
 | --- | --- | --- | --- |
-| `value` | `CalendarDate` |  | The date as `{ year, month, day }`, or `null`. Use it with `onValueChange`. |
 | `defaultValue` | `CalendarDate` |  | The value at the start. It looks after itself from there. |
 | `onValueChange` | `(value: CalendarDate \| null) => void` |  | A whole date, or `null` once a part is emptied. |
 | `locale` | `string` | the browser's | The language of names, digits and order, such as `'de'`. |
 | `calendar` | `string` |  | The calendar typed in, as `Calendar.Root` takes it. The value stays Gregorian. |
+| `isInvalid` | `(date: CalendarDate) => boolean` |  | A whole date that may not be chosen: it is marked, and the value stays `null`. |
 | `disabled` | `boolean` | `false` | Cannot be used, and is not sent with a form. |
+| `labels` | `{ day, month, year }` |  | Names for the parts, in place of the locale's. |
+| `value` | `CalendarDate` |  | The date as `{ year, month, day }`, or `null`. Use it with `onValueChange`. |
 | `name` | `string` |  | Submits the date as `YYYY-MM-DD` with the form. |
 | `required` | `boolean` |  | With a name: the form is not sent while it is empty. |
-| `isInvalid` | `(date: CalendarDate) => boolean` |  | Dates that may not be chosen. |
-| `labels` | `{ day, month, year }` |  | Names for the parts, in place of the locale's. |
 
 It also takes `class`, and what the element it draws takes, such as `id` and `onClick`.
 

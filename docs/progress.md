@@ -79,9 +79,9 @@ export default () => (
 
 | Prop | Takes | Default | What it does |
 | --- | --- | --- | --- |
-| `value` | `number` |  | How far it is, or `null` when nobody knows. |
 | `max` | `number` | `100` | The number that is all of it. |
 | `getValueLabel` | `(value: number, max: number) => string` |  | What screen readers hear: `(value, max) => "2 of 5 files"`. |
+| `value` | `number` |  | How far it is, or `null` when nobody knows. |
 | `label` | text or elements |  | What is under way, above the bar with how far it is. Without it, set `aria-label`. |
 
 It also takes `class`, and what the element it draws takes, such as `id` and `onClick`.

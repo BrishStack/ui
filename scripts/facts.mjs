@@ -26,7 +26,7 @@ export function readFacts() {
   const props = (type) =>
     checker
       .getPropertiesOfType(type)
-      .filter(isOurs)
+      .filter((each) => isOurs(each) && !each.name.startsWith('aria-'))
       .map((symbol) => ({
         name: symbol.name,
         about: line(symbol.getDocumentationComment(checker)),

@@ -110,8 +110,8 @@ export default () => (
 | `defaultIndex` | `number` | `0` | The slide it starts at, counted from 0. |
 | `onIndexChange` | `(index: number) => void` |  | Runs with the number of the slide. |
 | `loop` | `boolean` | `false` | Next from the last slide goes to the first. |
-| `index` | `number` |  | The slide it is at, when you hold it yourself. Use it with `onIndexChange`. |
 | `locale` | `string` | the browser's | The language of names, digits and order, such as `'de'`. |
+| `index` | `number` |  | The slide it is at, when you hold it yourself. Use it with `onIndexChange`. |
 | `peek` | `boolean` | `true` | Shows a part of the slides beside the current one. |
 | `labels` | `{ previous, next, slides }` |  | The words of its buttons: `{ previous, next, slides }`. |
 

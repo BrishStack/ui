@@ -151,12 +151,12 @@ export default () => (
 
 | Prop | Takes | Default | What it does |
 | --- | --- | --- | --- |
-| `value` | `string` |  | The name of the chosen item, when you hold it yourself. Use it with `onValueChange`. |
 | `defaultValue` | `string` |  | The value at the start. It looks after itself from there. |
 | `onValueChange` | `(value: string) => void` |  | Runs with the new value. |
-| `expanded` | `string[]` |  | The branches that are open, when you hold them yourself. Use it with `onExpandedChange`. |
 | `defaultExpanded` | `string[]` | `[]` | The branches that are open at the start. |
 | `onExpandedChange` | `(expanded: string[]) => void` |  | Runs with the names of all open branches. |
+| `value` | `string` |  | The name of the chosen item, when you hold it yourself. Use it with `onValueChange`. |
+| `expanded` | `string[]` |  | The branches that are open, when you hold them yourself. Use it with `onExpandedChange`. |
 
 ### TreeView.Item
 

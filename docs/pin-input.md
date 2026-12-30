@@ -90,13 +90,13 @@ export default () => (
 
 | Prop | Takes | Default | What it does |
 | --- | --- | --- | --- |
-| `value` | `string` |  | The characters typed so far, as one text. Use it with `onValueChange`. |
 | `defaultValue` | `string` |  | The value at the start. It looks after itself from there. |
 | `onValueChange` | `(value: string) => void` |  | Runs with the new value. |
 | `onComplete` | `(value: string) => void` |  | When every box is filled. |
-| `type` | `'alphanumeric'`, `'numeric'` | `'numeric'` | Which characters it takes. |
 | `mask` | `boolean` |  | Show dots. |
 | `disabled` | `boolean` | `false` | Cannot be used, and is not sent with a form. |
+| `value` | `string` |  | The characters typed so far, as one text. Use it with `onValueChange`. |
+| `type` | `'alphanumeric'`, `'numeric'` | `'numeric'` | Which characters it takes. |
 | `name` | `string` |  | Its name in a form. Give one, and it is sent. |
 | `required` | `boolean` |  | With a name: the form is not sent while it is empty. |
 | `length` | `number` | `6` | How many boxes. |

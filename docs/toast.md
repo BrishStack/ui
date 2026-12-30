@@ -145,7 +145,7 @@ export default () => (
 | Prop | Takes | Default | What it does |
 | --- | --- | --- | --- |
 | `placement` | `'bottom'`, `'bottom-end'`, `'bottom-start'`, `'top'`, `'top-end'`, `'top-start'` | `'bottom-end'` | The corner or side where messages come. |
-| `toaster` | `{ remove, toasts, add }` | needed | What `createToaster()` gave you. |
+| `toaster` | `ToasterApi` | needed | What `createToaster()` gave you. |
 | `label` | `string` | `'Notifications'` | The name of the area for screen readers. |
 | `labels` | `{ close }` |  | The words that it says itself, for another language. |
 

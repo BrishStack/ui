@@ -139,16 +139,16 @@ export default () => (
 
 | Prop | Takes | Default | What it does |
 | --- | --- | --- | --- |
-| `onSelect` | a function |  | Chosen, by click or keyboard. `event.preventDefault()` keeps the menu open. |
 | `disabled` | `boolean` | `false` | It is shown, and cannot be chosen. |
+| `onSelect` | `(event: Event) => void` |  | Chosen, by click or keyboard. `event.preventDefault()` keeps the menu open. |
 | `variant` | `'danger'` |  | `danger` for what destroys something. |
 
 ### ContextMenu.CheckboxItem
 
 | Prop | Takes | Default | What it does |
 | --- | --- | --- | --- |
-| `onSelect` | a function |  | Chosen, by click or keyboard. `event.preventDefault()` keeps the menu open. |
 | `disabled` | `boolean` | `false` | It is shown, and cannot be chosen. |
+| `onSelect` | `(event: Event) => void` |  | Chosen, by click or keyboard. `event.preventDefault()` keeps the menu open. |
 | `checked` | `boolean` |  | Whether it is on, when you hold that yourself. Use it with `onCheckedChange`. |
 | `onCheckedChange` | `(checked: boolean) => void` |  | Runs with the new state. |
 
@@ -163,8 +163,8 @@ export default () => (
 
 | Prop | Takes | Default | What it does |
 | --- | --- | --- | --- |
-| `onSelect` | a function |  | Chosen, by click or keyboard. `event.preventDefault()` keeps the menu open. |
 | `disabled` | `boolean` | `false` | It is shown, and cannot be chosen. |
+| `onSelect` | `(event: Event) => void` |  | Chosen, by click or keyboard. `event.preventDefault()` keeps the menu open. |
 | `value` | `string` | needed | What the group gets when it is chosen. |
 
 ### ContextMenu.SubTrigger
