@@ -132,6 +132,13 @@ One corner is pointed where it means something: a control you can press, the opt
 - **All of it:** `npx bsui add button` copies the source into your project.
 - **The element:** `as` renders another tag or component, with its own props: `<Dialog.Trigger as={Button} variant="danger">`.
 
+## Help and versions
+
+- [Help and feedback](https://github.com/BrishStack/.github/blob/main/SUPPORT.md): tell us how it went, also when nothing broke
+- [Versions](https://github.com/BrishStack/.github/blob/main/VERSIONING.md), [compatibility](https://github.com/BrishStack/.github/blob/main/COMPATIBILITY.md) and the [roadmap](https://github.com/BrishStack/.github/blob/main/ROADMAP.md)
+- [Security](https://github.com/BrishStack/.github/blob/main/SECURITY.md): report a problem in private
+- [Contributing](https://github.com/BrishStack/.github/blob/main/CONTRIBUTING.md) and [who decides](https://github.com/BrishStack/.github/blob/main/GOVERNANCE.md)
+
 ## Licence
 
 [MIT](LICENSE)
