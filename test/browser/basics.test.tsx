@@ -15,6 +15,7 @@ const {
   Label,
   NativeSelect,
   SearchInput,
+  RadioGroup,
   SegmentedControl,
   Slider,
   Switch,
@@ -190,4 +191,24 @@ test('icons have the size of their component', () => {
   mount(() => <Basics />);
   const width = (selector: string) => $(selector).getBoundingClientRect().width;
   expect([width('[role=alert] svg'), width('button svg'), width('[role=checkbox] svg')]).toEqual([18, 18, 16]);
+});
+
+test('RadioGroup lies and SegmentedControl stands, when asked to', async () => {
+  await page.viewport(800, 600);
+  mount(() => (
+    <>
+      <RadioGroup.Root aria-label="Size" orientation="horizontal">
+        <RadioGroup.Item value="s">S</RadioGroup.Item>
+        <RadioGroup.Item value="m">M</RadioGroup.Item>
+      </RadioGroup.Root>
+      <SegmentedControl.Root aria-label="Range" orientation="vertical">
+        <SegmentedControl.Item value="d">D</SegmentedControl.Item>
+        <SegmentedControl.Item value="w">W</SegmentedControl.Item>
+      </SegmentedControl.Root>
+    </>
+  ));
+  const [s, m, d, w] = [...document.querySelectorAll('[role=radio]')].map((el) => el.getBoundingClientRect());
+  expect(m?.top).toBe(s?.top);
+  expect(w?.left).toBe(d?.left);
+  expect(w?.top).toBeGreaterThan(d?.top ?? 0);
 });

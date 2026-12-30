@@ -398,6 +398,7 @@
     "check:packed": "node scripts/check-packed.mjs",
     "changeset": "changeset",
     "version-packages": "changeset version && node scripts/sync-version.mjs && npm install --package-lock-only",
+    "guides": "node scripts/guides.mjs",
     "theme": "node scripts/theme.mjs",
     "sample": "vite --config docs/sample/vite.config.ts",
     "builder": "node builder/fonts.mjs && vite --config builder/vite.config.ts",
