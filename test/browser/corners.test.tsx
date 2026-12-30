@@ -25,6 +25,13 @@ const nearest = {
   'left-end': 'borderBottomRightRadius',
 } as const;
 
+test('The title of a step of Stepper stands level with its number', () => {
+  mount(() => <Stepper current={1} aria-label="Order" steps={[{ title: 'Basket', description: '3 items' }]} />);
+  const [number, words] = $('li').children;
+  const middle = (el: Element) => (el.getBoundingClientRect().top + el.getBoundingClientRect().bottom) / 2;
+  expect(Math.abs(middle(number!) - middle(words!.firstElementChild!))).toBeLessThanOrEqual(1);
+});
+
 test('The corner that points is never rounder than the other corners, whatever the theme', async () => {
   mount(() => (
     <>

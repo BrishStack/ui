@@ -34,7 +34,7 @@ export function Stepper(props: StepperProps): Renderable {
                 <VisuallyHidden>{own.labels?.done ?? 'Done'}</VisuallyHidden>
               </Show>
             </span>
-            <span class="grid min-w-0 content-start">
+            <span class="grid min-w-0 content-start pt-1">
               <span class="font-semibold">{step().title}</span>
               <Show when={step().description}>
                 <span class="text-[0.8125rem] text-quiet">{step().description}</span>
