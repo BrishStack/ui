@@ -4,9 +4,10 @@ import type { PartProps } from '@brishstack/primitives';
 import { type CollapsibleRootProps, Collapsible as Primitive } from '@brishstack/primitives/collapsible';
 import type { Part } from '../internal/part.js';
 import { unfold } from '../internal/unfold.js';
+import * as look from './look.js';
 
 function Root(props: CollapsibleRootProps): Renderable {
-  return <Primitive.Root {...props} class={bx('w-full min-w-0 text-sm', props.class)} />;
+  return <Primitive.Root {...props} class={bx(look.root, props.class)} />;
 }
 
 function Content(props: PartProps<'div'>): Renderable {

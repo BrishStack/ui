@@ -4,6 +4,7 @@ import { AlertDialog } from '../alert-dialog/index.js';
 import { Button, type ButtonOwnProps } from '../button/index.js';
 import { Input } from '../input/index.js';
 import { Label } from '../label/index.js';
+import * as look from './look.js';
 
 export type ConfirmDialogProps = {
   title: Renderable;
@@ -73,10 +74,10 @@ function ConfirmDialogBase(props: ConfirmDialogProps): Renderable {
       <AlertDialog.Content>
         <AlertDialog.Title>{props.title}</AlertDialog.Title>
         <AlertDialog.Description>{props.description}</AlertDialog.Description>
-        <form class="grid gap-4" onSubmit={confirm}>
+        <form class={look.form} onSubmit={confirm}>
           <Show when={props.phrase}>
-            <div class="grid gap-1.5">
-              <Label for={id} class="font-normal">
+            <div class={look.phrase}>
+              <Label for={id} class={look.phraseLabel}>
                 {props.labels?.phrase?.(props.phrase as string) ?? (
                   <>
                     Type <b>{props.phrase}</b> to confirm.

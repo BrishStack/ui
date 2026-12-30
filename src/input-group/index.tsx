@@ -1,8 +1,8 @@
 import { bx } from '@brishstack/css/merge';
 import { type Renderable, splitProps } from '@brishstack/js';
 import type { PartProps } from '@brishstack/primitives';
-import { around, box, typed } from '../internal/control.js';
 import { styled } from '../internal/styled.js';
+import * as look from './look.js';
 
 function Root(props: PartProps<'div'>): Renderable {
   const [own, rest] = splitProps(props, ['class', 'onMouseDown']);
@@ -15,23 +15,13 @@ function Root(props: PartProps<'div'>): Renderable {
   };
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: a larger target for the pointer; the input is the control.
-    <div
-      {...rest}
-      onMouseDown={onMouseDown}
-      class={bx(box, around, 'flex cursor-text items-center gap-2 px-3 text-sm', own.class)}
-    />
+    <div {...rest} onMouseDown={onMouseDown} class={bx(look.root, own.class)} />
   );
 }
 
 /** A field with something before or after the text: a unit, an icon, a button. */
 export const InputGroup = {
   Root,
-  Input: /* @__PURE__ */ styled(
-    'input',
-    `${typed} min-w-0 flex-1 self-stretch border-0 bg-transparent p-0 outline-none disabled:cursor-not-allowed`,
-  ),
-  Addon: /* @__PURE__ */ styled(
-    'span',
-    'flex shrink-0 items-center text-sm text-quiet [&_svg]:size-4.5 [&_svg]:shrink-0',
-  ),
+  Input: /* @__PURE__ */ styled('input', look.input),
+  Addon: /* @__PURE__ */ styled('span', look.addon),
 };

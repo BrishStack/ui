@@ -5,6 +5,7 @@ import type { PartProps } from '@brishstack/primitives';
 import { buttonClass } from '../button/index.js';
 import { IconButton } from '../icon-button/index.js';
 import { Progress } from '../progress/index.js';
+import * as look from './look.js';
 
 export type RejectedFile = { file: File; reason: 'type' | 'size' };
 
@@ -80,22 +81,16 @@ function Root(props: FileUploadProps): Renderable {
     if (files.length || rejected.length) own.onFiles?.(files, rejected);
   };
   return (
-    <div
-      data-over={over() ? '' : undefined}
-      class={bx(
-        'relative flex w-full min-w-0 flex-wrap items-center gap-3.5 rounded-panel border-[1.5px] border-dashed border-edge p-4.5 text-sm text-ink outline-offset-2 has-[input:disabled]:opacity-50 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-ring has-[input:hover:enabled]:bg-soft has-[input[aria-invalid=true]]:border-danger data-over:border-solid data-over:border-primary data-over:bg-soft',
-        own.class,
-      )}
-    >
-      <CloudUploadIcon class="size-6.5 shrink-0" />
-      <div class="grid min-w-0 flex-1 basis-40">
+    <div data-over={over() ? '' : undefined} class={bx(look.root, own.class)}>
+      <CloudUploadIcon class={look.icon} />
+      <div class={look.words}>
         <Show when={own.label}>
-          <span id={`${id}-label`} class="font-semibold">
+          <span id={`${id}-label`} class={look.title}>
             {own.label}
           </span>
         </Show>
         <Show when={own.hint}>
-          <span id={`${id}-hint`} class="text-[0.8125rem] text-quiet">
+          <span id={`${id}-hint`} class={look.hint}>
             {own.hint}
           </span>
         </Show>
@@ -114,7 +109,7 @@ function Root(props: FileUploadProps): Renderable {
         onDragEnter={() => setOver(true)}
         onDragLeave={() => setOver(false)}
         onDrop={() => setOver(false)}
-        class="absolute inset-0 size-full cursor-pointer text-[0] opacity-0 disabled:cursor-not-allowed"
+        class={look.input}
       />
     </div>
   );
@@ -136,26 +131,26 @@ export type FileUploadItemProps = Omit<PartProps<'li'>, 'children'> & {
 function Item(props: FileUploadItemProps): Renderable {
   const [own, rest] = splitProps(props, ['name', 'note', 'progress', 'error', 'onRemove', 'labels', 'class']);
   return (
-    <li {...rest} class={bx('flex min-h-9 min-w-0 items-center gap-2.5 text-sm text-ink', own.class)}>
-      <FileIcon class="size-4.5 shrink-0" />
-      <span class="grid min-w-0 flex-1">
-        <span class="truncate">{own.name}</span>
+    <li {...rest} class={bx(look.item, own.class)}>
+      <FileIcon class={look.itemIcon} />
+      <span class={look.itemWords}>
+        <span class={look.itemName}>{own.name}</span>
         <Show when={own.error}>
-          <span class="text-[0.8125rem] text-danger-text">{own.error}</span>
+          <span class={look.itemError}>{own.error}</span>
         </Show>
       </span>
       <Show when={own.progress !== undefined}>
-        <Progress aria-label={own.name} value={own.progress} class="w-2/5 shrink-0" />
+        <Progress aria-label={own.name} value={own.progress} class={look.itemProgress} />
       </Show>
       <Show when={own.note}>
-        <span class="shrink-0 text-[0.8125rem] text-quiet tabular-nums">{own.note}</span>
+        <span class={look.itemSize}>{own.note}</span>
       </Show>
       <Show when={Boolean(own.onRemove)}>
         <IconButton
           label={own.labels?.remove?.(own.name) ?? `Remove ${own.name}`}
           size="sm"
           variant="ghost"
-          class="size-7 min-h-0 text-quiet"
+          class={look.itemButton}
           onClick={() => own.onRemove?.()}
         >
           <CloseIcon />

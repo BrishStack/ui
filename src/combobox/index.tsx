@@ -16,10 +16,8 @@ import type { PartProps } from '@brishstack/primitives';
 import { type ComboboxRootProps as PrimitiveRootProps, Combobox as Primitive } from '@brishstack/primitives/combobox';
 import { createControllable } from '@brishstack/primitives/internal';
 import { VisuallyHidden } from '@brishstack/primitives/visually-hidden';
-import { box, off, typed } from '../internal/control.js';
-import { fade, list } from '../internal/pointing.js';
-import { row } from '../internal/row.js';
 import { useThemeScope } from '../theme-scope/index.js';
+import * as look from './look.js';
 
 type Filter = (text: string, query: string) => boolean;
 export type ComboboxRootProps = PrimitiveRootProps & {
@@ -139,9 +137,9 @@ function Input(props: PartProps<'input'>): Renderable {
   const state = useCombobox();
   const [own, rest] = splitProps(props, ['class']);
   return (
-    <span class={bx('relative block w-full min-w-0', own.class)}>
-      <Primitive.Input {...rest} class={`${box} ${typed} ${off} py-1 ps-3 pe-9`} />
-      <ChevronsUpDownIcon class="pointer-events-none absolute end-3 top-1/2 size-4.5 -translate-y-1/2 text-quiet" />
+    <span class={bx(look.field, own.class)}>
+      <Primitive.Input {...rest} class={look.input2} />
+      <ChevronsUpDownIcon class={look.fieldIcon} />
       {/* Beside the field, not in the list: a list may only hold options. */}
       <VisuallyHidden aria-live="polite">{state.notice()}</VisuallyHidden>
     </span>
@@ -160,10 +158,10 @@ function Content(props: ComboboxContentProps): Renderable {
   const empty = () => own.empty ?? 'Nothing found';
   state.setEmpty(empty);
   return (
-    <Primitive.Content {...rest} class={bx(list, fade, 'max-h-80', scope(), own.class)}>
+    <Primitive.Content {...rest} class={bx(look.content, scope(), own.class)}>
       {own.children}
       <Show when={state.nothing()}>
-        <div role="presentation" class="px-2.5 py-1.75 text-quiet">
+        <div role="presentation" class={look.empty}>
           {empty()}
         </div>
       </Show>
@@ -198,26 +196,16 @@ function Item(props: ComboboxItemProps): Renderable {
     return (
       <>
         {now.slice(0, at)}
-        <mark class="bg-transparent font-bold text-primary-text underline underline-offset-3">
-          {now.slice(at, at + query.length)}
-        </mark>
+        <mark class={look.match}>{now.slice(at, at + query.length)}</mark>
         {now.slice(at + query.length)}
       </>
     );
   };
   return (
     <Show when={state.matches(text())}>
-      <Primitive.Item
-        {...rest}
-        textValue={text()}
-        class={bx(
-          row,
-          'data-highlighted:bg-soft data-highlighted:inset-ring data-highlighted:inset-ring-edge aria-selected:rounded-ee-[min(var(--radius-row),calc(var(--radius-corner)_+_max(0px,var(--radius-corner)_-_var(--radius-control)_+_0.01px)*9999))] aria-selected:font-semibold',
-          own.class,
-        )}
-      >
-        <span class="min-w-0 flex-1">{marked()}</span>
-        <CheckIcon class="invisible text-primary-text group-aria-selected:visible" />
+      <Primitive.Item {...rest} textValue={text()} class={bx(look.item, own.class)}>
+        <span class={look.itemText}>{marked()}</span>
+        <CheckIcon class={look.itemIcon} />
       </Primitive.Item>
     </Show>
   );

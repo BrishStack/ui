@@ -4,6 +4,7 @@ import type { PartProps } from '@brishstack/primitives';
 import { mergeRefs } from '@brishstack/primitives/internal';
 import { Dialog } from '../dialog/index.js';
 import { Window } from '../internal/window.js';
+import * as look from './look.js';
 
 /** The bar at the top: pull it down, or press it, to close. */
 function Handle(props: { panel: () => HTMLElement | undefined }): Renderable {
@@ -26,7 +27,7 @@ function Handle(props: { panel: () => HTMLElement | undefined }): Renderable {
   return (
     <Dialog.Close
       data-part="handle"
-      class="group -mt-5 -mb-2 grid h-9 w-full shrink-0 cursor-grab touch-none place-items-center outline-none"
+      class={look.handle}
       onPointerDown={(event: PointerEvent) => {
         const panel = props.panel();
         if (event.button !== 0 || !panel) return;
@@ -44,7 +45,7 @@ function Handle(props: { panel: () => HTMLElement | undefined }): Renderable {
       }}
       render={(p) => (
         <button {...p}>
-          <span class="h-1 w-10 rounded-full bg-edge outline-offset-4 group-focus-visible:outline-2 group-focus-visible:outline-ring" />
+          <span class={look.handleBar} />
         </button>
       )}
     />
@@ -62,10 +63,7 @@ function Content(props: PartProps<'div'>): Renderable {
       ref={mergeRefs<HTMLDivElement>(own.ref as never, (el) => {
         panel = el;
       })}
-      class={bx(
-        'inset-x-0 bottom-0 mx-auto max-h-[calc(100dvh-3rem)] max-w-lg rounded-t-panel border-b-0 pb-[max(1.25rem,env(safe-area-inset-bottom))] transition-[translate] duration-150 [--ui-from:0_100%] data-[state=closed]:animate-[ui-slide-out_160ms_ease-in] data-[state=open]:animate-[ui-slide-in_220ms_ease-out]',
-        own.class,
-      )}
+      class={bx(look.content, own.class)}
     >
       <Handle panel={() => panel} />
       {own.children}

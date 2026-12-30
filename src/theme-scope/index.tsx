@@ -2,6 +2,7 @@ import { bx } from '@brishstack/css/merge';
 import { type Accessor, createContext, type Renderable, splitProps, useContext } from '@brishstack/js';
 import type { PartProps } from '@brishstack/primitives';
 import { Polymorphic } from '@brishstack/primitives/internal';
+import * as look from './look.js';
 
 const ScopeContext = createContext<Accessor<string> | undefined>(undefined);
 
@@ -22,7 +23,7 @@ export function ThemeScope(props: PartProps<'div'>): Renderable {
   const scope = () => [outer(), own.class].filter(Boolean).join(' ');
   return (
     <ScopeContext.Provider value={scope}>
-      <Polymorphic tag="div" {...rest} class={bx('bg-canvas text-ink', own.class)}>
+      <Polymorphic tag="div" {...rest} class={bx(look.root, own.class)}>
         {own.children}
       </Polymorphic>
     </ScopeContext.Provider>

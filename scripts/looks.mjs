@@ -40,6 +40,14 @@ function codeOf(file, only, seen = new Set()) {
       .filter((name) => new RegExp(`\\b${name}\\b`).test(code.replace(/import \{[^}]*\} from[^\n]*/g, '')));
     if (used.length) parts.push(codeOf(path, used, seen));
   }
+  for (const [, from] of text.matchAll(/import \* as look from '(\.[^']+)'/g))
+    parts.push(
+      codeOf(
+        real(resolve(dirname(file), from)),
+        [...code.matchAll(/\blook\.(\w+)/g)].map(([, name]) => name),
+        seen,
+      ),
+    );
   return parts.join('\n');
 }
 

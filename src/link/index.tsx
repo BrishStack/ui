@@ -4,6 +4,7 @@ import { type Renderable, Show, splitProps } from '@brishstack/js';
 import type { PartProps } from '@brishstack/primitives';
 import { Polymorphic } from '@brishstack/primitives/internal';
 import { VisuallyHidden } from '@brishstack/primitives/visually-hidden';
+import * as look from './look.js';
 
 export type LinkProps = PartProps<'a'> & {
   /** Opens a new tab, and says so. */
@@ -21,14 +22,11 @@ export function Link(props: LinkProps): Renderable {
       target={own.external ? '_blank' : undefined}
       rel={own.external ? 'noopener noreferrer' : undefined}
       {...rest}
-      class={bx(
-        'rounded-[2px] font-[550] text-primary-text underline underline-offset-3 outline-offset-2 hover:decoration-2 focus-visible:outline-2 focus-visible:outline-ring',
-        own.class,
-      )}
+      class={bx(look.root, own.class)}
     >
       {own.children}
       <Show when={own.external}>
-        <ExternalLinkIcon class="ms-1 inline size-3.5 align-[-2px]" />
+        <ExternalLinkIcon class={look.icon} />
         <VisuallyHidden> {own.externalLabel ?? '(opens in a new tab)'}</VisuallyHidden>
       </Show>
     </Polymorphic>

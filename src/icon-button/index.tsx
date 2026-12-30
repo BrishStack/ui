@@ -2,8 +2,7 @@ import { bx } from '@brishstack/css/merge';
 import { type Renderable, splitProps } from '@brishstack/js';
 import { Button, type ButtonOwnProps, type ButtonProps } from '../button/index.js';
 import type { Part } from '../internal/part.js';
-
-const width = { sm: 'w-(--ui-control-sm)', md: 'w-(--ui-control)', lg: 'w-(--ui-control-lg)' };
+import * as look from './look.js';
 
 export type IconButtonOwnProps = ButtonOwnProps & {
   /** What the button does, for people who cannot see the icon. */
@@ -17,7 +16,7 @@ function IconButtonBase(props: IconButtonProps): Renderable {
     <Button
       {...(rest as ButtonOwnProps)}
       aria-label={own.label}
-      class={bx(width[props.size ?? 'md'], 'px-0', own.class)}
+      class={bx(look.width[props.size ?? 'md'], look.root, own.class)}
     />
   );
 }

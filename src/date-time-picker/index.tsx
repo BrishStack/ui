@@ -13,6 +13,7 @@ import {
 } from '../internal/date-picker.js';
 import { Month, monthClass } from '../internal/month.js';
 import { parts } from '../internal/segmented.js';
+import * as look from './look.js';
 
 /** A day and a time on the clock, with no time zone. */
 export type DateTimeValue = CalendarDate & TimeValue;
@@ -97,7 +98,7 @@ export function DateTimePicker(props: DateTimePickerProps): Renderable {
         disabled={own.disabled}
         value={both.second()}
         onValueChange={both.setSecond}
-        class={`${parts} border-s border-line ps-2`}
+        class={look.time}
       />
       <Show when={own.name !== undefined}>
         <FormValue

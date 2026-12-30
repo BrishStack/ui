@@ -3,6 +3,7 @@ import { onMount, type Renderable, splitProps, untrack } from '@brishstack/js';
 import { createControllable } from '@brishstack/primitives/internal';
 import { Command, type CommandRootProps } from '../command/index.js';
 import { Dialog, type DialogRootProps } from '../dialog/index.js';
+import * as look from './look.js';
 
 export type CommandDialogProps = CommandRootProps &
   Pick<DialogRootProps, 'open' | 'defaultOpen' | 'onOpenChange'> & {
@@ -36,9 +37,9 @@ export function CommandDialog(props: CommandDialogProps): Renderable {
   return (
     <Dialog.Root open={open()} onOpenChange={setOpen}>
       {/* High on the page, so that it does not move while the list gets shorter. */}
-      <Dialog.Content closeButton={false} class="top-[12dvh] mt-0 max-h-[76dvh] gap-0 overflow-hidden p-0">
-        <Dialog.Title class="sr-only">{props.label}</Dialog.Title>
-        <Command.Root {...rest} onClick={onClick} class={bx('min-h-0 rounded-none border-0', own.class)} />
+      <Dialog.Content closeButton={false} class={look.content}>
+        <Dialog.Title class={look.title}>{props.label}</Dialog.Title>
+        <Command.Root {...rest} onClick={onClick} class={bx(look.command, own.class)} />
       </Dialog.Content>
     </Dialog.Root>
   );

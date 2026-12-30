@@ -1,6 +1,7 @@
 import { bx } from '@brishstack/css/merge';
 import { createUniqueId, type Renderable, Show, splitProps } from '@brishstack/js';
 import { Progress as Primitive, type ProgressRootProps } from '@brishstack/primitives/progress';
+import * as look from './look.js';
 
 export type ProgressProps = Omit<ProgressRootProps, 'children'> & {
   /** What is under way, above the bar with how far it is. Without it, set `aria-label`. */
@@ -22,25 +23,21 @@ export function Progress(props: ProgressProps): Renderable {
     return props.getValueLabel?.(part * max, max) ?? `${Math.round(part * 100)}%`;
   };
   return (
-    <div class={bx('grid w-full min-w-0 grid-cols-1 gap-2 text-sm', own.class)}>
+    <div class={bx(look.root, own.class)}>
       <Show when={own.label}>
-        <div class="flex justify-between gap-3">
-          <span id={id} class="min-w-0 font-[550]">
+        <div class={look.head}>
+          <span id={id} class={look.label}>
             {own.label}
           </span>
           {/* The bar says the same to screen readers. */}
-          <span aria-hidden="true" class="shrink-0 text-quiet tabular-nums">
+          <span aria-hidden="true" class={look.value}>
             {words()}
           </span>
         </div>
       </Show>
-      <Primitive.Root
-        aria-labelledby={own.label ? id : undefined}
-        {...rest}
-        class="h-1.5 overflow-hidden rounded-full bg-soft inset-ring inset-ring-edge"
-      >
+      <Primitive.Root aria-labelledby={own.label ? id : undefined} {...rest} class={look.bar}>
         <Primitive.Indicator
-          class="h-full rounded-full bg-primary transition-[width] duration-200 data-[state=indeterminate]:w-2/5 data-[state=indeterminate]:animate-[ui-progress_1.4s_ease-in-out_infinite_alternate] motion-reduce:transition-none motion-reduce:data-[state=indeterminate]:w-full! motion-reduce:data-[state=indeterminate]:animate-pulse!"
+          class={look.indicator}
           style={share() === undefined ? undefined : { width: `${(share() as number) * 100}%` }}
         />
       </Primitive.Root>

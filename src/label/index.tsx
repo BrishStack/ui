@@ -2,8 +2,9 @@ import { bx } from '@brishstack/css/merge';
 import { type Renderable, Show, splitProps } from '@brishstack/js';
 import type { PartProps } from '@brishstack/primitives';
 import { Label as Primitive } from '@brishstack/primitives/label';
+import * as look from './look.js';
 
-export const labelClass = 'text-sm font-[550] text-ink';
+export { labelClass } from './look.js';
 
 export type LabelProps = PartProps<'label'> & {
   /** A quiet word after the name, such as `optional`. */
@@ -14,10 +15,10 @@ export type LabelProps = PartProps<'label'> & {
 export function Label(props: LabelProps): Renderable {
   const [own, rest] = splitProps(props, ['class', 'hint', 'children']);
   return (
-    <Primitive {...rest} class={bx(labelClass, own.class)}>
+    <Primitive {...rest} class={bx(look.labelClass, own.class)}>
       {own.children}
       <Show when={own.hint}>
-        <span class="font-normal text-quiet"> {own.hint}</span>
+        <span class={look.hint}> {own.hint}</span>
       </Show>
     </Primitive>
   );

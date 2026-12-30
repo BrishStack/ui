@@ -9,8 +9,7 @@ import { buttonClass } from '../button/index.js';
 import { useThemeScope } from '../theme-scope/index.js';
 import { createGroupName } from './group-name.js';
 import type { MonthLabels } from './month.js';
-import { fade, panel } from './pointing.js';
-import { partsBox } from './segmented.js';
+import * as look from './date-picker-look.js';
 
 /** What the three date pickers have in common, besides their value. */
 export type DatePickerBaseProps = Omit<PartProps<'div'>, 'children' | 'as' | 'render'> & {
@@ -113,7 +112,7 @@ export function DatePickerFrame(props: FrameProps): Renderable {
   };
   const label = () => own.labels?.open ?? 'Choose from a calendar';
   const Panel = () => (
-    <Popover.Content aria-label={title()} class={bx(panel, fade, 'z-50 w-74 max-w-[calc(100vw-1rem)] p-3.5', scope())}>
+    <Popover.Content aria-label={title()} class={bx(look.content, scope())}>
       {own.month()}
     </Popover.Content>
   );
@@ -126,7 +125,7 @@ export function DatePickerFrame(props: FrameProps): Renderable {
           field = el;
           name(el);
         })}
-        class={bx(partsBox, 'pe-10', own.class)}
+        class={bx(look.field, own.class)}
       >
         {own.children}
         <Popover.Trigger
@@ -135,7 +134,7 @@ export function DatePickerFrame(props: FrameProps): Renderable {
           class={buttonClass({
             variant: 'ghost',
             size: 'sm',
-            class: 'absolute end-1 top-[calc(var(--ui-control)/2-1rem-1px)] size-8 min-h-0 p-0 text-quiet',
+            class: look.button,
           })}
         >
           <CalendarIcon />

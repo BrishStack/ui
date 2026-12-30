@@ -8,7 +8,8 @@ import {
   toISODate,
   today,
 } from '@brishstack/primitives/calendar';
-import { Month, type MonthLabels, monthClass } from '../internal/month.js';
+import { Month, type MonthLabels } from '../internal/month.js';
+import * as look from './look.js';
 
 export type CalendarProps = Omit<CalendarRootProps, 'children'> & { labels?: MonthLabels };
 
@@ -16,10 +17,7 @@ export type CalendarProps = Omit<CalendarRootProps, 'children'> & { labels?: Mon
 export function Calendar(props: CalendarProps): Renderable {
   const [own, rest] = splitProps(props, ['labels', 'class']);
   return (
-    <Primitive.Root
-      {...rest}
-      class={bx(monthClass, 'max-w-74 rounded-panel border border-line bg-surface p-3.5', own.class)}
-    >
+    <Primitive.Root {...rest} class={bx(look.root, own.class)}>
       <Month labels={own.labels} />
     </Primitive.Root>
   );

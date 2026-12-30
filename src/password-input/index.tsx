@@ -4,6 +4,7 @@ import { For, type Renderable, Show, signal, splitProps } from '@brishstack/js';
 import type { PartProps } from '@brishstack/primitives';
 import { IconButton } from '../icon-button/index.js';
 import { InputGroup } from '../input-group/index.js';
+import * as look from './look.js';
 
 export type PasswordInputProps = PartProps<'input'> & {
   labels?: { show?: string | undefined; hide?: string | undefined } | undefined;
@@ -16,9 +17,9 @@ export function PasswordInput(props: PasswordInputProps): Renderable {
   const [own, rest] = splitProps(props, ['class', 'labels', 'strength', 'type']);
   const [shown, setShown] = signal(false);
   const score = () => own.strength?.score ?? 0;
-  const fill = () => (score() < 2 ? 'bg-danger-text' : score() < 3 ? 'bg-warning-text' : 'bg-success-text');
+  const fill = () => (score() < 2 ? look.weak : score() < 3 ? look.fair : look.strong);
   return (
-    <div class={bx('grid w-full min-w-0 grid-cols-1 gap-2', own.class)}>
+    <div class={bx(look.root, own.class)}>
       <InputGroup.Root>
         <InputGroup.Input
           autocomplete="current-password"
@@ -31,7 +32,7 @@ export function PasswordInput(props: PasswordInputProps): Renderable {
           label={shown() ? (own.labels?.hide ?? 'Hide password') : (own.labels?.show ?? 'Show password')}
           size="sm"
           variant="ghost"
-          class="-me-2 size-7 min-h-0 text-quiet"
+          class={look.button}
           disabled={Boolean(props.disabled)}
           onClick={() => setShown(!shown())}
         >
@@ -41,14 +42,12 @@ export function PasswordInput(props: PasswordInputProps): Renderable {
         </IconButton>
       </InputGroup.Root>
       <Show when={own.strength !== undefined}>
-        <div aria-hidden="true" class="grid grid-cols-4 gap-1.25">
-          <For each={[1, 2, 3, 4]}>
-            {(step) => <span class={bx('h-1.25 rounded-full bg-line', score() >= step && fill())} />}
-          </For>
+        <div aria-hidden="true" class={look.meter}>
+          <For each={[1, 2, 3, 4]}>{(step) => <span class={bx(look.bar, score() >= step && fill())} />}</For>
         </div>
       </Show>
       {/* Always there, because a live region added together with its text is often not read out. */}
-      <p aria-live="polite" class="text-[0.8125rem] text-quiet empty:hidden">
+      <p aria-live="polite" class={look.strength}>
         {own.strength?.text}
       </p>
     </div>

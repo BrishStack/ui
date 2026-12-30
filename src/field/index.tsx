@@ -6,9 +6,10 @@ import { type FieldRootProps, Field as Primitive } from '@brishstack/primitives/
 import { Input } from '../input/index.js';
 import type { Part } from '../internal/part.js';
 import { Label as StyledLabel, type LabelProps } from '../label/index.js';
+import * as look from './look.js';
 
 function Root(props: FieldRootProps): Renderable {
-  return <Primitive.Root {...props} class={bx('grid w-full min-w-0 grid-cols-1 content-start gap-1.5', props.class)} />;
+  return <Primitive.Root {...props} class={bx(look.root, props.class)} />;
 }
 
 function Label(props: LabelProps): Renderable {
@@ -20,14 +21,14 @@ function Control(props: PartProps<'input'>): Renderable {
 }
 
 function Description(props: PartProps<'p'>): Renderable {
-  return <Primitive.Description {...props} class={bx('text-[0.8125rem] text-quiet', props.class)} />;
+  return <Primitive.Description {...props} class={bx(look.description, props.class)} />;
 }
 
 function FieldError(props: PartProps<'p'>): Renderable {
   const [own, rest] = splitProps(props, ['class', 'children']);
   return (
-    <Primitive.Error {...rest} class={bx('flex gap-1.5 text-[0.8125rem] text-danger-text', own.class)}>
-      <AlertCircleIcon class="mt-px size-4 shrink-0" />
+    <Primitive.Error {...rest} class={bx(look.error, own.class)}>
+      <AlertCircleIcon class={look.errorIcon} />
       <span>{own.children}</span>
     </Primitive.Error>
   );

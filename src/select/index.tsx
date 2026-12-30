@@ -3,10 +3,9 @@ import { CheckIcon, ChevronsUpDownIcon } from '@brishstack/icons/jsx';
 import { mergeProps, type Renderable, splitProps } from '@brishstack/js';
 import type { PartProps } from '@brishstack/primitives';
 import { Select as Primitive, type SelectRootProps } from '@brishstack/primitives/select';
-import { box, off } from '../internal/control.js';
-import { list } from '../internal/pointing.js';
-import { check, chosen, focused, row } from '../internal/row.js';
+import { check } from '../internal/row.js';
 import { useThemeScope } from '../theme-scope/index.js';
+import * as look from './look.js';
 
 function Root(props: SelectRootProps): Renderable {
   return <Primitive.Root {...mergeProps({ offset: 6 }, props)} />;
@@ -16,15 +15,9 @@ function Root(props: SelectRootProps): Renderable {
 function Trigger(props: PartProps<'button'> & { placeholder?: string | undefined }): Renderable {
   const [own, rest] = splitProps(props, ['class', 'placeholder', 'children']);
   return (
-    <Primitive.Trigger
-      {...rest}
-      class={bx(
-        `${box} ${off} flex items-center gap-2 px-3 py-1 text-start text-sm data-placeholder:text-quiet`,
-        own.class,
-      )}
-    >
-      {own.children ?? <Primitive.Value class="min-w-0 flex-1 truncate" placeholder={own.placeholder} />}
-      <ChevronsUpDownIcon class="size-4.5 shrink-0 text-quiet" />
+    <Primitive.Trigger {...rest} class={bx(look.trigger, own.class)}>
+      {own.children ?? <Primitive.Value class={look.value} placeholder={own.placeholder} />}
+      <ChevronsUpDownIcon class={look.icon} />
     </Primitive.Trigger>
   );
 }
@@ -32,24 +25,14 @@ function Trigger(props: PartProps<'button'> & { placeholder?: string | undefined
 function Content(props: PartProps<'div'>): Renderable {
   const scope = useThemeScope();
   const [own, rest] = splitProps(props, ['class']);
-  return (
-    <Primitive.Content
-      {...rest}
-      class={bx(
-        list,
-        'max-h-80 data-[state=open]:animate-[ui-fade-in_120ms_ease-out] motion-reduce:animate-none!',
-        scope(),
-        own.class,
-      )}
-    />
-  );
+  return <Primitive.Content {...rest} class={bx(look.content, scope(), own.class)} />;
 }
 
 function Item(props: PartProps<'div'> & { value: string; disabled?: boolean | undefined }): Renderable {
   const [own, rest] = splitProps(props, ['class', 'children']);
   return (
-    <Primitive.Item {...rest} class={bx(row, focused, chosen, 'hover:bg-soft', own.class)}>
-      <span class="min-w-0 flex-1">{own.children}</span>
+    <Primitive.Item {...rest} class={bx(look.item, own.class)}>
+      <span class={look.itemText}>{own.children}</span>
       <CheckIcon class={check} />
     </Primitive.Item>
   );

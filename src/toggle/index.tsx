@@ -1,6 +1,7 @@
 import { type Renderable, splitProps } from '@brishstack/js';
 import { Toggle as Primitive, type ToggleProps as PrimitiveProps } from '@brishstack/primitives/toggle';
 import { type ButtonOwnProps, buttonClass } from '../button/index.js';
+import * as look from './look.js';
 
 export type ToggleProps = PrimitiveProps & Pick<ButtonOwnProps, 'size'>;
 
@@ -12,10 +13,7 @@ export function Toggle(props: ToggleProps): Renderable {
       {...rest}
       class={buttonClass({
         size: own.size,
-        class: [
-          'px-2.5 data-[state=on]:border-primary data-[state=on]:bg-soft data-[state=on]:text-primary-text data-[state=on]:inset-ring data-[state=on]:inset-ring-primary',
-          own.class,
-        ],
+        class: [look.root, own.class],
       })}
     />
   );

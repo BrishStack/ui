@@ -12,6 +12,7 @@ import {
 } from '../internal/date-picker.js';
 import { Month, monthClass } from '../internal/month.js';
 import { parts } from '../internal/segmented.js';
+import * as look from './look.js';
 
 export type DateRangePickerProps = DatePickerBaseProps & {
   value?: DateRange | null | undefined;
@@ -90,7 +91,7 @@ export function DateRangePicker(props: DateRangePickerProps): Renderable {
       )}
     >
       {field(own.labels?.start ?? 'Start date', both.first, both.setFirst)}
-      <span aria-hidden="true" class="text-quiet">
+      <span aria-hidden="true" class={look.dash}>
         –
       </span>
       {field(own.labels?.end ?? 'End date', both.second, both.setSecond)}

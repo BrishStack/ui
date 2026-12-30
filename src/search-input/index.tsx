@@ -4,6 +4,7 @@ import type { PartProps } from '@brishstack/primitives';
 import { mergeRefs } from '@brishstack/primitives/internal';
 import { IconButton } from '../icon-button/index.js';
 import { InputGroup } from '../input-group/index.js';
+import * as look from './look.js';
 
 export type SearchInputProps = PartProps<'input'> & { labels?: { clear?: string | undefined } | undefined };
 
@@ -38,16 +39,10 @@ export function SearchInput(props: SearchInputProps): Renderable {
           setFilled(Boolean((event.currentTarget as HTMLInputElement).value));
           (own.onInput as ((event: Event) => void) | undefined)?.(event);
         }}
-        class="appearance-none [&::-webkit-search-cancel-button]:hidden"
+        class={look.input}
       />
       <Show when={filled() && !props.disabled}>
-        <IconButton
-          label={own.labels?.clear ?? 'Clear'}
-          size="sm"
-          variant="ghost"
-          class="-me-2 size-7 min-h-0 text-quiet"
-          onClick={clear}
-        >
+        <IconButton label={own.labels?.clear ?? 'Clear'} size="sm" variant="ghost" class={look.button} onClick={clear}>
           <CloseIcon />
         </IconButton>
       </Show>

@@ -2,6 +2,7 @@ import { bx } from '@brishstack/css/merge';
 import { TrendingDownIcon, TrendingUpIcon } from '@brishstack/icons/jsx';
 import { type Renderable, Show, splitProps } from '@brishstack/js';
 import type { PartProps } from '@brishstack/primitives';
+import * as look from './look.js';
 
 export type StatProps = Omit<PartProps<'div'>, 'children'> & {
   label: Renderable;
@@ -14,27 +15,23 @@ export type StatProps = Omit<PartProps<'div'>, 'children'> & {
   tone?: 'success' | 'danger' | 'neutral' | undefined;
 };
 
-const tones = { success: 'text-success-text', danger: 'text-danger-text', neutral: 'text-quiet' };
-
 /** One number that matters. */
 export function Stat(props: StatProps): Renderable {
   const [own, rest] = splitProps(props, ['label', 'value', 'change', 'trend', 'tone', 'class']);
   const tone = () => own.tone ?? (own.trend === 'up' ? 'success' : own.trend === 'down' ? 'danger' : 'neutral');
   return (
-    <div {...rest} class={bx('grid min-w-0 grid-cols-1 gap-1 text-ink', own.class)}>
-      <span class="text-[0.8125rem] text-quiet">{own.label}</span>
-      <span class="font-heading text-3xl leading-tight font-semibold tracking-tight wrap-anywhere tabular-nums">
-        {own.value}
-      </span>
+    <div {...rest} class={bx(look.root, own.class)}>
+      <span class={look.label}>{own.label}</span>
+      <span class={look.value}>{own.value}</span>
       <Show when={own.change}>
-        <span data-part="change" class={bx('flex items-center gap-1.5 text-[0.8125rem]', tones[tone()])}>
+        <span data-part="change" class={bx(look.change, look.tones[tone()])}>
           <Show when={own.trend === 'up'}>
-            <TrendingUpIcon class="size-4 shrink-0" />
+            <TrendingUpIcon class={look.up} />
           </Show>
           <Show when={own.trend === 'down'}>
-            <TrendingDownIcon class="size-4 shrink-0" />
+            <TrendingDownIcon class={look.down} />
           </Show>
-          <span class="min-w-0">{own.change}</span>
+          <span class={look.changeText}>{own.change}</span>
         </span>
       </Show>
     </div>

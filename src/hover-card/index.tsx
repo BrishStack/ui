@@ -3,8 +3,8 @@ import { mergeProps, type Renderable } from '@brishstack/js';
 import type { PartProps } from '@brishstack/primitives';
 import { type HoverCardRootProps, HoverCard as Primitive } from '@brishstack/primitives/hover-card';
 import type { Part } from '../internal/part.js';
-import { fade, panel } from '../internal/pointing.js';
 import { useThemeScope } from '../theme-scope/index.js';
+import * as look from './look.js';
 
 function Root(props: HoverCardRootProps): Renderable {
   const defaults = { offset: 6, placement: 'bottom-start' } as const;
@@ -13,12 +13,7 @@ function Root(props: HoverCardRootProps): Renderable {
 
 function Content(props: PartProps<'div'>): Renderable {
   const scope = useThemeScope();
-  return (
-    <Primitive.Content
-      {...props}
-      class={bx(panel, fade, 'z-50 grid w-72 max-w-[calc(100vw-1rem)] gap-3 p-3.5', scope(), props.class)}
-    />
-  );
+  return <Primitive.Content {...props} class={bx(look.content, scope(), props.class)} />;
 }
 
 /** A preview of where a link goes. A shortcut only: the page behind the link must say the same. */

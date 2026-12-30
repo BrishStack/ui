@@ -56,6 +56,7 @@ npx bsui add button date-picker
 
 The source goes to `src/components/ui`, or to `components/ui` without a `src` folder; `--to` names another. Import it from there and change what you like.
 
+- Each component is two files: `look.ts` has its classes, `index.tsx` draws it. For another look, change only the first.
 - A copy no longer gets our fixes. For another look, `class` or the theme is often enough.
 - Helpers it needs come along, in `internal`. Other components are still imported from `@brishstack/ui`, unless you copy them too.
 - It asks before it replaces a file that is different, and `--yes` answers for you.
