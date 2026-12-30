@@ -111,7 +111,7 @@ export default () => (
 - `active` marks the page people are on, for screen readers too.
 - To fill the height of the window: `class="h-dvh rounded-none border-y-0 border-s-0"`.
 - On a phone, put the same groups in a [Sheet](sheet.md).
-- For your router's link: `<Sidebar.Item as={RouterLink} href="/orders">`.
+- For your router's link: `<Sidebar.Item render={(props) => <RouterLink {...props} to="/orders" />}>`, as in [Link](link.md#with-the-router).
 
 <!-- Written by `npm run guides`. Change `scripts/words.mjs`, or the comments in the source. -->
 

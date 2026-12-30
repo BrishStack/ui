@@ -93,7 +93,7 @@ export default () => (
 
 - `active` marks the page people are on, for screen readers too.
 - `Content` is a grid: set its columns with a class. On a phone it is as wide as the menu.
-- For your router's link: `<NavigationMenu.Link as={RouterLink} href="/journal">`.
+- For your router's link: `<NavigationMenu.Link render={(props) => <RouterLink {...props} to="/journal" />}>`, as in [Link](link.md#with-the-router).
 - For actions such as Copy and Delete, use a [DropdownMenu](dropdown-menu.md).
 
 <!-- Written by `npm run guides`. Change `scripts/words.mjs`, or the comments in the source. -->

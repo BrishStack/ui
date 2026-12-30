@@ -32,16 +32,14 @@ export default () => (
 
 ## With the router
 
-Your router's link component does the going, and `Link` the look:
+Your router's link does the going, and `Link` the look. `props` holds the classes and the text:
 
-```tsx check=no
-import { Link as RouterLink } from '@brishstack/router/js';
+```tsx
+import { Link as RouterLink } from '@brishstack/router';
 import { Link } from '@brishstack/ui/link';
 
 export const Terms = () => (
-  <Link as={RouterLink} to="/terms">
-    Terms
-  </Link>
+  <Link render={(props) => <RouterLink {...props} to="/terms" />}>Terms</Link>
 );
 ```
 
@@ -70,7 +68,6 @@ Take the line away only where everyone sees that it is a link, such as in a menu
 ## Good to know
 
 - `external` opens a new tab and says so to screen readers. Change the words with `externalLabel`.
-- For your router's link, use `as`: `<Link as={RouterLink} href="/terms">`.
 - It is always underlined, so that it stands out without its colour.
 
 <!-- Written by `npm run guides`. Change `scripts/words.mjs`, or the comments in the source. -->
