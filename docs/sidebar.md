@@ -111,7 +111,7 @@ export default () => (
 - `active` marks the page people are on, for screen readers too.
 - To fill the height of the window: `class="h-dvh rounded-none border-y-0 border-s-0"`.
 - On a phone, put the same groups in a [Sheet](sheet.md).
-- For your router's link: `<Sidebar.Item render={(props) => <RouterLink {...props} to="/orders" />}>`, as in [Link](link.md#with-the-router).
+- With our [router](https://router.brishstack.com): `<Sidebar.Item as={Link} to="/orders">`, with its `Link`. It marks the page by itself, without `active`. On `/orders/42`, Orders stays soft too, because that page is below it.
 
 <!-- Written by `npm run guides`. Change `scripts/words.mjs`, or the comments in the source. -->
 
@@ -168,6 +168,7 @@ Put one of these before a class, and the class counts only then.
 | Before a class | Counts while |
 | --- | --- |
 | `aria-[current=page]:` | it leads to the page you are on |
+| `data-active:` | you are on its page, or on one below it |
 
 ### Your own copy
 

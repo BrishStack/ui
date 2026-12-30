@@ -177,6 +177,7 @@ Put one of these before a class, and the class counts only then.
 | --- | --- |
 | `aria-[current=page]:` | it leads to the page you are on |
 | `data-[state=open]:` | it is open |
+| `data-active:` | you are on its page, or on one below it |
 
 ### Your own copy
 

@@ -40,7 +40,7 @@ theme.css; // save it, and import it after ours
 | `unit` | `'rem'`, `'px'` or `'em'`, see [below](#units) | `'rem'` |
 | `font`, `headingFont` | a CSS font list | the device's font |
 | `values` | `{ light: { … }, dark: { … } }`, colours set by hand | |
-| `selector` | theme only what it matches, such as `.brand` | the whole page |
+| `selector` | theme only what it matches, such as `.brand`; `':root'` for [a running app](#while-the-app-runs) | the whole page |
 
 The pointed corner is never rounder than the part it is on. Round parts, such as a radio button and a switch, have it too.
 
@@ -70,6 +70,22 @@ warnings[0].message; // 'light: quiet on canvas is 1.9:1 and needs 4.5:1. Try �
 A warning has no `ratio` and no `fix` when a colour could not be checked, because it is not hex or `oklch()`.
 
 A theme also fits in a short code, to share or to use with [`bsui`](commands.md#change-the-theme).
+
+## While the app runs
+
+The CSS above has `@theme` in it, for the build. When people choose a colour in your app, give `selector: ':root'`. Then it is plain CSS that a browser knows:
+
+```ts
+const style = document.head.appendChild(document.createElement('style'));
+
+export async function setColour(color: string) {
+  // It is only fetched when someone chooses a colour.
+  const { createTheme } = await import('@brishstack/ui/theme');
+  style.textContent = createTheme({ color, selector: ':root' }).css;
+}
+```
+
+Keep the text in `localStorage`, and the next visit starts with it.
 
 ## Units
 

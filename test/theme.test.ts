@@ -247,6 +247,8 @@ describe('createTheme()', () => {
     expect(css).not.toContain('@theme');
     for (const head of ['.brand {', '.dark .brand, .brand.dark, ', ':root:where(:not(.light, .dark)) .brand {'])
       expect(css).toContain(head);
+    // The page itself can be meant too: `:root` or `html`, also while it is dark as the device is.
+    expect(createTheme({ selector: ':root' }).css).toContain(':root:root:where(:not(.light, .dark)), ');
   });
 
   it.each([

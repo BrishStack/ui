@@ -364,6 +364,7 @@ export const states = {
   'data-invalid': 'what is typed is no date',
   'data-over': 'files are held above it',
   'data-selected': 'the row is chosen',
+  'data-active': 'you are on its page, or on one below it',
   'data-[orientation=horizontal]': 'it lies',
   'data-[orientation=vertical]': 'it stands',
   'aria-[orientation=horizontal]': 'the line lies',

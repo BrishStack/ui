@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { Display } from '../../docs/sample/display.js';
 import { VisuallyHidden } from '@brishstack/primitives/visually-hidden';
-import { Accordion, Avatar, NavigationMenu, Pagination, Splitter, Table, TreeView } from '../../src/index.js';
+import { Accordion, Avatar, NavigationMenu, Pagination, Sidebar, Splitter, Table, TreeView } from '../../src/index.js';
 import { $, accessible, mount, noSidewaysScroll, settled, style } from './setup.js';
 
 const box = (el: Element) => el.getBoundingClientRect();
@@ -238,4 +238,29 @@ test('Pagination keeps its size where there is room, also as wide as its pages; 
   expect(new Set(many.map((cell) => cell.top)).size).toBe(2);
   for (const cell of many) expect(cell.width).toBeGreaterThanOrEqual(24);
   noSidewaysScroll();
+});
+
+test('Sidebar marks the page, and softly the part it is in', () => {
+  mount(() => (
+    <Sidebar.Root aria-label="Main">
+      <Sidebar.Group>
+        <Sidebar.Item href="#home">Home</Sidebar.Item>
+        <Sidebar.Item href="#orders" data-active="">
+          Orders
+        </Sidebar.Item>
+        <Sidebar.Item href="#stock" active>
+          Stock
+        </Sidebar.Item>
+      </Sidebar.Group>
+    </Sidebar.Root>
+  ));
+  const look = (name: string) => {
+    const item = [...document.querySelectorAll('a')].find((el) => el.textContent?.trim() === name) as HTMLElement;
+    return [style(item).backgroundColor, style(item).fontWeight];
+  };
+  const [none, plain] = look('Home');
+  const [soft, bold] = look('Stock');
+  expect(soft).not.toBe(none);
+  expect(bold).not.toBe(plain);
+  expect(look('Orders')).toEqual([soft, plain]);
 });

@@ -76,7 +76,7 @@ export interface ThemeOptions {
   headingFont?: string | undefined;
   /** Colours set by hand. They are never changed; one that is hard to read gives a warning. */
   values?: { light?: Partial<ThemeValues> | undefined; dark?: Partial<ThemeValues> | undefined } | undefined;
-  /** Theme only what this selector matches, such as `.brand`, instead of the whole page. */
+  /** Theme only what this selector matches, such as `.brand`. `:root` is the whole page, in plain CSS, for a running app. */
   selector?: string | undefined;
 }
 
@@ -325,7 +325,7 @@ export function createTheme(options: ThemeOptions = {}): Theme {
     // The `.light .dark` forms win over the last rule: a dark part of a light page is dark.
     const css = `@layer bs.theme {
 ${rule(s, [...vars(light), ...shape, ...font])}${rule(`.dark ${s}, ${s}.dark, .light .dark ${s}, .light ${s}.dark`, vars(dark))}  @media (prefers-color-scheme: dark) {
-${rule(`:root:where(:not(.light, .dark)) ${s}`, vars(dark))}  }
+${rule(`${s}:root:where(:not(.light, .dark)), :root:where(:not(.light, .dark)) ${s}`, vars(dark))}  }
 ${rule(`.light ${s}, ${s}.light`, vars(light))}}
 `;
     return { light, dark, css, changes, warnings };
