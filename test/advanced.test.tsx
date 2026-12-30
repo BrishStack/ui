@@ -449,6 +449,12 @@ test('MultiSelect in a form: one entry for each choice, and none while it is off
   expect($('[aria-label=Must]').getAttribute('aria-required')).toBe('true');
 });
 
+test('an id given to FormField is that of the control, and the label follows', () => {
+  mount(() => <FormField id="phone" label="Phone" name="phone" />);
+  const field = document.querySelector('input') as HTMLInputElement;
+  expect([field.id, field.labels?.[0]?.textContent]).toEqual(['phone', 'Phone']);
+});
+
 test('required, through FormField, stops the form until there is a value', () => {
   mount(() => (
     <form>

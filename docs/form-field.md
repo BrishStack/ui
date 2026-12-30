@@ -107,7 +107,7 @@ For another order of the parts, build it from [Field](field.md).
 
 ## Good to know
 
-- `class` is for the whole field; other props go to the control.
+- `class` is for the whole field; other props, such as `id`, go to the control. The label follows the `id`.
 - `FormField` shows an error; it does not check anything.
 - For a Select: `<Select.Root><FormField as={Select.Trigger} label="Roast" /><Select.Content>…</Select.Content></Select.Root>`.
 

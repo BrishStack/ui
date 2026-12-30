@@ -11,18 +11,28 @@ export type FormFieldOwnProps = {
   description?: Renderable;
   /** What is wrong and how to fix it. While it is set, the field is marked as invalid. */
   error?: Renderable;
-  /** For the whole field; other props go to the control. */
+  /** For the whole field; other props, such as `id`, go to the control. */
   class?: string | undefined;
 };
 
 function FormFieldBase(props: PartProps<'input'> & FormFieldOwnProps): Renderable {
-  const [own, rest] = splitProps(props, ['label', 'hint', 'description', 'error', 'class', 'required', 'disabled']);
+  const [own, rest] = splitProps(props, [
+    'label',
+    'hint',
+    'description',
+    'error',
+    'class',
+    'required',
+    'disabled',
+    'id',
+  ]);
   const Control = Field.Control as (props: Record<string, unknown>) => Renderable;
   return (
     <Field.Root
       invalid={Boolean(own.error)}
       required={Boolean(own.required)}
       disabled={Boolean(own.disabled)}
+      controlId={own.id == null ? undefined : String(own.id)}
       class={own.class}
     >
       <Field.Label hint={own.hint}>{own.label}</Field.Label>

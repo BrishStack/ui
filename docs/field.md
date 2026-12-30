@@ -85,6 +85,7 @@ export default () => (
 ## Good to know
 
 - The parts find each other: the label names the control, and the description and error are read with it.
+- Do you need the `id` of the control, to find it? Give `controlId` to `Root`, and the label follows.
 - `Error` is there only while `invalid` is set.
 - `Control` is an [Input](input.md). `as` takes any control that passes its props on.
 - When you do not need another order, [FormField](form-field.md) is shorter.
@@ -110,6 +111,7 @@ export default () => (
 | `invalid` | `boolean` |  | The value failed your check: the error shows and the control says so. |
 | `disabled` | `boolean` | `false` | Cannot be used, and is not sent with a form. |
 | `required` | `boolean` | `false` | The form is not sent while it is empty. |
+| `controlId` | `string` |  | The id of the control, when you need to know it. The label follows. |
 
 ### Field.Label
 
