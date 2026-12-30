@@ -11,7 +11,7 @@ The latest CI run on `main` is green in every job. A release is never pushed on 
 npm allows Trusted Publishing only for a package that exists, so the first version is published by hand from a terminal with your security key.
 
 1. Wait until the packages of `js`, then `css`, `icons` and `primitives` are on npm. Then:
-   - in `package.json`, put their versions in place of the `file:` links and in the ranges of `peerDependencies`, and run `npm install`;
+   - in `package.json`, put `^0.1.0` in place of the `file:` links, and of each `>=0.0.0 <1.0.0` in `dependencies` and `peerDependencies` (a `0.2.0` may break), and run `npm install`;
    - in `.github/workflows`, delete the "Check out and build" step of every job;
    - in the README, take away that it is not released.
 2. Run `npm run version-packages`, commit the result with `git commit -s`, and push to `main`. Wait for CI.
