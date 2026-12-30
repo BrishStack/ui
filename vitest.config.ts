@@ -1,5 +1,7 @@
 import { playwright } from '@vitest/browser-playwright';
+import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 import { brishstackCss } from '../css/dist/vite.js';
 import brishstack from '../js/packages/compiler/src/vite.ts';
@@ -20,13 +22,53 @@ const alias = Object.entries({
   '@brishstack/js/jsx-dev-runtime': 'core/src/jsx-dev-runtime.ts',
   '@brishstack/web': 'web/src/index.ts',
   '@brishstack/web/html': 'web/src/html/index.ts',
+  '@brishstack/web/server': 'web/src/server/index.ts',
+  '@brishstack/web/hydrate': 'web/src/hydrate.ts',
   '@brishstack/css': '../css/src/index.ts',
   '@brishstack/css/colors': '../css/src/theme/colors.ts',
   '@brishstack/css/merge': '../css/src/merge.ts',
   '@brishstack/icons/jsx': '../icons/dist/jsx/index.js',
 })
   .map(([name, path]) => ({ find: new RegExp(`^${name}$`), replacement: source(path) }))
-  .concat({ find: /^@brishstack\/primitives\/(.+)$/, replacement: `${source('../primitives/src')}/$1/index.ts` });
+  .concat(
+    { find: /^@brishstack\/primitives\/(.+)$/, replacement: `${source('../primitives/src')}/$1/index.ts` },
+    { find: /^@brishstack\/ui\/(.+)$/, replacement: `${fileURLToPath(new URL('src', import.meta.url))}/$1/index` },
+  );
+
+// A module imported with `?server` is compiled for the server, and so is what it imports of ours: a browser test can
+// draw the HTML of a server and take it over.
+const compiler = brishstack();
+const both: Plugin = {
+  ...compiler,
+  config: () => ({ server: { port: 2747 } }),
+  transform: (code: string, id: string, options?: { ssr?: boolean }) =>
+    compiler.transform(code, id, id.includes('?server') ? { ssr: true } : options),
+  async resolveId(id, importer) {
+    if (id.startsWith('/@guide/')) return id;
+    if (id === 'virtual:guides') return id;
+    if (!importer?.includes('?server') || !/^\.|\/ui\/src\//.test(id)) return;
+    const found = await this.resolve(id, importer, { skipSelf: true });
+    return found && /\/ui\/src\/.*\.tsx?$/.test(found.id) ? `${found.id}?server` : found;
+  },
+  load(id) {
+    if (id === 'virtual:guides')
+      return `export default [${guides.map(({ name }) => `{ name: '${name}', page: () => import('/@guide/${name}.tsx'), server: () => import('/@guide/${name}.tsx?server') }`)}]`;
+    const name = /^\/@guide\/(.+)\.tsx/.exec(id)?.[1];
+    return name && guides.find((guide) => guide.name === name)?.code;
+  },
+};
+/** Every example of the guides that runs. */
+const docs = new URL('docs/', import.meta.url);
+const guides = readdirSync(docs)
+  .filter((file) => file.endsWith('.md'))
+  .flatMap((file) =>
+    [...readFileSync(new URL(file, docs), 'utf8').matchAll(/```tsx live[^\n]*\n([\s\S]*?)```/g)].map(
+      ([, code], at) => ({
+        name: `${file.slice(0, -3)}-${at + 1}`,
+        code,
+      }),
+    ),
+  );
 
 // Three projects:
 //   node     logic with no DOM (test/**/*.test.ts);
@@ -36,7 +78,7 @@ const alias = Object.entries({
 // (once: `npx playwright install chromium firefox webkit`).
 export default defineConfig({
   // JSX and styles are compiled as an app compiles them, with BrishStack's own plugins.
-  plugins: [brishstackCss(), brishstack()],
+  plugins: [brishstackCss(), both],
   resolve: { alias },
   test: {
     coverage: {

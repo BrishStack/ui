@@ -49,5 +49,6 @@ function Root(props: AlertRootProps): Renderable {
 export const Alert = {
   Root,
   Title: /* @__PURE__ */ styled('p', 'font-semibold'),
-  Description: /* @__PURE__ */ styled('p', ''),
+  // Not a `p`: buttons in a box of their own belong here too, and HTML ends a paragraph at a `div`.
+  Description: /* @__PURE__ */ styled('div', ''),
 };

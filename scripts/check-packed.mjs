@@ -42,6 +42,33 @@ try {
     report(`${entry} resolves`, status === 0, stderr);
   }
 
+  // On a server: the same names, and HTML without a page.
+  for (const key of Object.keys(exports)) {
+    if (!exports[key]['brishstack-server']) continue;
+    const entry = `${name}${key.slice(1)}`;
+    const { status, stderr } = spawnSync(
+      process.execPath,
+      [
+        ...['--conditions=brishstack-server', '--input-type=module', '-e'],
+        `const path = import.meta.resolve('${entry}'); await import(path); if (!path.includes('/server/')) throw path;`,
+      ],
+      { cwd: app, encoding: 'utf8' },
+    );
+    report(`${entry} resolves on a server`, status === 0, stderr);
+  }
+  const drawn = spawnSync(
+    process.execPath,
+    [
+      ...['--conditions=brishstack-server', '--input-type=module', '-e'],
+      `import { createComponent } from '@brishstack/js';
+       import { renderToString } from '@brishstack/web/server';
+       import { Checkbox } from '@brishstack/ui/checkbox';
+       console.log(renderToString(() => createComponent(Checkbox, { children: 'Tea', defaultChecked: true })));`,
+    ],
+    { cwd: app, encoding: 'utf8' },
+  );
+  report('a server draws a checkbox', /aria-checked="true"[\s\S]*Tea/.test(drawn.stdout), drawn.stdout + drawn.stderr);
+
   // An app names no class of ours, and changes the main colour after our theme.
   writeFileSync(
     join(app, 'app.css'),
