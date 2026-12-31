@@ -1,4 +1,4 @@
-<img src="https://raw.githubusercontent.com/BrishStack/ui/main/logo/ui.svg" alt="" width="72" height="72">
+<img src="https://raw.githubusercontent.com/BrishStack/ui/main/logo/ui-icon.svg" alt="" width="72" height="72">
 
 # @brishstack/ui
 

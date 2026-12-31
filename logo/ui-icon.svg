@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" fill="none" role="img" aria-label="@brishstack/ui">
+  <rect x="2" y="2" width="252" height="252" rx="54" fill="#ffeef7" stroke="#f2c3dd" stroke-width="4"/>
+  <g transform="translate(33.04 33.40) scale(0.940)"><defs><linearGradient id="ui-1" gradientUnits="userSpaceOnUse" x1="11.697" y1="27.395" x2="188.303" y2="172.605"><stop stop-color="#ff9ad5"/><stop offset="1" stop-color="#f0419b"/></linearGradient><linearGradient id="ui-2" gradientUnits="userSpaceOnUse" x1="146" y1="10" x2="146" y2="190"><stop stop-color="#c2189a"/><stop offset="1" stop-color="#6d1fc9"/></linearGradient></defs><path fill="url(#ui-1)" d="M26 10L82 10L82 116C82 125.941 90.059 134 100 134C109.941 134 118 125.941 118 116L118 60L174 60L174 190L100 190C59.131 190 26 156.869 26 116L26 10Z"/><path fill="url(#ui-2)" d="M118 10L174 10L174 190C143.072 190 118 156.869 118 116L118 10Z"/></g>
+</svg>

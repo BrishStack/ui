@@ -5,6 +5,7 @@ Each logo is there as `.svg` and, to edit it in Illustrator, as `.ai`.
 | File | Use it for |
 | --- | --- |
 | `ui` | Most places, on light and dark |
+| `ui-icon` | On a tile, for lists of packages, READMEs and pictures of links |
 | `ui-mono` | One colour. Inside a page, the SVG takes the colour of the text |
 | `ui-stroke` | Lines, on a light background, from 48 px |
 | `ui-stroke-dark` | Lines, on a dark background, from 48 px |
