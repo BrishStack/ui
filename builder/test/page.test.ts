@@ -219,6 +219,8 @@ describe.each([
     ],
   ] as const)('every view holds in every language, small and with large text: %s', async (_, options) => {
     await open(encodeTheme(options));
+    // Components comes before it, and has these elements too: a slow computer still shows them.
+    const left = ':root:not(:has(.finder))';
     for (const [width, text] of [
       [320, 100],
       [320, 200],
@@ -233,7 +235,7 @@ describe.each([
         for (const view of ['Screens', 'States', 'Components']) {
           await radio(view).click();
           await inside
-            .locator({ Screens: 'h3', States: 'thead', Components: '.finder' }[view] ?? '')
+            .locator({ Screens: `${left} h3`, States: `${left} thead`, Components: '.finder' }[view] ?? '')
             .first()
             .waitFor();
           await frames();

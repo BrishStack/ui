@@ -25,7 +25,7 @@
     "node": ">=22"
   },
   "bin": {
-    "bsui": "./dist/cli/index.js"
+    "bsui": "dist/cli/index.js"
   },
   "exports": {
     ".": {
