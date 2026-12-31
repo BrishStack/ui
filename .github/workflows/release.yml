@@ -36,12 +36,6 @@ jobs:
           registry-url: https://registry.npmjs.org
       - name: Use an npm version that supports Trusted Publishing
         run: npm install --global npm@latest
-      - name: Check out and build the BrishStack packages beside this repository
-        run: |
-          for repo in js css icons primitives; do
-            git clone --depth 1 --branch main "https://github.com/BrishStack/$repo.git" "../$repo"
-            (cd "../$repo" && npm ci && npm run build)
-          done
       - run: npm ci
       - run: npm run build
       - run: npm run check:packed

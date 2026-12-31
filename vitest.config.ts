@@ -3,42 +3,15 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
-import { brishstackCss } from '../css/dist/vite.js';
-import brishstack from '../js/packages/compiler/src/vite.ts';
+import brishstack from '@brishstack/compiler/vite';
+import { brishstackCss } from '@brishstack/css/vite';
 
-// BrishStack's own packages come from sibling checkouts until they are on npm. Tests run against their
-// sources (`icons` and the `css` plugin against their builds), so `js` needs `npm ci` but no build. Exact matches: a
-// plain string alias would also catch the subpaths.
-const source = (path: string) =>
-  fileURLToPath(new URL(path.startsWith('..') ? path : `../js/packages/${path}`, import.meta.url));
+// This package comes from its sources.
 const ours = fileURLToPath(new URL('src', import.meta.url));
-const alias = Object.entries({
-  '@brishstack/signals': 'signals/src/index.ts',
-  // Tests run with the development warnings on.
-  '@brishstack/signals/internal': 'signals/src/internal.dev.ts',
-  '@brishstack/js': 'core/src/index.ts',
-  '@brishstack/js/internal': 'core/src/internal.ts',
-  '@brishstack/js/async': 'core/src/async/index.ts',
-  '@brishstack/js/jsx-runtime': 'core/src/jsx-runtime.ts',
-  '@brishstack/js/jsx-dev-runtime': 'core/src/jsx-dev-runtime.ts',
-  '@brishstack/web': 'web/src/index.ts',
-  '@brishstack/web/html': 'web/src/html/index.ts',
-  '@brishstack/web/server': 'web/src/server/index.ts',
-  '@brishstack/web/hydrate': 'web/src/hydrate.ts',
-  '@brishstack/css': '../css/src/index.ts',
-  '@brishstack/css/colors': '../css/src/theme/colors.ts',
-  '@brishstack/css/merge': '../css/src/merge.ts',
-  '@brishstack/icons/jsx': '../icons/dist/jsx/index.js',
-})
-  .map(([name, path]) => ({ find: new RegExp(`^${name}$`), replacement: source(path) }))
-  .concat(
-    {
-      find: /^@brishstack\/primitives\/(.+)$/,
-      replacement: `${source('../primitives/src/libraries/brishstack')}/$1/index.ts`,
-    },
-    { find: /^@brishstack\/ui\/theme$/, replacement: `${ours}/theme/index` },
-    { find: /^@brishstack\/ui\/(.+)$/, replacement: `${ours}/libraries/brishstack/$1/index` },
-  );
+const alias = [
+  { find: /^@brishstack\/ui\/theme$/, replacement: `${ours}/theme/index` },
+  { find: /^@brishstack\/ui\/(.+)$/, replacement: `${ours}/libraries/brishstack/$1/index` },
+];
 
 // A module imported with `?server` is compiled for the server, and so is what it imports of ours: a browser test can
 // draw the HTML of a server and take it over.

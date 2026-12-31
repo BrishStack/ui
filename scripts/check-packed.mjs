@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Installs the packed package into an empty project, beside the sibling packages it needs as peers,
+// Installs the packed package into an empty project, beside the packages it needs as peers,
 // and checks what a user gets: every entry, and the styles through `theme.css`.
 //
 //   npm run build && npm run check:packed
@@ -10,7 +10,6 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const siblings = ['js/packages/signals', 'js/packages/core', 'js/packages/web', 'css', 'icons', 'primitives'];
 const { name, exports } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 const temp = mkdtempSync(join(tmpdir(), 'brishstack-ui-packed-'));
 const app = join(temp, 'app');
@@ -26,7 +25,9 @@ try {
   execFileSync('npm', ['pack', '--pack-destination', temp], { cwd: root, stdio: 'pipe' });
   const tarball = readdirSync(temp).find((file) => file.endsWith('.tgz'));
   writeFileSync(join(app, 'package.json'), JSON.stringify({ name: 'app', private: true, type: 'module' }));
-  const peers = siblings.map((folder) => join(root, '..', folder));
+  const peers = ['signals', 'js', 'web', 'compiler', 'css', 'icons', 'primitives'].map(
+    (part) => `@brishstack/${part}@^0.1.0`,
+  );
   execFileSync('npm', ['install', '--no-audit', '--no-fund', join(temp, tarball), ...peers], {
     cwd: app,
     stdio: 'pipe',

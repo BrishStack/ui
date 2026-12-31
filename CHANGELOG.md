@@ -1,5 +1,11 @@
 # @brishstack/ui
 
+## 0.1.1
+
+### Patch Changes
+
+- The guide of the segmented control shows choices that stay as wide as their words. Built and tested with BrishStack's packages from npm.
+
 ## 0.1.0
 
 ### Minor Changes
