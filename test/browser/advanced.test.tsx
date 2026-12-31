@@ -176,10 +176,11 @@ test('Carousel centres each slide, the last one too', async () => {
 });
 
 test.each([
-  [270, 2],
+  // Well below the width where one line fits, which differs with the font of each system.
+  [200, 2],
   [600, 1],
 ] as const)('DateRangePicker in %i px has its dates on %i lines, clear of the border', async (width, lines) => {
-  await page.viewport(width === 270 ? 360 : 1000, 700);
+  await page.viewport(width === 200 ? 360 : 1000, 700);
   const at = (day: number) => ({ year: 2026, month: 12, day });
   mount(() => (
     <div style={{ width: `${width}px` }}>
