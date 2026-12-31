@@ -1,6 +1,6 @@
 {
   "name": "@brishstack/ui",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Styled, accessible components for BrishStack apps, with a theme you change in a few values.",
   "keywords": [
     "brishstack",

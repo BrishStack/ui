@@ -1,5 +1,11 @@
 # @brishstack/ui
 
+## 0.1.2
+
+### Patch Changes
+
+- 1065abf: A shorter README, with the guides at https://ui.brishstack.com.
+
 ## 0.1.1
 
 ### Patch Changes
