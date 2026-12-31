@@ -84,6 +84,6 @@ export * from './toolbar/index.js';
 export * from './tooltip/index.js';
 export * from './tree-view/index.js';
 export * from './virtual-list/index.js';
-export const version = '0.0.0';
+export const version = '0.1.0';
 export type { Theme, ThemeOptions, ThemeValues } from '../../theme/index.js';
 export { createTheme } from '../../theme/index.js';

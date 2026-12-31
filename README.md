@@ -6,7 +6,7 @@ The behaviour (focus, keyboard, screen readers, positioning) comes from [`@brish
 
 ## Status
 
-Under construction, and **not released**. All 84 planned components are ready, and ThemeScope:
+The first release is `0.1.0`, with 84 components and ThemeScope. Until `1.0.0`, a minor release may change the API.
 
 | Component | Entry | Guide |
 | --- | --- | --- |
