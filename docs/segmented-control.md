@@ -73,10 +73,10 @@ export default () => (
     defaultValue="day"
     class="w-full max-w-xs [--radius-control:0px] [--radius-corner:0px]"
   >
-    <SegmentedControl.Item value="day" class="flex-1">
+    <SegmentedControl.Item value="day" class="grow">
       Day
     </SegmentedControl.Item>
-    <SegmentedControl.Item value="week" class="flex-1">
+    <SegmentedControl.Item value="week" class="grow">
       Week
     </SegmentedControl.Item>
   </SegmentedControl.Root>

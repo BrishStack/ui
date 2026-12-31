@@ -164,7 +164,7 @@ export function Preview(props: { tools: () => HTMLElement; frame: (el: HTMLIFram
         >
           <For each={Object.entries(say.views)}>
             {([key, name]) => (
-              <SegmentedControl.Item value={key} class="max-sm:flex-1">
+              <SegmentedControl.Item value={key} class="max-sm:grow">
                 {name}
               </SegmentedControl.Item>
             )}

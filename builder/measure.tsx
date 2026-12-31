@@ -75,7 +75,7 @@ export function Steps(props: { of: Stepped }): Renderable {
         >
           <For each={Object.keys(steps[of])}>
             {(name) => (
-              <SegmentedControl.Item value={name} class="flex-1">
+              <SegmentedControl.Item value={name} class="grow">
                 {name}
               </SegmentedControl.Item>
             )}

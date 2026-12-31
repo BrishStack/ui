@@ -249,6 +249,21 @@ describe.each([
     }
   });
 
+  test('a choice is never narrower than its word, also with a wide font', async () => {
+    await open('', { viewport: { width: 320, height: 800 } });
+    await page.addStyleTag({ content: ':root { font-size: 200% } body { font-family: monospace }' });
+    await frames();
+    const narrow = await page
+      .getByRole('radiogroup', { name: 'What the preview shows' })
+      .getByRole('radio')
+      .evaluateAll((all) => all.filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent));
+    expect(narrow).toEqual([]);
+    for (const view of ['States', 'Components', 'Screens']) {
+      await radio(view).click();
+      await expect.poll(() => radio(view).getAttribute('aria-checked')).toBe('true');
+    }
+  });
+
   test('every choice goes into the preview, which is not loaded again', async () => {
     await open();
     await inside.evaluate(() => Object.assign(window, { mark: true }));
