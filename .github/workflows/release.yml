@@ -13,7 +13,7 @@ on:
 concurrency: ${{ github.workflow }}
 
 permissions:
-  contents: write # push the release tag
+  contents: write # push the release tag, and write its notes
   id-token: write # npm Trusted Publishing (OIDC) and provenance; no npm token is stored
 
 jobs:
@@ -60,3 +60,5 @@ jobs:
             git tag "v$version"
             git push origin "v$version"
           fi
+      # For each version tag that has no release on GitHub yet, with the text of the changelog.
+      - uses: BrishStack/.github/actions/release-notes@085d0bfd4285c4e52c1c30d56259637646af194b

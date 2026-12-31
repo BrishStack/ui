@@ -36,4 +36,4 @@ npm allows Trusted Publishing only for a package that exists, so the first versi
 
 1. Each pull request that changes the package adds a changeset (`npm run changeset`).
 2. Run `npm run version-packages`, commit with sign-off, and push to `main`.
-3. When CI passes, the release workflow publishes with provenance and tags it.
+3. When CI passes, the release workflow publishes with provenance and tags it. The changelog becomes the release notes on GitHub.
