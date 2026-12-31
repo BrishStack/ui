@@ -325,11 +325,12 @@ test('the stack stays open while toasts are closed one by one, and closes once, 
     const seen: { stacked: boolean; empty: boolean }[] = [];
     let on = true;
     const look = () => {
+      if (!on) return;
       const [oldest, newest] = [$('ol > li'), $('ol > li:last-child')];
       const away = newest.getBoundingClientRect().bottom - oldest.getBoundingClientRect().bottom;
       const words = Number(style(oldest.querySelector('div.grid') as Element).opacity);
       seen.push({ stacked: style(oldest).position === 'absolute', empty: away > 60 && words === 0 });
-      if (on) requestAnimationFrame(look);
+      requestAnimationFrame(look);
     };
     look();
     await act();
